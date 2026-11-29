@@ -1477,6 +1477,7 @@ canvas {
   <button class="chip ic" id="spz" title="Nur für ★ Fib (eigene): Zyklus = nur große Bewegungen (wie im Wochenchart, Fristen in Wochen) / Chart = eigene, kleinere Fibs je Zeitrahmen (Fristen in Kerzen)" style="padding:0 10px">Fib-Größe: Zyklus</button>
   <button class="chip ic" id="spsl" title="Nur für ★ Fib (eigene): Stopp-Linie 1,236 oder 1,618 (mehr Luft für stärker schwankende Charts, z. B. Tageschart)" style="padding:0 10px">Stopp-Linie: 1,236</button>
   <button class="chip ic" id="spx" title="Nur für ★ Fib (eigene): verkaufen nach 1, 2, 3 oder 4 Wochenschlüssen in Folge unter der Stopp-Linie (1,236 bzw. 1,618) oder beim Abverkauf unter die 0,5 (antippen wechselt)" style="padding:0 10px">Fib-Stopp: 3 Wochen</button>
+  <button class="chip ic" id="spnb" title="Nur für ★ Fib (eigene), zum Vergleich: was nach einem KAUF · Boden beim Rücksetzer passiert. wie bisher / A: 0,5-Verkauf erst nach einem Schluss über 0,65 / B: nach dem Boden nur verkaufen, wenn Fib 1 bricht / C: nach einem 0,5-Verkauf wieder kaufen, sobald der Kurs über 0,5 schließt" style="padding:0 10px">Nach Boden: wie bisher</button>
   <button class="chip ic" id="spf" title="Nur für ★ Fib (eigene): KAUF · Boden nur, wenn der Kurs auch über der 200-Tage-Linie schließt" style="padding:0 10px">Fib-Boden: ohne 200 T</button>
   <button class="chip ic" id="spc" title="Alle Spot-Regeln für diesen Markt gegen „einfach halten“ vergleichen" style="padding:0 10px">Spot-Check</button>
   <button class="chip ic" id="dvb" aria-pressed="true" title="Divergenzen: Kurs macht neues Hoch/Tief, RSI bzw. MACD nicht – mögliche Wende (mit Check)">Divergenzen</button>
@@ -1683,7 +1684,7 @@ canvas {
 {
   const $ = (s) => document.querySelector(s);
   // Einstellungen, die beim Abgleich zwischen Geräten mitgehen (Schlüssel „chartwerk:…“)
-  const SYNC_IND = ["rsi", "mc", "ms", "mcf", "msf", "msx", "dv", "dvs", "sp", "spm", "sps", "spf", "spq", "spxn", "spz", "spsl", "allsame",
+  const SYNC_IND = ["rsi", "mc", "ms", "mcf", "msf", "msx", "dv", "dvs", "sp", "spm", "sps", "spf", "spq", "spxn", "spz", "spsl", "spnb", "allsame",
     "ema", "zn", "tr", "sc", "pg", "mw", "lq", "ht", "gp", "cy", "gpw", "gpmin", "ssk"];
   // dazu je Markt die eigene EMA-Strategie („EMA-Strategie einstellen und optimieren“)
   const syncKeys = () => SYNC_IND.concat(SYMS.map((s) => "emap:" + s.id));
@@ -1698,7 +1699,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 40,
+  const VERSION = 41,
     VDATE = "29.11.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -5133,6 +5134,7 @@ canvas {
     spZ = false, // Fib-Regel: Fib-Größe – false Zyklus (große Bewegungen, Fristen in Wochen), true Chart (kleinere Fibs je Zeitrahmen)
     spXN = 3, // Fib-Regel: Verkauf (1,236-Bruch, Abverkauf unter 0,5) erst nach 1, 2, 3 oder 4 Wochenschlüssen in Folge
     spQ = false, // Fib-Regel: Quelle der Fibs – false Zickzack, true selbst gezogene Fibs
+    spNB = 0, // Fib-Regel, Vergleich: 0 wie bisher, A 0,5-Verkauf nach Boden erst nach 0,65, B nach Boden nur Bruch Fib 1, C Wiedereinstieg über 0,5
     spF = false, // Fib-Regel: Boden-Kauf zusätzlich nur über der 200-Tage-Linie
     spS = 0; // Staffelkauf: 0 aus, 1 Limits −15/−30 %, 2 zusätzlich Rest kaufen, wenn der Kurs 10 % über dem ersten Kauf schließt
   const SPM = ["Überverkauft", "Trendfolge", "Rücksetzer", "Zyklus", "Bewertung", "Fib (eigene)"],
@@ -5147,10 +5149,12 @@ canvas {
     spQ = localStorage.getItem("chartwerk:spq") === "1";
     spZ = localStorage.getItem("chartwerk:spz") === "1";
     spSL = localStorage.getItem("chartwerk:spsl") === "1";
+    spNB = Math.max(0, Math.min(3, +localStorage.getItem("chartwerk:spnb") || 0));
     const xn = localStorage.getItem("chartwerk:spxn");
     spXN = /^[1-4]$/.test(xn || "") ? +xn : localStorage.getItem("chartwerk:spx2") === "0" ? 1 : 3;
   } catch (e) {}
   const slTxt = () => (spSL ? "1,618" : "1,236");
+  const NBT = ["wie bisher", "A · 0,5 erst nach 0,65", "B · hält Fib 1", "C · zurück über 0,5"];
   const wkTxt = (k) => (spZ ? k + (k > 1 ? " Kerzen" : " Kerze") : k + (k > 1 ? " Wochen" : " Woche"));
   function rsiW(cl, n = 14) {
     const o = new Array(cl.length).fill(null);
@@ -5223,17 +5227,34 @@ canvas {
       st.xb = c < f.x ? (st.xb || 0) + 1 : 0;
       // Abverkauf: war der Kurs schon über der 0,5 und schließt wieder darunter → Verkauf (Fib bleibt gültig bis zum nächsten,
       // daher greift das auch nach der Bestätigung, z. B. 2022 mit dem Fib 2021: Rückfall unter 46.830)
-      st.mb = st.a5 && c < f.m ? (st.mb || 0) + 1 : 0;
+      // Vergleich „Nach Boden“: B = nach einem Boden-Kauf zählt bis zur 0,65 erst ein Schluss unter Fib 1 als Abverkauf
+      const ml = spNB === 2 && st.bod ? f.L : f.m;
+      st.mb = st.a5 && c < ml ? (st.mb || 0) + 1 : 0;
       if (st.xb >= need) sell[i] = spXN > 1 ? `${slTxt()} ${spXN}× gebrochen` : `${slTxt()} gebrochen`;
       else if (st.mb >= need) {
-        sell[i] = "Abverkauf unter 0,5";
+        sell[i] = ml === f.L ? "Test unter Fib 1" : "Abverkauf unter 0,5";
         st.a5 = false;
         st.mb = 0;
+        if (spNB === 3) st.re = true;
       } else if (!st.below && !st.a5 && st.RH < f.m && c <= st.RH * (1 - f.D / 2)) sell[i] = "Erholung unter 0,5 gescheitert";
-      if (c > f.m) st.a5 = true;
+      // A = nach einem Boden-Kauf wird der 0,5-Verkauf erst scharf, wenn ein Schluss über der 0,65 war
+      if (c > (spNB === 1 && st.bod ? f.k : f.m)) st.a5 = true;
+      if (c > f.k) st.bod = false;
+      // C = nach einem 0,5-Verkauf wieder kaufen, sobald der Kurs über der 0,5 schließt
+      if (st.re && c > f.m && !sell[i]) {
+        buy[i] = "zurück über 0,5";
+        st.re = false;
+      }
       const ok = (j) => cl[j] >= f.L && (!spF || (ma200[j] != null && cl[j] >= ma200[j]));
       if (c < f.L) st.below = true;
-      else if (st.below && ok(i) && !ok(i - 1)) buy[i] = spF ? "Boden + 200 T" : "Boden";
+      else if (st.below && ok(i) && !ok(i - 1)) {
+        buy[i] = spF ? "Boden + 200 T" : "Boden";
+        st.bod = true;
+        if (spNB) {
+          st.a5 = false;
+          st.re = false;
+        }
+      }
       // Steigen: 4 Wochenschlüsse über der 0,65 = bestätigt (Kauf, falls nicht investiert)
       if (c > f.k) {
         if (++st.up >= hold) {
@@ -5541,19 +5562,29 @@ canvas {
       p2 = (v) => (v == null ? "–" : (v >= 0 ? "+" : "") + (v * 100).toLocaleString("de-DE", { maximumFractionDigits: 1 }) + " %"),
       tc = (E) => (!E.n ? "–" : `<span class="${E.n >= EDGE_N && E.t >= EDGE_T ? "up" : E.t < 0 ? "dn" : ""}">${tFmt(E.t)}</span>`),
       rows = SPM.map((_, m) => [m, spCalc(m)]);
+    // ★ Fib (eigene) in allen vier Varianten „Nach Boden“ zum Vergleich (die gewählte ist markiert)
+    {
+      const keep = spNB,
+        V = [0, 1, 2, 3].map((v) => {
+          spNB = v;
+          return [SPOWN, spCalc(SPOWN), v];
+        });
+      spNB = keep;
+      rows.splice(SPOWN, 1, ...V);
+    }
     $("#sph").textContent = `Spot-Check · ${sym.name} · ${tf.l}${spS ? " · Staffelkauf" + (spS === 2 ? " + Rest bei +10 %" : "") : ""}${spF ? " · Fib-Boden nur über 200 T" : ""}${spQ ? " · meine Fibs" : ""}${" · Fib-Stopp " + wkTxt(spXN)}${spZ ? " · Fib-Größe Chart" : ""}${spSL ? " · Stopp 1,618" : ""}`;
     $("#spt").innerHTML =
       // wichtigste Spalten zuerst (Strategie gegen Halten, Rückgang), damit sie auch auf schmalen Bildschirmen ohne Wischen sichtbar sind
       '<table class="cmpt"><tr><th>Regel</th><th>Strategie</th><th>Halten</th><th>Größter Rückgang</th><th>Verkäufe</th><th>Treffer</th><th>Ø je Trade</th><th>Edge</th><th>1. | 2. Hälfte</th><th>Im Markt</th></tr>' +
       rows
-        .map(([m, S]) =>
+        .map(([m, S, v]) =>
           S.na
-            ? `<tr data-spm="${m}" style="cursor:pointer${m === spM ? ";background:#1f2a33" : ""}"><td>${m === spM ? "▸ " : ""}${SPM[m]}${m === SPOWN ? ' <span class="own">★ eigene Strategie</span>' : ""}</td><td colspan="9" style="text-align:left"><span class="m">${S.na}</span></td></tr>`
-            : `<tr data-spm="${m}" style="cursor:pointer${m === spM ? ";background:#1f2a33" : ""}"><td>${m === spM ? "▸ " : ""}${SPM[m]}${m === SPOWN ? ' <span class="own">★ eigene Strategie</span>' : ""}</td><td class="${S.res >= S.hold ? "up" : "dn"}"><b>${p1(S.res)}</b></td><td>${p1(S.hold)}</td><td>${p1(S.dd)} <span class="m">(Halten ${p1(S.hdd)})</span></td><td>${S.E.n}${S.cur ? ' <span class="m">+1 offen</span>' : ""}</td><td>${S.E.n ? Math.round((S.E.R.filter((r) => r > 0).length / S.E.n) * 100) + " %" : "–"}</td><td class="${S.E.avg == null ? "" : S.E.avg >= 0 ? "up" : "dn"}">${p2(S.E.avg)}</td><td>${edgeTxt(S.E, 1)}</td><td>${tc(S.H1)} | ${tc(S.H2)}</td><td>${Math.round(S.inMkt * 100)} %</td></tr>`,
+            ? `<tr data-spm="${m}"${v != null ? ` data-nb="${v}"` : ""} style="cursor:pointer${m === spM && (v == null || v === spNB) ? ";background:#1f2a33" : ""}"><td>${m === spM && (v == null || v === spNB) ? "▸ " : ""}${SPM[m]}${m === SPOWN ? ' <span class="own">★ eigene Strategie</span>' + `<br><span class="m">Nach Boden: ${NBT[v]}</span>` : ""}</td><td colspan="9" style="text-align:left"><span class="m">${S.na}</span></td></tr>`
+            : `<tr data-spm="${m}"${v != null ? ` data-nb="${v}"` : ""} style="cursor:pointer${m === spM && (v == null || v === spNB) ? ";background:#1f2a33" : ""}"><td>${m === spM && (v == null || v === spNB) ? "▸ " : ""}${SPM[m]}${m === SPOWN ? ' <span class="own">★ eigene Strategie</span>' + `<br><span class="m">Nach Boden: ${NBT[v]}</span>` : ""}</td><td class="${S.res >= S.hold ? "up" : "dn"}"><b>${p1(S.res)}</b></td><td>${p1(S.hold)}</td><td>${p1(S.dd)} <span class="m">(Halten ${p1(S.hdd)})</span></td><td>${S.E.n}${S.cur ? ' <span class="m">+1 offen</span>' : ""}</td><td>${S.E.n ? Math.round((S.E.R.filter((r) => r > 0).length / S.E.n) * 100) + " %" : "–"}</td><td class="${S.E.avg == null ? "" : S.E.avg >= 0 ? "up" : "dn"}">${p2(S.E.avg)}</td><td>${edgeTxt(S.E, 1)}</td><td>${tc(S.H1)} | ${tc(S.H2)}</td><td>${Math.round(S.inMkt * 100)} %</td></tr>`,
         )
         .join("") +
       "</table>";
-    $("#spn").innerHTML = `<p class="m" style="margin-top:8px">Nur Kaufen und Verkaufen (Spot), keine Shorts, 0,1 % Gebühr je Kauf und Verkauf. „Strategie“ = alle Käufe nacheinander, Gewinne wieder eingesetzt, dazwischen Bargeld; grün, wenn besser als „Halten“ (ab derselben Kerze kaufen und liegen lassen). „Im Markt“ = Anteil der Zeit investiert, „Größter Rückgang“ = tiefster Einbruch vom Höchststand. Eine Regel, die weniger bringt als Halten, kann trotzdem sinnvoll sein, wenn sie den Rückgang deutlich kleiner hält. ${spS ? `Staffelkauf an: 1/3 beim Signal, je 1/3 per Limit bei −15 % und −30 % unter dem ersten Kaufkurs${spS === 2 ? ", nicht gekaufte Teile werden gekauft, sobald der Kurs 10 % über dem ersten Kauf schließt" : ""}; „Ø je Trade“ bezieht sich auf den Ø-Einstandspreis, „Strategie“ auf das ganze Budget (nicht gekaufte Teile bleiben Bargeld).` : "Mit „Staffel“ lässt sich vergleichen, ob Kaufen in drei Teilen besser gewesen wäre."} Edge wie beim Bot (t ≥ ${tFmt(EDGE_T)}, mind. ${EDGE_N} Verkäufe). <b>★ Fib (eigene)</b> ist deine eigene Methode, als Regel nachgebaut: Fib vom Hoch zum ersten großen Tief danach, gültig bis zum nächsten Fib; Verkauf beim Abverkauf unter die 0,5 (nachdem der Kurs darüber war), wenn die erste Erholung unter der 0,5 scheitert oder wenn ${spXN > 1 ? spXN + (spZ ? " Schlüsse" : " Wochenschlüsse") + " in Folge" : spZ ? "ein Schluss" : "ein Wochenschluss"} unter der ${slTxt()} den Fib brechen (beim Abverkauf zählen ebenso ${wkTxt(spXN)}); Kauf, wenn der Kurs nach einem Rutsch unter das erste Tief wieder darüber schließt (Boden) oder ${spZ ? "4 Kerzen" : "4 Wochen"} über der 0,65 schließt (bestätigt)${spZ ? "; Fib-Größe „Chart“: kleinere Fibs nach der Schwankung dieses Zeitrahmens, mehr Trades" : ""}${spF ? "; Schalter an: Boden-Kauf erst, wenn der Kurs auch über der 200-Tage-Linie schließt" : ""}. ${spQ ? "Fibs: deine eigenen Fibonacci-Zeichnungen in diesem Markt, bei denen das Hoch vor dem Tief liegt; jeder gilt ab der Kerze nach seinem Tief. Achtung: im Rückblick geschönt, weil die Fibs nachträglich gezogen wurden – aussagekräftig ist das vor allem für den aktuellen Plan." : "Hoch und Tief sucht ein Zickzack ohne Blick in die Zukunft – es kann andere Punkte wählen als dein Auge (Schalter „Fibs: meine“ nimmt deine gezogenen Fibs); am besten im Wochenchart prüfen."} Zeile antippen = Regel im Chart einstellen. Nur Rückblick – keine Anlageberatung.</p>`;
+    $("#spn").innerHTML = `<p class="m" style="margin-top:8px">Nur Kaufen und Verkaufen (Spot), keine Shorts, 0,1 % Gebühr je Kauf und Verkauf. „Strategie“ = alle Käufe nacheinander, Gewinne wieder eingesetzt, dazwischen Bargeld; grün, wenn besser als „Halten“ (ab derselben Kerze kaufen und liegen lassen). „Im Markt“ = Anteil der Zeit investiert, „Größter Rückgang“ = tiefster Einbruch vom Höchststand. Eine Regel, die weniger bringt als Halten, kann trotzdem sinnvoll sein, wenn sie den Rückgang deutlich kleiner hält. ${spS ? `Staffelkauf an: 1/3 beim Signal, je 1/3 per Limit bei −15 % und −30 % unter dem ersten Kaufkurs${spS === 2 ? ", nicht gekaufte Teile werden gekauft, sobald der Kurs 10 % über dem ersten Kauf schließt" : ""}; „Ø je Trade“ bezieht sich auf den Ø-Einstandspreis, „Strategie“ auf das ganze Budget (nicht gekaufte Teile bleiben Bargeld).` : "Mit „Staffel“ lässt sich vergleichen, ob Kaufen in drei Teilen besser gewesen wäre."} Edge wie beim Bot (t ≥ ${tFmt(EDGE_T)}, mind. ${EDGE_N} Verkäufe). <b>★ Fib (eigene)</b> ist deine eigene Methode, als Regel nachgebaut: Fib vom Hoch zum ersten großen Tief danach, gültig bis zum nächsten Fib; Verkauf beim Abverkauf unter die 0,5 (nachdem der Kurs darüber war), wenn die erste Erholung unter der 0,5 scheitert oder wenn ${spXN > 1 ? spXN + (spZ ? " Schlüsse" : " Wochenschlüsse") + " in Folge" : spZ ? "ein Schluss" : "ein Wochenschluss"} unter der ${slTxt()} den Fib brechen (beim Abverkauf zählen ebenso ${wkTxt(spXN)}); Kauf, wenn der Kurs nach einem Rutsch unter das erste Tief wieder darüber schließt (Boden) oder ${spZ ? "4 Kerzen" : "4 Wochen"} über der 0,65 schließt (bestätigt)${spZ ? "; Fib-Größe „Chart“: kleinere Fibs nach der Schwankung dieses Zeitrahmens, mehr Trades" : ""}${spF ? "; Schalter an: Boden-Kauf erst, wenn der Kurs auch über der 200-Tage-Linie schließt" : ""}. ${spQ ? "Fibs: deine eigenen Fibonacci-Zeichnungen in diesem Markt, bei denen das Hoch vor dem Tief liegt; jeder gilt ab der Kerze nach seinem Tief. Achtung: im Rückblick geschönt, weil die Fibs nachträglich gezogen wurden – aussagekräftig ist das vor allem für den aktuellen Plan." : "Hoch und Tief sucht ein Zickzack ohne Blick in die Zukunft – es kann andere Punkte wählen als dein Auge (Schalter „Fibs: meine“ nimmt deine gezogenen Fibs); am besten im Wochenchart prüfen."} ${"Vergleich „Nach Boden“ (was nach einem Boden-Kauf beim Rücksetzer passiert): A = 0,5-Verkauf erst, nachdem ein Schluss über der 0,65 war; B = bis zur 0,65 nur verkaufen, wenn " + wkTxt(spXN) + " unter Fib 1 geschlossen wird; C = nach einem 0,5-Verkauf wieder kaufen, sobald der Kurs über der 0,5 schließt. "}Zeile antippen = Regel im Chart einstellen. Nur Rückblick – keine Anlageberatung.</p>`;
     $("#spp").classList.add("on");
   }
   function indSave() {
@@ -5574,6 +5605,7 @@ canvas {
       localStorage.setItem("chartwerk:spxn", String(spXN));
       localStorage.setItem("chartwerk:spz", spZ ? "1" : "0");
       localStorage.setItem("chartwerk:spsl", spSL ? "1" : "0");
+      localStorage.setItem("chartwerk:spnb", String(spNB));
       // Indikator-/Spot-Einstellungen werden mit abgeglichen (Handy ↔ Tablet ↔ PC)
       localStorage.setItem("chartwerk:us", Date.now());
     } catch (e) {}
@@ -5601,6 +5633,7 @@ canvas {
       spXN = /^[1-4]$/.test(g("spxn") || "") ? +g("spxn") : 3;
       spZ = g("spz") === "1";
       spSL = g("spsl") === "1";
+      spNB = Math.max(0, Math.min(3, +g("spnb") || 0));
       allSame = g("allsame") === "1";
       $("#lyall").checked = allSame;
     } catch (e) {}
@@ -6443,8 +6476,10 @@ canvas {
     $("#spm").style.display = $("#spc").style.display = $("#sps").style.display = showSP ? "" : "none";
     $("#sps").textContent = "Staffel: " + ["aus", "1/3 · −15 % · −30 %", "1/3 · −15 % · −30 % · Rest bei +10 %"][spS];
     $("#sps").setAttribute("aria-pressed", spS > 0);
-    $("#spf").style.display = $("#spq").style.display = $("#spx").style.display = $("#spz").style.display = $("#spsl").style.display = showSP && spM === SPOWN ? "" : "none";
+    $("#spnb").style.display = $("#spf").style.display = $("#spq").style.display = $("#spx").style.display = $("#spz").style.display = $("#spsl").style.display = showSP && spM === SPOWN ? "" : "none";
     $("#spsl").textContent = "Stopp-Linie: " + slTxt();
+    $("#spnb").textContent = "Nach Boden: " + NBT[spNB];
+    $("#spnb").setAttribute("aria-pressed", spNB > 0);
     $("#spsl").setAttribute("aria-pressed", spSL);
     $("#spz").textContent = "Fib-Größe: " + (spZ ? "Chart" : "Zyklus");
     $("#spz").setAttribute("aria-pressed", spZ);
@@ -6481,8 +6516,9 @@ canvas {
     else if (k === "spx") spXN = (spXN % 4) + 1;
     else if (k === "spz") spZ = !spZ;
     else if (k === "spsl") spSL = !spSL;
+    else if (k === "spnb") spNB = (spNB + 1) % 4;
     indSave();
-    if (k === "mcf" || k === "msf" || k === "mc" || k === "msx" || k === "dvs" || k === "sp" || k === "spm" || k === "sps" || k === "spf" || k === "spq" || k === "spx" || k === "spz" || k === "spsl") indCalc();
+    if (k === "mcf" || k === "msf" || k === "mc" || k === "msx" || k === "dvs" || k === "sp" || k === "spm" || k === "sps" || k === "spf" || k === "spq" || k === "spx" || k === "spz" || k === "spsl" || k === "spnb") indCalc();
     clampView();
     ui();
     draw();
@@ -6503,6 +6539,10 @@ canvas {
   };
   $("#spsl").onclick = () => {
     indTog("spsl");
+    if ($("#spp").classList.contains("on")) spCheck();
+  };
+  $("#spnb").onclick = () => {
+    indTog("spnb");
     if ($("#spp").classList.contains("on")) spCheck();
   };
   $("#spz").onclick = () => {
@@ -6527,6 +6567,7 @@ canvas {
     const tr = e.target.closest("tr[data-spm]");
     if (!tr) return;
     spM = +tr.dataset.spm;
+    if (tr.dataset.nb != null) spNB = +tr.dataset.nb;
     indSave();
     indCalc();
     ui();

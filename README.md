@@ -94,6 +94,7 @@ Knopf **„Spot“** (für eigene Käufe, keine Shorts) zeigt KAUF- und VERKAUF-
   Kurs nach einem Rutsch unter das erste Tief wieder darüber schließt (KAUF · Boden) oder 4 Wochen über der 0,65 schließt
   (KAUF · bestätigt). Hoch und Tief sucht ein Zickzack ohne Blick in die Zukunft, Schwelle 3,5 × Wochen-Schwankung (12–45 %).
   Schalter „Fib-Boden: nur über 200 T“: der Boden-Kauf zählt erst, wenn der Kurs zusätzlich über der 200-Tage-Linie schließt.
+  Schalter „Nach Boden“ (Vergleich, Standard „wie bisher“): A = nach einem Boden-Kauf wird der 0,5-Verkauf erst nach einem Schluss über der 0,65 scharf; B = bis zur 0,65 nur verkaufen, wenn Fib 1 bricht; C = nach einem 0,5-Verkauf wieder kaufen, sobald der Kurs über der 0,5 schließt. Der Spot-Check zeigt alle vier Varianten untereinander. Linie „1,236 ↑“ = gleiche Ausdehnung über Fib 0, nur Anzeige.
   Schalter „Fibs: Zickzack / meine“: statt des Zickzacks rechnet die Regel mit den selbst gezogenen Fibonacci-Zeichnungen dieses
   Marktes (Hoch vor Tief); jeder gilt ab der Kerze nach seinem Tief. Im Rückblick geschönt (nachträglich gezogen), für den aktuellen
   Plan aber genau richtig. Der Zickzack verlangt nach dem ersten Tief eine Erholung von mindestens 15 % (Gold 2026: 3.944 statt 4.404).
@@ -176,7 +177,7 @@ Im Vollbild ist die Knopfleiste ausgeblendet. Oben im Chart neben Instrument und
 
 Der Schlüssel bleibt nur auf deinen Geräten. Die Zeichnungen liegen in einem geheimen Gist in deinem GitHub-Konto.
 Abgeglichen werden Zeichnungen, Layouts und Einstellungen – auch RSI/MACD/Signale, die Spot-Regel mit allen Schaltern
-(Staffel, Fibs, Fib-Größe, Stopp-Linie, Fib-Stopp, Fib-Boden), die übrigen Indikator-Schalter (EMA, Zonen, Trend, Szenarien,
+(Staffel, Fibs, Fib-Größe, Stopp-Linie, Fib-Stopp, Fib-Boden, Nach Boden), die übrigen Indikator-Schalter (EMA, Zonen, Trend, Szenarien,
 Prognose, Marktwetten, Liquidationen, Hoch/Tief-Wetten, Gaps, Zyklus), die eigene EMA-Strategie je Markt und „für alle Märkte gleich“. Es gilt jeweils die zuletzt geänderte Einstellung.
 
 ## Silber
