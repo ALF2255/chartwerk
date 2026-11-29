@@ -91,6 +91,10 @@ Kurse: Twelve Data (falls Schlüssel) bzw. Binance, bis 1000 Kerzen, 15 Minuten 
 
 ## Edge-Prüfung (wie beim Bot)
 
+**Seit v50:** t wird auf Log-Renditen ln(1 + r) gerechnet, und der noch offene Trade zählt zum letzten Kurs mit (angezeigt wird
+weiter der einfache Ø je Trade). Grund: Die frühere Rechnung (Prozent-Renditen, nur abgeschlossene Trades) war bei Kaufregeln
+geschönt – an reinen Zufallskursen bekamen damit 4 von 5 Spot-Regeln „Edge ✓“ (t 2,7–6,6), mit der neuen Rechnung keine.
+
 Alle Checks zeigen zusätzlich ein Urteil nach denselben Regeln wie beim Bot: jeder abgeschlossene Trade **nach 0,1 % Gebühr je
 Ein- und Ausstieg**, mindestens **30 Trades** und **t ≥ 2,5** (t = Ø je Trade geteilt durch Streuung/√Anzahl – wie deutlich der
 Durchschnitt über null liegt). Anzeige: **Edge ✓** (belegt), **kein Beleg** bzw. ✗, **zu wenige Trades**.

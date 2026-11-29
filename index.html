@@ -1727,7 +1727,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 49,
+  const VERSION = 50,
     VDATE = "29.11.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -5409,19 +5409,24 @@ canvas {
     }
     return pos;
   }
-  // Edge-Prüfung wie beim Bot: Gebühren je Seite, mindestens EDGE_N abgeschlossene Trades und t-Wert ≥ EDGE_T
+  // Edge-Prüfung: Gebühren je Seite, mindestens EDGE_N Trades (offene zum letzten Kurs) und t-Wert ≥ EDGE_T
   const FEE = 0.001,
     EDGE_N = 30,
     EDGE_T = 2.5;
-  // R = Ergebnis je Trade (nach Gebühren). t = Ø / (Streuung / √n): wie deutlich der Durchschnitt über null liegt.
+  // R = Ergebnis je Trade (nach Gebühren, auch der noch offene Trade zum letzten Kurs). Angezeigt wird der einfache Ø,
+  // der t-Wert wird aber auf Log-Renditen ln(1 + r) gerechnet: t = Ø / (Streuung / √n).
+  // Seit v50: die frühere Rechnung (Prozent-Renditen, nur abgeschlossene Trades) war bei Kaufregeln geschönt –
+  // an reinen Zufallskursen bekamen damit 4 von 5 Spot-Regeln „Edge ✓“ (t 2,7–6,6); mit Log-Renditen und offenen Trades nicht mehr.
   function edgeOf(R) {
     const n = R.length;
     if (!n) return { n: 0, avg: null, t: null, ok: false, R };
-    const avg = R.reduce((a, b) => a + b, 0) / n;
+    const avg = R.reduce((a, b) => a + b, 0) / n,
+      L = R.map((r) => Math.log(Math.max(1e-6, 1 + r))),
+      la = L.reduce((a, b) => a + b, 0) / n;
     let v = 0;
-    R.forEach((r) => (v += (r - avg) ** 2));
+    L.forEach((r) => (v += (r - la) ** 2));
     const sd = n > 1 ? Math.sqrt(v / (n - 1)) : 0,
-      t = sd > 0 ? avg / (sd / Math.sqrt(n)) : null;
+      t = sd > 0 ? la / (sd / Math.sqrt(n)) : null;
     return { n, avg, t, ok: n >= EDGE_N && t != null && t >= EDGE_T, R };
   }
   const tFmt = (t) =>
@@ -5466,6 +5471,8 @@ canvas {
         dd = Math.min(dd, eq / peak - 1);
       }
     }
+    // offene Position am Ende zum letzten Kurs (mit Ausstiegsgebühr) mitzählen – sonst fehlen Trades, die im Minus hängen
+    if (cur !== 0) R.push((eq * (1 - fee * Math.abs(cur))) / tEq - 1);
     return { res: eq - 1, dd, trades, wins, hold: data[b].c / data[a].c - 1, n: b - a, edge: edgeOf(R) };
   }
   function emaBT() {
@@ -5928,14 +5935,16 @@ canvas {
       hpk = Math.max(hpk, h);
       hdd = Math.min(hdd, h / hpk - 1);
     }
-    const done = T.filter((q) => q.x != null),
-      mid = Math.floor(n / 2);
+    // alle Trades, auch der offene (q.r ist dann zum letzten Kurs bewertet)
+    const done = T.filter((q) => q.r != null),
+      mid = Math.floor(n / 2),
+      xi = (q) => (q.x != null ? q.x : n - 1);
     return {
       T,
       cur,
       E: edgeOf(done.map((q) => q.r)),
-      H1: edgeOf(done.filter((q) => q.x < mid).map((q) => q.r)),
-      H2: edgeOf(done.filter((q) => q.x >= mid).map((q) => q.r)),
+      H1: edgeOf(done.filter((q) => xi(q) < mid).map((q) => q.r)),
+      H2: edgeOf(done.filter((q) => xi(q) >= mid).map((q) => q.r)),
       res: eq - 1,
       hold: cl[n - 1] / cl[st] - 1,
       dd,
@@ -6370,7 +6379,11 @@ canvas {
       pos = d;
     }
     if (cur && !cur.done) cur.r = cur.d * (data[n - 1].c / cur.e - 1);
-    // Edge nur aus abgeschlossenen Trades, dazu getrennt für 1. und 2. Hälfte der Kerzen (hält das Ergebnis in beiden Zeiträumen?)
+    // Edge aus allen Trades inkl. des offenen (zum letzten Kurs), dazu getrennt für 1. und 2. Hälfte der Kerzen
+    if (cur && !cur.done && cur.r != null) {
+      all.push(cur.r);
+      allI.push(n - 1);
+    }
     const net = all.map((r) => r - 2 * FEE),
       mid = Math.floor(n / 2);
     return {
@@ -6651,7 +6664,7 @@ canvas {
     }
     el.innerHTML = cmpTable(rows, p1, pc, cls, true);
     $("#cmpn").innerHTML =
-      `<p class="m" style="margin-top:8px">„Alle zusammen“ = Trades aller Märkte gemeinsam geprüft – reicht ein Markt allein nicht für ${EDGE_N} Trades, gibt es hier trotzdem ein Urteil über die Einstellung als Ganzes; „Nur Krypto“ dasselbe nur für Bitcoin, Ethereum, Solana und Zcash. „1. | 2. Hälfte“ = t-Wert getrennt für die ältere und die neuere Hälfte der Kerzen: Eine echte Edge sollte in beiden Hälften bestehen, nicht nur in einer (grau = unter ${EDGE_N / 2} Trades). ${msX ? "„Zusammen“ = alle Trades hintereinander (Gewinne wieder eingesetzt), „Halten“ = einfach kaufen ab dem ersten Signal. " : "Ziel = 3× ATR, Stop = 2× ATR; „vorher beendet“ = neues Signal kam vor Ziel oder Stop (Ausstieg zum Schlusskurs, zählt bei Edge mit). "}Divergenzen: Anteil, bei dem der Kurs 10 Kerzen später in Richtung der Divergenz lag, in Klammern die Grundrate. „Edge“ = Prüfung wie beim Bot: nach 0,1 % Gebühr je Ein- und Ausstieg, mindestens ${EDGE_N} abgeschlossene Trades und t ≥ ${tFmt(EDGE_T)} (✓ = Edge belegt, ✗ = kein Beleg, „zu wenige“ = unter ${EDGE_N} Trades). Die anderen Spalten ohne Gebühren. Nur Rückblick – kein Beleg für die Zukunft.</p>`;
+      `<p class="m" style="margin-top:8px">„Alle zusammen“ = Trades aller Märkte gemeinsam geprüft – reicht ein Markt allein nicht für ${EDGE_N} Trades, gibt es hier trotzdem ein Urteil über die Einstellung als Ganzes; „Nur Krypto“ dasselbe nur für Bitcoin, Ethereum, Solana und Zcash. „1. | 2. Hälfte“ = t-Wert getrennt für die ältere und die neuere Hälfte der Kerzen: Eine echte Edge sollte in beiden Hälften bestehen, nicht nur in einer (grau = unter ${EDGE_N / 2} Trades). ${msX ? "„Zusammen“ = alle Trades hintereinander (Gewinne wieder eingesetzt), „Halten“ = einfach kaufen ab dem ersten Signal. " : "Ziel = 3× ATR, Stop = 2× ATR; „vorher beendet“ = neues Signal kam vor Ziel oder Stop (Ausstieg zum Schlusskurs, zählt bei Edge mit). "}Divergenzen: Anteil, bei dem der Kurs 10 Kerzen später in Richtung der Divergenz lag, in Klammern die Grundrate. „Edge“ = Prüfung wie beim Bot: nach 0,1 % Gebühr je Ein- und Ausstieg, mindestens ${EDGE_N} Trades (der offene zählt zum letzten Kurs mit) und t ≥ ${tFmt(EDGE_T)} auf Log-Renditen (✓ = Edge belegt, ✗ = kein Beleg, „zu wenige“ = unter ${EDGE_N} Trades). Die anderen Spalten ohne Gebühren. Nur Rückblick – kein Beleg für die Zukunft.</p>`;
     cmpBusy = false;
   }
   // Kurzform je Markt: t-Wert der 1. und 2. Hälfte (grün ab EDGE_T, grau bei unter EDGE_N/2 Trades je Hälfte)
@@ -6670,7 +6683,7 @@ canvas {
       cat = (f) => edgeOf(ok.flatMap((o) => (f(o) && f(o).R) || [])),
       sig = ok.reduce((a, o) => a + (msX ? (o.R || []).length : o.n || 0), 0);
     let ms = "";
-    // ausführlicher Text, damit sichtbar ist, wie viele abgeschlossene Trades fehlen (offene Positionen zählen nicht)
+    // ausführlicher Text (offene Positionen zählen seit v50 zum letzten Kurs mit)
     if (showMS)
       ms = `<td>${sig}</td><td colspan="${msCols - 1}" style="text-align:left;line-height:1.6">${edgeTxt(cat((o) => o.E))}<br><span class="m">1. Hälfte </span>${edgeTxt(cat((o) => o.H1))}<br><span class="m">2. Hälfte </span>${edgeTxt(cat((o) => o.H2))}</td>`;
     let dv = "";
@@ -6982,8 +6995,8 @@ canvas {
           Ta = Q.T.filter((q) => q.r != null);
         A.n++;
         A.R.push(...Ta.map((q) => q.r));
-        A.H1.push(...Ta.filter((q) => q.i < mid).map((q) => Math.log(Math.max(1e-6, 1 + q.r))));
-        A.H2.push(...Ta.filter((q) => q.i >= mid).map((q) => Math.log(Math.max(1e-6, 1 + q.r))));
+        A.H1.push(...Ta.filter((q) => q.i < mid).map((q) => q.r));
+        A.H2.push(...Ta.filter((q) => q.i >= mid).map((q) => q.r));
         if (Q.res > Q.hold) A.beat++;
         A.res.push(Q.res);
         A.hold.push(Q.hold);
@@ -7020,7 +7033,7 @@ canvas {
                 ? "<b class='dn'>verschobene Marken eher besser</b>"
                 : "kein Unterschied – die genauen Fib-Zahlen bringen nichts Besonderes";
     sm.innerHTML =
-      `<p><b>${cnt} Coins</b>, ${E.n} abgeschlossene Trades mit ★ Fib.<br>` +
+      `<p><b>${cnt} Coins</b>, ${E.n} Trades mit ★ Fib (inkl. offener).<br>` +
       `Ø je Trade: <b>${p1(E.avg)}</b> (t = ${tFmt(E.t)}, ${edgeTxt(E, 1)}) · mit verschobenen Marken: <b>${p1(EP.avg)}</b> (${EP.n} Trades)<br>` +
       `Unterschied echte − verschobene: z = ${zt.toLocaleString("de-DE", { maximumFractionDigits: 2 })} → ${ur}<br>` +
       `Besser als Halten: <b>${beat} von ${cnt}</b> Coins</p>` +
@@ -7032,18 +7045,18 @@ canvas {
           rws = FM.map((m) => {
             const A = AG[m],
               E1 = edgeOf(A.R),
-              EL = edgeOf(A.R.map((r) => Math.log(Math.max(1e-6, 1 + r)))),
+              EL = E1,
               a = edgeOf(A.H1),
               b = edgeOf(A.H2);
             return { m, A, E1, EL, a, b };
           }).sort((x, y) => (y.EL.t || -99) - (x.EL.t || -99));
         return (
-          `<p style="margin-top:10px"><b>Alle Spot-Regeln über dieselben Coins</b> (Woche, gleiche Gebühren; Zyklus fehlt, weil nur Bitcoin). Sortiert nach <b>t (Log)</b>: t-Wert auf Log-Renditen aller Trades, <b>auch der noch offenen</b> (zum letzten Kurs bewertet). „t alt“ = bisherige Prüfung (Prozent, nur abgeschlossene Trades) – die ist bei reinen Kaufregeln geschönt: an reinen Zufallskursen bekamen damit 4 von 5 Regeln „Edge ✓“. ✓ ab t 2,5 und 30 Trades. Median = mittlerer Coin.</p>` +
-          `<div style="overflow-x:auto"><table class="cmpt"><tr><th>Regel</th><th>Trades</th><th>Ø je Trade</th><th>t (Log)</th><th>1. | 2. Hälfte (Log)</th><th>t alt</th><th>besser als Halten</th><th>Median Strategie</th><th>Median Halten</th><th>Median Rückgang</th><th>Halten-Rückgang</th></tr>` +
+          `<p style="margin-top:10px"><b>Alle Spot-Regeln über dieselben Coins</b> (Woche, gleiche Gebühren; Zyklus fehlt, weil nur Bitcoin). Sortiert nach t (wie überall seit v50: Log-Renditen aller Trades, auch der offenen). ✓ ab t 2,5 und 30 Trades, grün nur, wenn beide Hälften positiv. Median = mittlerer Coin.</p>` +
+          `<div style="overflow-x:auto"><table class="cmpt"><tr><th>Regel</th><th>Trades</th><th>Ø je Trade</th><th>t</th><th>1. | 2. Hälfte</th><th>besser als Halten</th><th>Median Strategie</th><th>Median Halten</th><th>Median Rückgang</th><th>Halten-Rückgang</th></tr>` +
           rws
             .map(
               ({ m, A, E1, EL, a, b }) =>
-                `<tr><td>${SPM[m]}${m === SPOWN ? ' <span class="own">★ eigene</span>' : ""}</td><td>${E1.n}</td><td class="${E1.avg == null ? "" : E1.avg >= 0 ? "up" : "dn"}">${p1(E1.avg)}</td><td><b class="${EL.n >= EDGE_N && EL.t >= EDGE_T && a.t > 0 && b.t > 0 ? "up" : ""}">${tFmt(EL.t)}${EL.n >= EDGE_N && EL.t >= EDGE_T ? " ✓" : ""}</b></td><td>${tFmt(a.t)} | ${tFmt(b.t)}</td><td class="m">${tFmt(E1.t)}</td><td>${A.beat} von ${A.n}</td><td>${p1(md(A.res))}</td><td>${p1(md(A.hold))}</td><td>${p1(md(A.dd))}</td><td>${p1(md(A.hdd))}</td></tr>`,
+                `<tr><td>${SPM[m]}${m === SPOWN ? ' <span class="own">★ eigene</span>' : ""}</td><td>${E1.n}</td><td class="${E1.avg == null ? "" : E1.avg >= 0 ? "up" : "dn"}">${p1(E1.avg)}</td><td><b class="${EL.n >= EDGE_N && EL.t >= EDGE_T && a.t > 0 && b.t > 0 ? "up" : ""}">${tFmt(EL.t)}${EL.n >= EDGE_N && EL.t >= EDGE_T ? " ✓" : ""}</b></td><td>${tFmt(a.t)} | ${tFmt(b.t)}</td><td>${A.beat} von ${A.n}</td><td>${p1(md(A.res))}</td><td>${p1(md(A.hold))}</td><td>${p1(md(A.dd))}</td><td>${p1(md(A.hdd))}</td></tr>`,
             )
             .join("") +
           `</table></div><p style="margin-top:10px"><b>★ Fib je Coin:</b></p>`
