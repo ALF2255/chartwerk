@@ -1727,7 +1727,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 50,
+  const VERSION = 51,
     VDATE = "29.11.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -6275,9 +6275,11 @@ canvas {
       tr = [],
       all = [], // all = Ergebnis jedes abgeschlossenen Trades (beide Ausstiegsarten), für die Edge-Prüfung
       allI = [], // Kerze des Ausstiegs je Trade (für die Prüfung nach Hälften)
+      allD = [], // Richtung je Trade (1 = Kauf/LONG, −1 = SHORT) – für die Prüfung „nur Kauf“
       addT = (i, r) => {
         all.push(r);
         allI.push(i);
+        allD.push(cur ? cur.d : 0); // cur = der gerade beendete Trade
       };
     let pos = 0,
       cur = null,
@@ -6383,6 +6385,7 @@ canvas {
     if (cur && !cur.done && cur.r != null) {
       all.push(cur.r);
       allI.push(n - 1);
+      allD.push(cur.d);
     }
     const net = all.map((r) => r - 2 * FEE),
       mid = Math.floor(n / 2);
@@ -6395,6 +6398,10 @@ canvas {
       edge: edgeOf(net),
       h1: edgeOf(net.filter((r, k) => allI[k] < mid)),
       h2: edgeOf(net.filter((r, k) => allI[k] >= mid)),
+      // nur die Käufe (LONG) – zeigt, ob die Regel ohne Shorts, also für eigene Käufe, einen Vorteil hat
+      lg: edgeOf(net.filter((r, k) => allD[k] > 0)),
+      lg1: edgeOf(net.filter((r, k) => allD[k] > 0 && allI[k] < mid)),
+      lg2: edgeOf(net.filter((r, k) => allD[k] > 0 && allI[k] >= mid)),
     };
   }
   /* Divergenzen: Kurs macht höheres Hoch / tieferes Tief, RSI bzw. MACD nicht. Wendepunkte mit 5 Kerzen links/rechts (erst nach 5 Kerzen bestätigt, kein Blick in die Zukunft).
@@ -7154,6 +7161,9 @@ canvas {
         let all = [],
           h1 = [],
           h2 = [],
+          lg = [],
+          lg1 = [],
+          lg2 = [],
           sig = 0,
           U = null;
         try {
@@ -7175,18 +7185,24 @@ canvas {
             all = all.concat(MS.edge.R);
             h1 = h1.concat(MS.h1.R);
             h2 = h2.concat(MS.h2.R);
+            lg = lg.concat(MS.lg.R);
+            lg1 = lg1.concat(MS.lg1.R);
+            lg2 = lg2.concat(MS.lg2.R);
           }
         } finally {
           [tf, mcUp, showMC, msF, msX, data] = keep;
         }
         const E = edgeOf(all),
           H1 = edgeOf(h1),
-          H2 = edgeOf(h2);
-        ssRes.push({ ...c, U, sig, E, H1, H2, hit: all.length ? all.filter((r) => r > 0).length / all.length : null });
+          H2 = edgeOf(h2),
+          L = edgeOf(lg),
+          L1 = edgeOf(lg1),
+          L2 = edgeOf(lg2);
+        ssRes.push({ ...c, U, sig, E, H1, H2, L, L1, L2, hit: all.length ? all.filter((r) => r > 0).length / all.length : null });
       }
       ssRes.sort((p, q) => (q.E.t == null ? -99 : q.E.t) - (p.E.t == null ? -99 : p.E.t));
       el.innerHTML = ssTable(ssRes);
-      note.innerHTML = `<p class="m" style="margin-top:8px">${ssRes.length} Varianten, je Variante ${ssK ? "die vier Kryptos" : "alle Märkte"} zusammen, nach Gebühren (0,1 % je Ein- und Ausstieg), sortiert nach t. „Treffer“ = Anteil der Trades mit Gewinn – allein nicht aussagekräftig: Bei Ziel/Stop (3 : 2 ATR) reichen 40 %, beim Gegensignal kann ein Drittel Treffer genügen, wenn die Gewinner groß sind. Entscheidend ist der t-Wert. „robust ✓“ = Gesamt <b>und</b> beide Hälften bestehen die Edge-Prüfung (t ≥ ${tFmt(EDGE_T)}, ≥ ${EDGE_N} Trades). Weil hier ${ssRes.length} Varianten gleichzeitig getestet werden, ist ein einzelnes ✓ ohne beide Hälften eher Zufall. Antippen einer Zeile stellt die Variante im Chart ein. Nur Rückblick – keine Anlageberatung.</p>`;
+      note.innerHTML = `<p class="m" style="margin-top:8px">${ssRes.length} Varianten, je Variante ${ssK ? "die vier Kryptos" : "alle Märkte"} zusammen, nach Gebühren (0,1 % je Ein- und Ausstieg), sortiert nach t. „Treffer“ = Anteil der Trades mit Gewinn – allein nicht aussagekräftig: Bei Ziel/Stop (3 : 2 ATR) reichen 40 %, beim Gegensignal kann ein Drittel Treffer genügen, wenn die Gewinner groß sind. Entscheidend ist der t-Wert. „nur Kauf“ = dieselbe Variante nur mit den Käufen (LONG), ohne Shorts – zeigt, ob sie auch für eigene Käufe (Spot) einen Vorteil hätte. „robust ✓“ = Gesamt <b>und</b> beide Hälften bestehen die Edge-Prüfung (t ≥ ${tFmt(EDGE_T)}, ≥ ${EDGE_N} Trades). Weil hier ${ssRes.length} Varianten gleichzeitig getestet werden, ist ein einzelnes ✓ ohne beide Hälften eher Zufall. Antippen einer Zeile stellt die Variante im Chart ein. Nur Rückblick – keine Anlageberatung.</p>`;
     } finally {
       ssBusy = false;
     }
@@ -7204,10 +7220,10 @@ canvas {
               ? '<span style="color:var(--mute)">zu wenige</span>'
               : '<b class="dn">✗</b>';
     return (
-      '<table class="cmpt sst"><tr><th>#</th><th>Chart</th><th>MACD</th><th>Signale</th><th>Ausstieg</th><th>Urteil</th><th>t</th><th>1. | 2. Hälfte</th><th>Trades</th><th>Treffer</th><th>Ø je Trade</th></tr>' +
+      '<table class="cmpt sst"><tr><th>#</th><th>Chart</th><th>MACD</th><th>Signale</th><th>Ausstieg</th><th>Urteil</th><th>t</th><th>1. | 2. Hälfte</th><th>Trades</th><th>Treffer</th><th>Ø je Trade</th><th>nur Kauf: t</th><th>Kauf-Hälften</th><th>Käufe</th><th>Ø je Kauf</th></tr>' +
       R.map(
         (o, i) =>
-          `<tr data-ss="${i}" style="cursor:pointer"><td>${i + 1}</td><td>${o.T.l}</td><td>${o.U ? o.U.l : "Chart"}</td><td>${MSF[o.f]}</td><td>${o.x ? "Gegensignal" : "Ziel/Stop"}</td><td>${verdict(o)}</td><td>${tc(o.E)}</td><td>${tc(o.H1)} | ${tc(o.H2)}</td><td>${o.E.n}</td><td>${pc(o.hit)}</td><td class="${o.E.avg == null ? "" : o.E.avg >= 0 ? "up" : "dn"}">${p2(o.E.avg)}</td></tr>`,
+          `<tr data-ss="${i}" style="cursor:pointer"><td>${i + 1}</td><td>${o.T.l}</td><td>${o.U ? o.U.l : "Chart"}</td><td>${MSF[o.f]}</td><td>${o.x ? "Gegensignal" : "Ziel/Stop"}</td><td>${verdict(o)}</td><td>${tc(o.E)}</td><td>${tc(o.H1)} | ${tc(o.H2)}</td><td>${o.E.n}</td><td>${pc(o.hit)}</td><td class="${o.E.avg == null ? "" : o.E.avg >= 0 ? "up" : "dn"}">${p2(o.E.avg)}</td><td>${o.L ? tc(o.L) : "–"}</td><td>${o.L ? tc(o.L1) + " | " + tc(o.L2) : "–"}</td><td>${o.L ? o.L.n : "–"}</td><td class="${!o.L || o.L.avg == null ? "" : o.L.avg >= 0 ? "up" : "dn"}">${o.L ? p2(o.L.avg) : "–"}</td></tr>`,
       ).join("") +
       "</table>"
     );

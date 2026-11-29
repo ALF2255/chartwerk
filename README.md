@@ -114,6 +114,8 @@ jeweils mit den Trades aller Märkte zusammen, nach Gebühren, sortiert nach t. 
 Edge-Prüfung bestehen. Eine Zeile antippen stellt die Variante im Chart ein. Dauert etwa 1–2 Minuten (Twelve Data höchstens
 alle 10 Sekunden abgefragt, Gratis-Limit 8/Min.).
 
+Seit v51 zeigt die Strategie-Suche zusätzlich **„nur Kauf“**: t-Wert, Hälften, Anzahl und Ø nur der LONG-Trades – ob die Variante auch ohne Shorts (für eigene Käufe) einen Vorteil hätte.
+
 ## Spot-Strategie (nur Kaufen und Verkaufen)
 
 Knopf **„Spot“** (für eigene Käufe, keine Shorts) zeigt KAUF- und VERKAUF-Schilder im Chart, **„Spot: …“** wählt die Regel:
