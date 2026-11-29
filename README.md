@@ -56,8 +56,9 @@ Formeln, selbst nachgebaut – keine fremden Scripts.
   (**orange Fläche „Kapitulation“**). Ist sie vorbei und liegt der 10-Tage-Schnitt des Kurses über dem 20er → **▲ Hash-Kauf**.
   Legende: aktueller Zustand, letztes Kaufsignal und wie oft der Kurs 1 Jahr nach einem Kaufsignal höher lag.
 
-Daten: Kurse von Binance (Tageskerzen ab 08/2017), davor Tagespreis von blockchain.com; Hashrate von blockchain.com, ersatzweise
-mempool.space. Blockiert der Browser den Abruf, geht er über dieselben Weiterleiter wie die Marktwetten. Alle 6 Stunden neu.
+Daten: Kurse von Binance (Tageskerzen ab 08/2017), davor Tagespreis von blockchain.com; Hashrate immer von blockchain.com (bei Abruf-Fehler die zuletzt
+geladene Reihe, bis 14 Tage alt); mempool.space nur als letzter Ausweg – dann steht „Ersatzquelle“ in der Legende, weil die Signale
+etwas abweichen können. Blockiert der Browser den Abruf, geht er über dieselben Weiterleiter wie die Marktwetten. Alle 6 Stunden neu.
 Nur Anzeige – mit 3–4 bzw. gut einem Dutzend Signalen zu wenige Fälle für die Edge-Prüfung.
 
 ## 200-Tage-Linie

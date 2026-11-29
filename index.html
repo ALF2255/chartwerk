@@ -1716,7 +1716,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 44,
+  const VERSION = 45,
     VDATE = "29.11.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -2181,17 +2181,34 @@ canvas {
     }
     BD.pi = { a, b, e, s, top, bot };
   }
+  // Immer dieselbe Quelle (blockchain.com), damit die Signale nicht je nach Abruf wechseln:
+  // klappt der Abruf nicht, die zuletzt geladene blockchain.com-Reihe (bis 14 Tage alt) nehmen; mempool.space nur als letzter Ausweg.
   async function bdLoadHr() {
-    let v = [];
+    let v = [],
+      src = "blockchain.com";
     try {
       const j = await bdFetch("https://api.blockchain.info/charts/hash-rate?timespan=all&sampled=false&format=json&cors=true");
       v = (j.values || []).filter((q) => q.y > 0).map((q) => [q.x * 1000, +q.y]);
+      if (v.length >= 400)
+        try {
+          localStorage.setItem("chartwerk:hrc", JSON.stringify({ at: Date.now(), t0: v[0][0], d: v.map((q) => [Math.round((q[0] - v[0][0]) / 864e5), +q[1].toPrecision(4)]) }));
+        } catch (e) {}
     } catch (e) {}
+    if (v.length < 400)
+      try {
+        const c = JSON.parse(localStorage.getItem("chartwerk:hrc") || "null");
+        if (c && Date.now() - c.at < 14 * 864e5) {
+          v = c.d.map((q) => [c.t0 + q[0] * 864e5, q[1]]);
+          src = "blockchain.com, Stand " + dD(c.at);
+        }
+      } catch (e) {}
     if (v.length < 400) {
       const j = await bdFetch("https://mempool.space/api/v1/mining/hashrate/all");
       v = (j.hashrates || []).filter((q) => q.avgHashrate > 0).map((q) => [q.timestamp * 1000, q.avgHashrate / 1e12]);
+      src = "mempool.space (Ersatz – Signale können abweichen)";
     }
     if (v.length < 100) throw new Error("keine Hashrate");
+    BD.hrSrc = src;
     v.sort((a, b) => a[0] - b[0]);
     // auf ganze Tage bringen (fehlende Tage mit dem letzten Wert), damit 30/60 wirklich Tage sind
     const t = [],
@@ -4944,14 +4961,14 @@ canvas {
       on = c && (!c[1] || c[1] > d),
       lb = BD.hrs.buy.filter((q) => q.t <= d).pop(),
       st = on ? `<b class="dn">Kapitulation</b> seit ${dD(c[0])}` : "keine Kapitulation";
-    if (sh) return `<span>${hd}${on ? "Kapitulation" : lb ? "Kauf " + dD(lb.t) : "–"}</span>`;
+    if (sh) return `<span>${hd}${on ? "Kapitulation" : lb ? "Kauf " + dD(lb.t) : "–"}${/mempool/.test(BD.hrSrc || "") ? " (Ersatzquelle)" : ""}</span>`;
     const r = BD.hrs.buy.filter((q) => q.y1 != null),
       up = r.filter((q) => q.y1 > 0).length,
       avg = r.length ? r.reduce((s, q) => s + q.y1, 0) / r.length : 0;
     return (
       `<span>${hd}${st} · letzter Kauf ${lb ? dD(lb.t) : "–"}` +
       (r.length ? ` · ${BD.hrs.buy.length} Kaufsignale, 1 Jahr danach: ${up} von ${r.length} im Plus, Ø ${pc1(avg)}` : "") +
-      " · nur Anzeige, zu wenige Fälle für die Edge-Prüfung</span>"
+      ` · Hashrate: ${BD.hrSrc || "–"} · nur Anzeige, zu wenige Fälle für die Edge-Prüfung</span>`
     );
   }
   function legendFull(i) {
