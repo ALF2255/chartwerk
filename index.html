@@ -1716,7 +1716,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 43,
+  const VERSION = 44,
     VDATE = "29.11.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -2207,20 +2207,31 @@ canvas {
   }
   function bdHr() {
     if (!BD.hr) return;
-    const { t, h } = BD.hr,
-      f = smaA(h, 30),
-      s = smaA(h, 60),
-      cap = [];
+    // Tages-Hashrate schwankt stark (Zufall beim Blockfinden) → erst 7-Tage-Schnitt (wie blockchain.com empfiehlt),
+    // sonst kreuzen sich 30er und 60er ständig. Kurze Unterbrechungen (< 14 Tage) gehören zur selben Kapitulation,
+    // Kapitulationen unter 7 Tagen zählen nicht.
+    const { t } = BD.hr,
+      h7 = smaA(BD.hr.h, 7).map((v, i) => (v == null ? BD.hr.h[i] : v)),
+      f = smaA(h7, 30),
+      s = smaA(h7, 60),
+      raw = [];
     let cur = null;
     for (let i = 0; i < t.length; i++) {
       if (f[i] == null || s[i] == null) continue;
       const on = f[i] < s[i];
-      if (on && !cur) cap.push((cur = [t[i], null]));
+      if (on && !cur) raw.push((cur = [t[i], null]));
       else if (!on && cur) {
         cur[1] = t[i];
         cur = null;
       }
     }
+    const cap = [];
+    raw.forEach((c) => {
+      const L = cap[cap.length - 1];
+      if (L && L[1] && c[0] - L[1] < 14 * 864e5) L[1] = c[1];
+      else cap.push(c.slice());
+    });
+    for (let k = cap.length - 1; k >= 0; k--) if (cap[k][1] && cap[k][1] - cap[k][0] < 7 * 864e5) cap.splice(k, 1);
     const buy = [];
     if (BD.px) {
       const pt = BD.px.t,
@@ -4498,6 +4509,7 @@ canvas {
       });
     if (sym.id === "BTC" && ((showPI && BD.pi) || (showHR && BD.hrs))) {
       // Marker an der Kerze, in die der Signaltag fällt
+      const lastX = {};
       const mk = (t, top, lb, c, off = 0) => {
         const i = Math.floor(idxOfT(t) + 1e-6);
         if (i < Math.max(0, i0 - 1) || i > Math.min(n - 1, i1 + 1) || t >= closeOf(data[i].t) + 864e5) return;
@@ -4513,7 +4525,12 @@ canvas {
         ctx.font = '11px "IBM Plex Sans",system-ui';
         ctx.textAlign = "center";
         ctx.textBaseline = top ? "bottom" : "top";
-        ctx.fillText(lb, xx, top ? yy - 10 : yy + 10);
+        // Text nur, wenn genug Platz zum vorigen Marker derselben Reihe (sonst nur das Dreieck)
+        const key = (top ? "t" : "b") + off;
+        if (lastX[key] == null || xx - lastX[key] > ctx.measureText(lb).width + 8) {
+          ctx.fillText(lb, xx, top ? yy - 10 : yy + 10);
+          lastX[key] = xx;
+        }
       };
       if (showPI && BD.pi) {
         const P = BD.pi,

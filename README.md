@@ -52,7 +52,7 @@ Formeln, selbst nachgebaut – keine fremden Scripts.
   **▼ Pi-Top** (hat die Zyklushochs 2013, 2017 und 2021 recht genau getroffen). Gestrichelt der Boden-Teil:
   150-Tage-EMA (blau) fällt unter 0,745 × 471-Tage-Schnitt (lila) → **▲ Pi-Boden**. Legende: wie weit der 111er noch bis
   zum Top-Signal steigen müsste, ob der Kurs in der Boden-Zone ist, alle Signale mit dem weiteren Verlauf (2 Jahre).
-- **„Hash Ribbons“**: 30- und 60-Tage-Schnitt der Bitcoin-Hashrate. Liegt der 30er unter dem 60er, geben Miner auf
+- **„Hash Ribbons“**: 30- und 60-Tage-Schnitt der Bitcoin-Hashrate (vorher auf 7 Tage geglättet, weil die Tageswerte stark zufällig schwanken; Unterbrechungen unter 14 Tagen zählen zur selben Kapitulation, Kapitulationen unter 7 Tagen gar nicht). Liegt der 30er unter dem 60er, geben Miner auf
   (**orange Fläche „Kapitulation“**). Ist sie vorbei und liegt der 10-Tage-Schnitt des Kurses über dem 20er → **▲ Hash-Kauf**.
   Legende: aktueller Zustand, letztes Kaufsignal und wie oft der Kurs 1 Jahr nach einem Kaufsignal höher lag.
 
