@@ -42,6 +42,24 @@ Knopf **„Divergenzen“** (abschaltbar) und **„Div: RSI / MACD“**: Kurs ma
 Wendepunkte mit 5 Kerzen links/rechts, Abstand 5–60 Kerzen, erst 5 Kerzen nach dem zweiten Punkt bestätigt (kein Blick in die Zukunft). RSI: bärisch nur ab 50 aufwärts, bullisch nur bis 50; MACD: über bzw. unter null.
 Linien im Kurschart und im RSI- bzw. MACD-Fenster. Check in der Kopfzeile: wie oft der Kurs 10 Kerzen nach der Bestätigung in Richtung der Divergenz lag – verglichen mit der Grundrate aller Kerzen („sonst“) – und Ø Veränderung.
 
+## Pi Cycle und Hash Ribbons (nur Bitcoin)
+
+Zwei Schalter, standardmäßig aus, nur bei Bitcoin sichtbar. Beide rechnen immer auf **Tageswerten**, egal welcher Zeitrahmen
+eingestellt ist, und werden auf die Kerzen übertragen (Wochenkerze = Wert am letzten Tag der Woche). Bekannte, öffentliche
+Formeln, selbst nachgebaut – keine fremden Scripts.
+
+- **„Pi Cycle“**: grüne Linie = 111-Tage-Schnitt, rote Linie = 2 × 350-Tage-Schnitt. Kreuzt die grüne über die rote →
+  **▼ Pi-Top** (hat die Zyklushochs 2013, 2017 und 2021 recht genau getroffen). Gestrichelt der Boden-Teil:
+  150-Tage-EMA (blau) fällt unter 0,745 × 471-Tage-Schnitt (lila) → **▲ Pi-Boden**. Legende: wie weit der 111er noch bis
+  zum Top-Signal steigen müsste, ob der Kurs in der Boden-Zone ist, alle Signale mit dem weiteren Verlauf (2 Jahre).
+- **„Hash Ribbons“**: 30- und 60-Tage-Schnitt der Bitcoin-Hashrate. Liegt der 30er unter dem 60er, geben Miner auf
+  (**orange Fläche „Kapitulation“**). Ist sie vorbei und liegt der 10-Tage-Schnitt des Kurses über dem 20er → **▲ Hash-Kauf**.
+  Legende: aktueller Zustand, letztes Kaufsignal und wie oft der Kurs 1 Jahr nach einem Kaufsignal höher lag.
+
+Daten: Kurse von Binance (Tageskerzen ab 08/2017), davor Tagespreis von blockchain.com; Hashrate von blockchain.com, ersatzweise
+mempool.space. Blockiert der Browser den Abruf, geht er über dieselben Weiterleiter wie die Marktwetten. Alle 6 Stunden neu.
+Nur Anzeige – mit 3–4 bzw. gut einem Dutzend Signalen zu wenige Fälle für die Edge-Prüfung.
+
 ## 200-Tage-Linie
 
 Schalter „MA 200 T“: Durchschnitt der letzten 200 Tage (bei Gold, Silber, Öl und Devisen 200 Handelstage), passend zum Zeitrahmen
