@@ -112,6 +112,21 @@ header {
 .sel:disabled {
   opacity: 0.4;
 }
+/* Empfehlung für ★ Fib (eigene): grüner Punkt = Schalter steht auf der empfohlenen Einstellung, grauer Ring = steht anders */
+.chip.rec::after {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-left: 7px;
+  border-radius: 50%;
+  background: #26a69a;
+  vertical-align: 1px;
+}
+.chip.rec.off::after {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px #5d6670;
+}
 .chip[aria-pressed="true"] {
   background: #1f2830;
   color: var(--ink);
@@ -1699,7 +1714,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 41,
+  const VERSION = 42,
     VDATE = "29.11.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -6464,7 +6479,34 @@ canvas {
       MC = T ? macdOf(data.map((b) => b.c)) : M;
     IN = { rsi: R.r, rsig: R.s, m: M.m, g: M.g, h: M.h, T, ms: MS, dv: dvCalc(R.r, MC), sp: showSP ? spCalc(spM) : null };
   }
+  // empfohlene Einstellung der eigenen Fib-Methode (Spot-Check 29.11.: BTC, ETH, Gold, ZEC)
+  const REC = [
+    ["#spm", () => spM === SPOWN, "★ Fib (eigene)"],
+    ["#sps", () => spS === 0, "Staffel: aus"],
+    ["#spq", () => !spQ, "Fibs: Zickzack"],
+    ["#spz", () => !spZ, "Fib-Größe: Zyklus"],
+    ["#spsl", () => !spSL, "Stopp-Linie: 1,236"],
+    ["#spx", () => spXN === 3, "Fib-Stopp: 3 Wochen"],
+    ["#spnb", () => spNB === 1, "Nach Boden: A"],
+    ["#spf", () => !spF, "Fib-Boden: ohne 200 T"],
+  ];
+  function recUI() {
+    const on = showSP && spM === SPOWN;
+    REC.forEach(([q, ok, t]) => {
+      const b = $(q);
+      if (!b) return;
+      b.classList.toggle("rec", on);
+      b.classList.toggle("off", on && !ok());
+      if (on) b.dataset.rec = "Empfohlen: " + t;
+    });
+    document.querySelectorAll("#tfs .chip").forEach((b) => {
+      const w = on && b.dataset.id === "1W";
+      b.classList.toggle("rec", w);
+      b.classList.toggle("off", w && tf.id !== "1W");
+    });
+  }
   function indUI() {
+    recUI();
     $("#rsib").setAttribute("aria-pressed", showRSI);
     $("#mcb").setAttribute("aria-pressed", showMC);
     $("#msb").setAttribute("aria-pressed", showMS);
