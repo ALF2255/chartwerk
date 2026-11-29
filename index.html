@@ -1727,7 +1727,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 48,
+  const VERSION = 49,
     VDATE = "29.11.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -6912,8 +6912,8 @@ canvas {
     { m: 0.55, k: 0.7, sl: 1.3 },
     { m: 0.6, k: 0.75, sl: 1.38 },
   ];
-  function fxOne(d, fr) {
-    const sv = { data, sym, tf, spQ, spZ, spSL, spXN, spNB, spF, FR };
+  function fxOne(d, fr, mode = 5) {
+    const sv = { data, sym, tf, spQ, spZ, spSL, spXN, spNB, spF, spS, FR };
     data = d;
     sym = Object.assign({}, SYMS[0], { id: "TEST", m: 0 });
     tf = TFS.find((t) => t.id === "1W");
@@ -6923,11 +6923,12 @@ canvas {
     spXN = 3;
     spNB = 0;
     spF = false;
+    spS = 0;
     FR = fr;
     try {
-      return spCalc(5);
+      return spCalc(mode);
     } finally {
-      ({ data, sym, tf, spQ, spZ, spSL, spXN, spNB, spF, FR } = sv);
+      ({ data, sym, tf, spQ, spZ, spSL, spXN, spNB, spF, spS, FR } = sv);
     }
   }
   async function fxRun() {
@@ -6945,6 +6946,9 @@ canvas {
     let k = 0,
       beat = 0,
       cnt = 0;
+    // alle Spot-Regeln außer Zyklus (nur Bitcoin) zum Vergleich
+    const FM = [5, 0, 1, 2, 4],
+      AG = Object.fromEntries(FM.map((m) => [m, { R: [], H1: [], H2: [], beat: 0, n: 0, res: [], hold: [], dd: [], hdd: [] }]));
     for (const id of KX_COINS) {
       k++;
       el.innerHTML = `<p class="m">Lade Wochenkurse … ${k} von ${KX_COINS.length} (${id})</p>`;
@@ -6964,6 +6968,28 @@ canvas {
       } catch (e) {
         continue;
       }
+      FM.forEach((m) => {
+        let Q;
+        try {
+          Q = m === 5 ? S : fxOne(d, null, m);
+        } catch (e) {
+          return;
+        }
+        // alle Trades, auch der noch offene (zum letzten Schlusskurs bewertet) – sonst fallen Trades im Minus,
+        // die nie verkauft werden, aus der Wertung und die Regel sieht besser aus, als sie ist
+        const A = AG[m],
+          mid = Math.floor(d.length / 2),
+          Ta = Q.T.filter((q) => q.r != null);
+        A.n++;
+        A.R.push(...Ta.map((q) => q.r));
+        A.H1.push(...Ta.filter((q) => q.i < mid).map((q) => Math.log(Math.max(1e-6, 1 + q.r))));
+        A.H2.push(...Ta.filter((q) => q.i >= mid).map((q) => Math.log(Math.max(1e-6, 1 + q.r))));
+        if (Q.res > Q.hold) A.beat++;
+        A.res.push(Q.res);
+        A.hold.push(Q.hold);
+        A.dd.push(Q.dd);
+        A.hdd.push(Q.hdd);
+      });
       const pr = [].concat(...P.map((q) => q.E.R));
       RR.push(...S.E.R);
       PR.push(...pr);
@@ -6997,7 +7023,32 @@ canvas {
       `<p><b>${cnt} Coins</b>, ${E.n} abgeschlossene Trades mit ★ Fib.<br>` +
       `Ø je Trade: <b>${p1(E.avg)}</b> (t = ${tFmt(E.t)}, ${edgeTxt(E, 1)}) · mit verschobenen Marken: <b>${p1(EP.avg)}</b> (${EP.n} Trades)<br>` +
       `Unterschied echte − verschobene: z = ${zt.toLocaleString("de-DE", { maximumFractionDigits: 2 })} → ${ur}<br>` +
-      `Besser als Halten: <b>${beat} von ${cnt}</b> Coins</p>`;
+      `Besser als Halten: <b>${beat} von ${cnt}</b> Coins</p>` +
+      (() => {
+        const md = (A) => {
+            const b = A.slice().sort((x, y) => x - y);
+            return b.length ? b[Math.floor(b.length / 2)] : null;
+          },
+          rws = FM.map((m) => {
+            const A = AG[m],
+              E1 = edgeOf(A.R),
+              EL = edgeOf(A.R.map((r) => Math.log(Math.max(1e-6, 1 + r)))),
+              a = edgeOf(A.H1),
+              b = edgeOf(A.H2);
+            return { m, A, E1, EL, a, b };
+          }).sort((x, y) => (y.EL.t || -99) - (x.EL.t || -99));
+        return (
+          `<p style="margin-top:10px"><b>Alle Spot-Regeln über dieselben Coins</b> (Woche, gleiche Gebühren; Zyklus fehlt, weil nur Bitcoin). Sortiert nach <b>t (Log)</b>: t-Wert auf Log-Renditen aller Trades, <b>auch der noch offenen</b> (zum letzten Kurs bewertet). „t alt“ = bisherige Prüfung (Prozent, nur abgeschlossene Trades) – die ist bei reinen Kaufregeln geschönt: an reinen Zufallskursen bekamen damit 4 von 5 Regeln „Edge ✓“. ✓ ab t 2,5 und 30 Trades. Median = mittlerer Coin.</p>` +
+          `<div style="overflow-x:auto"><table class="cmpt"><tr><th>Regel</th><th>Trades</th><th>Ø je Trade</th><th>t (Log)</th><th>1. | 2. Hälfte (Log)</th><th>t alt</th><th>besser als Halten</th><th>Median Strategie</th><th>Median Halten</th><th>Median Rückgang</th><th>Halten-Rückgang</th></tr>` +
+          rws
+            .map(
+              ({ m, A, E1, EL, a, b }) =>
+                `<tr><td>${SPM[m]}${m === SPOWN ? ' <span class="own">★ eigene</span>' : ""}</td><td>${E1.n}</td><td class="${E1.avg == null ? "" : E1.avg >= 0 ? "up" : "dn"}">${p1(E1.avg)}</td><td><b class="${EL.n >= EDGE_N && EL.t >= EDGE_T && a.t > 0 && b.t > 0 ? "up" : ""}">${tFmt(EL.t)}${EL.n >= EDGE_N && EL.t >= EDGE_T ? " ✓" : ""}</b></td><td>${tFmt(a.t)} | ${tFmt(b.t)}</td><td class="m">${tFmt(E1.t)}</td><td>${A.beat} von ${A.n}</td><td>${p1(md(A.res))}</td><td>${p1(md(A.hold))}</td><td>${p1(md(A.dd))}</td><td>${p1(md(A.hdd))}</td></tr>`,
+            )
+            .join("") +
+          `</table></div><p style="margin-top:10px"><b>★ Fib je Coin:</b></p>`
+        );
+      })();
     el.innerHTML =
       `<table class="cmpt"><tr><th>Coin</th><th>Wochen</th><th>Trades</th><th>Ø je Trade</th><th>Ø verschoben</th><th>Strategie</th><th>Halten</th><th>Rückgang</th><th>Halten-Rückgang</th></tr>` +
       rows
@@ -7010,7 +7061,7 @@ canvas {
     $("#kxn").innerHTML =
       `★ Fib (eigene) genau wie eingebaut: Wochenkerzen (Binance, bis 1000 Wochen), Fibs vom Zickzack, Fib-Größe Zyklus, Stopp-Linie 1,236, Verkauf nach 3 Wochenschlüssen, ohne 200 T, Nach Boden „wie bisher“, 0,1 % Gebühr je Kauf und Verkauf. ` +
       `„Ø verschoben“ = dieselbe Regel mit 0,4/0,55/1,15 · 0,45/0,6/1,18 · 0,55/0,7/1,3 · 0,6/0,75/1,38 statt 0,5/0,65/1,236 (alle Trades zusammen). ` +
-      `z vergleicht die Log-Renditen je Trade (robuster gegen einzelne Riesengewinne); an Zufallskursen geprüft: dort kein Unterschied. ` + `„Strategie“ = alle Trades nacheinander, „Halten“ = ab derselben Woche kaufen und liegen lassen, „Rückgang“ = größter Einbruch. z ab 2,5 gilt als belegt. Nur Rückblick.`;
+      `z vergleicht die Log-Renditen je Trade (robuster gegen einzelne Riesengewinne); an Zufallskursen geprüft: dort kein Unterschied. ` + `Regel-Vergleich: jede Regel wie im Spot-Check (Woche, ohne Staffel); „1. | 2. Hälfte“ = t-Wert der Trades in der älteren bzw. neueren Hälfte der Kerzen je Coin. ` + `„Strategie“ = alle Trades nacheinander, „Halten“ = ab derselben Woche kaufen und liegen lassen, „Rückgang“ = größter Einbruch. z ab 2,5 gilt als belegt. Nur Rückblick.`;
   }
   $("#fxb").onclick = () => {
     if (!$("#kxp").classList.contains("on")) openPanel("#kxp");

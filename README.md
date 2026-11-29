@@ -74,7 +74,7 @@ Vergleichslinien (1,0 bis 3,0 × Schnitt statt 2,0) – an Zufallskursen geprüf
 Knopf **„Fib-Test“** (bei den Spot-Knöpfen): rechnet die eingebaute ★-Fib-Regel mit den festen Einstellungen (Woche · Zickzack ·
 Zyklus · Stopp 1,236 · 3 Wochen · ohne 200 T · Nach Boden wie bisher) für rund 50 Coins durch und vergleicht sie mit derselben Regel
 mit verschobenen Marken (0,4/0,55/1,15 · 0,45/0,6/1,18 · 0,55/0,7/1,3 · 0,6/0,75/1,38 statt 0,5/0,65/1,236). Urteil über die
-Log-Rendite je Trade (z ≥ 2,5 = belegt), dazu je Coin Strategie gegen Halten und größter Rückgang. An Zufallskursen geprüft: kein
+Log-Rendite je Trade (z ≥ 2,5 = belegt), dazu je Coin Strategie gegen Halten und größter Rückgang. Darüber eine Tabelle mit allen Spot-Regeln (Überverkauft, Trendfolge, Rücksetzer, Bewertung, ★ Fib) über dieselben Coins: Trades, Ø, t, Edge, Hälften, wie oft besser als Halten, Median-Ergebnis und Median-Rückgang. Sortiert nach t auf Log-Renditen aller Trades, auch der offenen (zum letzten Kurs bewertet). Grund: die bisherige Prüfung (Prozent-Renditen, nur abgeschlossene Trades) ist bei reinen Kaufregeln geschönt – an reinen Zufallskursen bekamen damit 4 von 5 Regeln „Edge ✓“. An Zufallskursen geprüft: kein
 Scheinvorteil.
 
 ## 200-Tage-Linie
