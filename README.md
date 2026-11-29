@@ -120,6 +120,11 @@ Seit v51 zeigt die Strategie-Suche zusätzlich **„nur Kauf“**: t-Wert, Hälf
 
 ## Spot-Strategie (nur Kaufen und Verkaufen)
 
+**Strategie-Knöpfe (v53)** vorn in der Leiste: **„★ Fib“** (grüne LED) stellt deine Fib-Strategie mit einem Tipp ein (Woche · Spot ★ Fib ·
+Zickzack · Zyklus · Stopp 1,236 · 3 Wochen · Nach Boden A · ohne 200 T · ohne Staffel), **„MACD-Kauf“** (blaue LED) die getestete
+MACD-Kaufregel (Tag · Spot Trendfolge · MACD-Fenster an · ohne Staffel). Beide schalten „MACD-Signale“ (mit Shorts) aus. Die LED leuchtet,
+solange alles genau so eingestellt ist; wird etwas verstellt, geht sie aus.
+
 Knopf **„Spot“** (für eigene Käufe, keine Shorts) zeigt KAUF- und VERKAUF-Schilder im Chart, **„Spot: …“** wählt die Regel:
 - **Überverkauft:** Kauf, wenn RSI 14 von unter 30 wieder darüber dreht; Verkauf, wenn er von über 70 wieder darunter dreht.
 - **Trendfolge:** Kauf, wenn die MACD-Linie über null kreuzt; Verkauf, wenn sie unter null kreuzt.
