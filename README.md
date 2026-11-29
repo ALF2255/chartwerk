@@ -42,9 +42,9 @@ Knopf **„Divergenzen“** (abschaltbar) und **„Div: RSI / MACD“**: Kurs ma
 Wendepunkte mit 5 Kerzen links/rechts, Abstand 5–60 Kerzen, erst 5 Kerzen nach dem zweiten Punkt bestätigt (kein Blick in die Zukunft). RSI: bärisch nur ab 50 aufwärts, bullisch nur bis 50; MACD: über bzw. unter null.
 Linien im Kurschart und im RSI- bzw. MACD-Fenster. Check in der Kopfzeile: wie oft der Kurs 10 Kerzen nach der Bestätigung in Richtung der Divergenz lag – verglichen mit der Grundrate aller Kerzen („sonst“) – und Ø Veränderung.
 
-## Pi Cycle und Hash Ribbons (nur Bitcoin)
+## Pi Cycle (alle Märkte) und Hash Ribbons (nur Bitcoin)
 
-Zwei Schalter, standardmäßig aus, nur bei Bitcoin sichtbar. Beide rechnen immer auf **Tageswerten**, egal welcher Zeitrahmen
+Zwei Schalter, standardmäßig aus. „Pi Cycle“ gibt es für alle Märkte, „Hash Ribbons“ nur für Bitcoin. Bei allen anderen Märkten wird Pi Cycle aus den Kerzen des Charts gerechnet (350 Tage = 50 Wochenkerzen; Gold & Co. auf Tag/Std. mit 5 Handelstagen je Woche) – am besten im Wochenchart ansehen. Beide rechnen immer auf **Tageswerten**, egal welcher Zeitrahmen
 eingestellt ist, und werden auf die Kerzen übertragen (Wochenkerze = Wert am letzten Tag der Woche). Bekannte, öffentliche
 Formeln, selbst nachgebaut – keine fremden Scripts.
 

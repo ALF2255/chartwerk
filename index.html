@@ -1473,7 +1473,7 @@ canvas {
   <button class="chip ic" id="zzs" title="Zickzack-Einstellungen" aria-label="Zickzack-Einstellungen" style="padding:0 10px"><svg viewBox="0 0 22 22" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 5h9M3 11h13M3 17h9"/><circle cx="15.5" cy="5" r="2"/><circle cx="15.5" cy="17" r="2"/></svg></button>
   <button class="chip ic" id="lqb" aria-pressed="true" title="Geschätzte Liquidations-Heatmap (Binance Futures)">Liquidationen</button>
   <button class="chip ic" id="cyb" aria-pressed="true" title="Bitcoin-Halving-Zyklus">Zyklus</button>
-  <button class="chip ic" id="pib" aria-pressed="false" title="Pi Cycle (nur Bitcoin, Tageswerte): 111-Tage-Schnitt kreuzt über 2 × 350-Tage-Schnitt = Top-Signal ▼; 150-Tage-EMA fällt unter 0,745 × 471-Tage-Schnitt = Boden-Signal ▲ (gestrichelt)">Pi Cycle</button>
+  <button class="chip ic" id="pib" aria-pressed="false" title="Pi Cycle (alle Märkte; Bitcoin aus Tageswerten, sonst aus den Chart-Kerzen): 111-Tage-Schnitt kreuzt über 2 × 350-Tage-Schnitt = Top-Signal ▼; 150-Tage-EMA fällt unter 0,745 × 471-Tage-Schnitt = Boden-Signal ▲ (gestrichelt)">Pi Cycle</button>
   <button class="chip ic" id="hrb" aria-pressed="false" title="Hash Ribbons (nur Bitcoin): 30-Tage-Schnitt der Hashrate unter dem 60er = Miner-Kapitulation (orange Fläche); Kauf ▲, wenn sie vorbei ist und der Kurs dreht (10- über 20-Tage-Schnitt)">Hash Ribbons</button>
   <button class="chip ic" id="trb" aria-pressed="true">Trend</button>
   <button class="chip ic" id="znb" aria-pressed="true">Zonen</button>
@@ -1716,7 +1716,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 45,
+  const VERSION = 46,
     VDATE = "29.11.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -2311,6 +2311,41 @@ canvas {
     return A[a];
   }
   const bdFx = (t) => (curE() === "EUR" && fx.T.length ? 1 / rateAt(t) : 1);
+  // Andere Märkte: Pi-Linien direkt aus den Kerzen des Charts (Kalendertage in Kerzen umgerechnet;
+  // Gold & Co. handeln 5 von 7 Tagen → auf Tag/Std. entsprechend weniger Kerzen, auf Woche/Monat gleich)
+  let PIC = null;
+  function piCalc() {
+    PIC = null;
+    if (!showPI || sym.id === "BTC" || data.length < 30) return;
+    const k = (d) => Math.max(2, Math.round(d * (24 / tf.h) * (sym.m && tf.h < 168 ? 5 / 7 : 1))),
+      c = data.map((b) => b.c),
+      a = smaA(c, k(111)),
+      b = smaA(c, k(350)).map((v) => (v == null ? null : 2 * v)),
+      e = emaA(c, k(150)),
+      s = smaA(c, k(471)).map((v) => (v == null ? null : 0.745 * v)),
+      w = k(730),
+      top = [],
+      bot = [];
+    const after = (i, f) => {
+      let r = c[i];
+      for (let j = i; j < Math.min(c.length, i + w); j++) r = f(r, c[j]);
+      return r;
+    };
+    for (let i = 1; i < c.length; i++) {
+      if (a[i - 1] != null && b[i - 1] != null && a[i - 1] <= b[i - 1] && a[i] > b[i])
+        top.push({ t: data[i].t, p: c[i], x: after(i, Math.min) / c[i] - 1 });
+      if (e[i - 1] != null && s[i - 1] != null && e[i - 1] >= s[i - 1] && e[i] < s[i])
+        bot.push({ t: data[i].t, p: c[i], x: after(i, Math.max) / c[i] - 1 });
+    }
+    PIC = { a, b, e, s, top, bot, n350: k(350) };
+  }
+  const piSig = () => (!showPI ? null : sym.id === "BTC" ? BD.pi : PIC);
+  // Wert der Pi-Linie k ("a","b","e","s") an Kerze i in Anzeigewährung
+  function piV(k, i) {
+    if (sym.id !== "BTC") return PIC ? PIC[k][i] : null;
+    const v = BD.pi ? bdAt(BD.px.t, BD.pi[k], i) : null;
+    return v == null ? null : v * bdFx(data[i].t);
+  }
   // ===== Gaps (Kurslücken) =====
   // Binance handelt rund um die Uhr, die Börse (CME, Spot-Gold, Öl, Devisen) nicht: Fr 17 Uhr bis So 18 Uhr New Yorker Zeit geschlossen.
   // Mit „Gaps“ werden Kerzen aus diesen Stunden weggelassen – dann entsteht die Lücke zwischen Freitagsschluss und Wochenstart wie bei TradingView.
@@ -4524,7 +4559,7 @@ canvas {
         }
         ctx.stroke();
       });
-    if (sym.id === "BTC" && ((showPI && BD.pi) || (showHR && BD.hrs))) {
+    if (piSig() || (sym.id === "BTC" && showHR && BD.hrs)) {
       // Marker an der Kerze, in die der Signaltag fällt
       const lastX = {};
       const mk = (t, top, lb, c, off = 0) => {
@@ -4549,14 +4584,13 @@ canvas {
           lastX[key] = xx;
         }
       };
-      if (showPI && BD.pi) {
-        const P = BD.pi,
-          T = BD.px.t;
+      const P = piSig();
+      if (P) {
         [
-          [P.a, "#66bb6a", []],
-          [P.b, "#ef5350", []],
-          [P.e, "#90caf9", [5, 4]],
-          [P.s, "#ce93d8", [5, 4]],
+          ["a", "#66bb6a", []],
+          ["b", "#ef5350", []],
+          ["e", "#90caf9", [5, 4]],
+          ["s", "#ce93d8", [5, 4]],
         ].forEach(([A, c, ds]) => {
           ctx.strokeStyle = c;
           ctx.lineWidth = 1.4;
@@ -4564,9 +4598,9 @@ canvas {
           ctx.beginPath();
           let s = 0;
           for (let i = Math.max(0, i0 - 1); i <= Math.min(n - 1, i1 + 1); i++) {
-            const v = bdAt(T, A, i);
+            const v = piV(A, i);
             if (v == null) continue;
-            const yy = y(v * bdFx(data[i].t));
+            const yy = y(v);
             s++ ? ctx.lineTo(x(i), yy) : ctx.moveTo(x(i), yy);
           }
           ctx.stroke();
@@ -4575,7 +4609,7 @@ canvas {
         P.top.forEach((q) => mk(q.t, true, "Pi-Top " + dD(q.t), DN));
         P.bot.forEach((q) => mk(q.t, false, "Pi-Boden " + dD(q.t), UP));
       }
-      if (showHR && BD.hrs) BD.hrs.buy.forEach((q) => mk(q.t, false, "Hash-Kauf " + dD(q.t), "#ff9800", showPI && BD.pi ? 30 : 0));
+      if (showHR && sym.id === "BTC" && BD.hrs) BD.hrs.buy.forEach((q) => mk(q.t, false, "Hash-Kauf " + dD(q.t), "#ff9800", showPI && BD.pi ? 30 : 0));
       ctx.textAlign = "left";
       ctx.textBaseline = "middle";
     }
@@ -4932,24 +4966,28 @@ canvas {
   }
   const pc1 = (v) => (v >= 0 ? "+" : "") + (v * 100).toLocaleString("de-DE", { maximumFractionDigits: 0 }) + " %";
   function piText(i, sh) {
-    if (!showPI || sym.id !== "BTC") return "";
-    const hd = '<b style="color:#66bb6a">Pi Cycle</b> ';
-    if (!BD.pi) return `<span>${hd}${BD.pxErr ? "nicht erreichbar" : "lädt …"}</span>`;
-    const T = BD.px.t,
-      a = bdAt(T, BD.pi.a, i),
-      b = bdAt(T, BD.pi.b, i),
-      e = bdAt(T, BD.pi.e, i),
-      s = bdAt(T, BD.pi.s, i),
-      f = bdFx(data[i].t),
+    if (!showPI) return "";
+    const hd = '<b style="color:#66bb6a">Pi Cycle</b> ',
+      P = piSig();
+    if (!P) return `<span>${hd}${sym.id !== "BTC" ? "zu wenige Kerzen" : BD.pxErr ? "nicht erreichbar" : "lädt …"}</span>`;
+    const a = piV("a", i),
+      b = piV("b", i),
+      e = piV("e", i),
+      s = piV("s", i),
+      f = 1,
       gap = a && b ? (b / a - 1) * 100 : null,
       g = gap == null ? "–" : gap <= 0 ? "Top-Signal aktiv" : gap.toLocaleString("de-DE", { maximumFractionDigits: 1 }) + " % bis Top-Signal";
     if (sh) return `<span>${hd}${g}</span>`;
-    const tops = BD.pi.top.map((q) => `${dD(q.t)} (danach bis ${pc1(q.x)})`).join(", "),
-      bots = BD.pi.bot.map((q) => `${dD(q.t)} (danach bis ${pc1(q.x)})`).join(", ");
+    const tops = P.top.map((q) => `${dD(q.t)} (danach bis ${pc1(q.x)})`).join(", "),
+      bots = P.bot.map((q) => `${dD(q.t)} (danach bis ${pc1(q.x)})`).join(", "),
+      src =
+        sym.id === "BTC"
+          ? ""
+          : ` · aus den Chart-Kerzen gerechnet (350 Tage = ${P.n350} Kerzen)${b == null ? ", zu wenige Kerzen – Zeitrahmen Woche nehmen" : ""}`;
     return (
       `<span>${hd}<b style="color:#66bb6a">111 T</b> ${a != null ? fmt(a * f) : "–"} <b style="color:#ef5350">2×350 T</b> ${b != null ? fmt(b * f) : "–"} · ${g}` +
       ` · <b style="color:#90caf9">Boden:</b> ${e != null && s != null ? (e < s ? "Boden-Zone (150 EMA unter 0,745×471)" : ((e / s - 1) * 100).toLocaleString("de-DE", { maximumFractionDigits: 1 }) + " % über Boden-Signal") : "–"}` +
-      ` · Top-Signale: ${tops || "keine"} · Boden-Signale: ${bots || "keine"} · nur Anzeige, zu wenige Fälle für die Edge-Prüfung</span>`
+      ` · Top-Signale: ${tops || "keine"} · Boden-Signale: ${bots || "keine"}${src} · nur Anzeige, zu wenige Fälle für die Edge-Prüfung</span>`
     );
   }
   function hrText(i, sh) {
@@ -5235,7 +5273,7 @@ canvas {
     $("#cyb").style.display = sym.id === "BTC" ? "" : "none";
     $("#pib").setAttribute("aria-pressed", showPI);
     $("#hrb").setAttribute("aria-pressed", showHR);
-    $("#pib").style.display = $("#hrb").style.display = sym.id === "BTC" ? "" : "none";
+    $("#hrb").style.display = sym.id === "BTC" ? "" : "none";
     bdNeed();
     progUI();
     mwUI();
@@ -7348,6 +7386,7 @@ canvas {
     ma200n = Math.max(2, Math.round(200 * (24 / tf.h) * (sym.m && tf.h >= 168 ? 7 / 5 : 1)));
     ma200 = sma(ma200n);
     zz = calcZZ();
+    piCalc();
     epLoad();
     ema12 = ema(EP.len);
     emPos = sigPos(EP, ema12, atr(14), ma50);
@@ -8459,6 +8498,7 @@ canvas {
     try {
       localStorage.setItem("chartwerk:pi", showPI ? "1" : "0");
     } catch (e) {}
+    piCalc();
     ui();
     draw();
   };
@@ -9431,7 +9471,7 @@ canvas {
     ["ma2b", "MA 200 Tage"],
     ["zzb", "Zickzack"],
     ["cyb", "Halving-Zyklus (Bitcoin)"],
-    ["pib", "Pi Cycle Top/Boden (Bitcoin)"],
+    ["pib", "Pi Cycle Top/Boden (2×350-Tage-Linie)"],
     ["hrb", "Hash Ribbons (Bitcoin)"],
     ["lqb", "Liquidations-Heatmap (BTC, Gold, Silber, Öl)"],
     ["emb", "EMA 12 Long/Short mit Check"],
