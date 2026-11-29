@@ -1698,7 +1698,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 39,
+  const VERSION = 40,
     VDATE = "29.11.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -6597,7 +6597,7 @@ canvas {
           [f.L, "#8d98a1", "Fib 1"],
           [f.x, "#ef5350", f.xl || "1,236"],
           // nur Anzeige: dieselbe Ausdehnung nach oben (über Fib 0), keine Handelsregel
-          [f.H + (f.H - f.x), "#4fc3f7", (f.xl || "1,236") + " ↑"],
+          [f.H + (f.L - f.x), "#4fc3f7", (f.xl || "1,236") + " ↑"],
         ].forEach(([v, col, lb]) => {
           const yy = Math.round(y(v)) + 0.5;
           ctx.strokeStyle = ctx.fillStyle = col;
