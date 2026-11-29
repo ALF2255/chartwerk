@@ -1498,6 +1498,7 @@ canvas {
   <button class="chip ic" id="spx" title="Nur für ★ Fib (eigene): verkaufen nach 1, 2, 3 oder 4 Wochenschlüssen in Folge unter der Stopp-Linie (1,236 bzw. 1,618) oder beim Abverkauf unter die 0,5 (antippen wechselt)" style="padding:0 10px">Fib-Stopp: 3 Wochen</button>
   <button class="chip ic" id="spnb" title="Nur für ★ Fib (eigene), zum Vergleich: was nach einem KAUF · Boden beim Rücksetzer passiert. wie bisher / A: 0,5-Verkauf erst nach einem Schluss über 0,65 / B: nach dem Boden nur verkaufen, wenn Fib 1 bricht / C: nach einem 0,5-Verkauf wieder kaufen, sobald der Kurs über 0,5 schließt" style="padding:0 10px">Nach Boden: wie bisher</button>
   <button class="chip ic" id="spf" title="Nur für ★ Fib (eigene): KAUF · Boden nur, wenn der Kurs auch über der 200-Tage-Linie schließt" style="padding:0 10px">Fib-Boden: ohne 200 T</button>
+  <button class="chip ic" id="fxb" title="★ Fib (eigene) mit deinen festen Einstellungen über viele Coins prüfen – gegen dieselbe Regel mit verschobenen Fib-Marken" style="padding:0 10px">Fib-Test</button>
   <button class="chip ic" id="spc" title="Alle Spot-Regeln für diesen Markt gegen „einfach halten“ vergleichen" style="padding:0 10px">Spot-Check</button>
   <button class="chip ic" id="dvb" aria-pressed="true" title="Divergenzen: Kurs macht neues Hoch/Tief, RSI bzw. MACD nicht – mögliche Wende (mit Check)">Divergenzen</button>
   <button class="chip ic" id="dvs" title="Divergenzen aus RSI oder MACD" style="padding:0 10px">Div: RSI</button>
@@ -1609,7 +1610,7 @@ canvas {
   <div class="prow"><button class="chip" id="cmpre">Neu rechnen</button><button class="chip pri" id="cmpok">Fertig</button></div>
  </div>
  <div class="panel" id="kxp" role="dialog" aria-label="Kreuzungs-Test">
-  <h2>Kreuzungs-Test (Zickzack × rote Pi-Linie)</h2>
+  <h2 id="kxh">Kreuzungs-Test (Zickzack × rote Pi-Linie)</h2>
   <div id="kxs"></div>
   <div class="cmpwipe">Tabelle seitlich wischen für weitere Spalten →</div>
   <div id="kxt" style="overflow-x:auto"></div>
@@ -1726,7 +1727,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 47,
+  const VERSION = 48,
     VDATE = "29.11.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -5599,6 +5600,8 @@ canvas {
   }
   // Fib-Methode des Nutzers als Signale (ohne Blick in die Zukunft): Phase 0 Aufwärts (Hoch H verfolgen), 1 Rutsch (Tief L verfolgen),
   // 2 Bärenmarkt mit festem Fib H→L. Liefert je Kerze Kauf-/Verkaufsgrund und alle gezogenen Fibs fürs Bild.
+  // Fib-Marken; nur der Fib-Test setzt zum Vergleich andere Werte ein
+  let FR = null;
   function fibSig() {
     const n = data.length,
       cl = data.map((b) => b.c),
@@ -5607,7 +5610,7 @@ canvas {
       nW = Math.max(5, Math.round(26 * bpw)),
       // Schalter „Fib-Größe“: Zyklus = große Bewegungen, Schwelle nach Wochen-Schwankung, Fristen in Wochen;
       // Chart = eigene, kleinere Fibs je Zeitrahmen, Schwelle nach Tages-Schwankung (ab Tageschart: je Kerze), Fristen in Kerzen
-      SL = spSL ? 1.618 : 1.236, // Stopp-Linie (Schalter): 1,236 oder bei stärker schwankenden Charts 1,618
+      SL = FR ? FR.sl : spSL ? 1.618 : 1.236, // Stopp-Linie (Schalter): 1,236 oder bei stärker schwankenden Charts 1,618
       sc = spZ ? Math.max(1, 24 / tf.h) : bpw,
       cnt = spZ ? 1 : bpw,
       hold = Math.max(1, Math.round(4 * cnt)),
@@ -5698,7 +5701,7 @@ canvas {
         .filter((f) => f.hi < f.li && f.H > f.L && f.li >= 0 && f.li < n - 1)
         .sort((a, b) => a.li - b.li);
       U.forEach((f, j) => {
-        Object.assign(f, { k: f.L + 0.65 * (f.H - f.L), m: f.L + 0.5 * (f.H - f.L), x: f.H - SL * (f.H - f.L), xl: slTxt(), D: Dof(Math.max(1, f.li)), end: null });
+        Object.assign(f, { k: f.L + (FR ? FR.k : 0.65) * (f.H - f.L), m: f.L + (FR ? FR.m : 0.5) * (f.H - f.L), x: f.H - SL * (f.H - f.L), xl: slTxt(), D: Dof(Math.max(1, f.li)), end: null });
         F.push(f);
         const st = { RH: -Infinity, below: false, up: 0 },
           to = j + 1 < U.length ? U[j + 1].li + 1 : n;
@@ -5740,7 +5743,7 @@ canvas {
         // schon ein Zwischenstopp im Absturz als „erstes Tief“, z. B. Gold 2026: 4.404 statt 3.944)
         if (c >= L * (1 + Math.max(D, spZ ? 0.04 : 0.15))) {
           if (f) f.end = i; // vorheriger Fib gilt bis hierher
-          f = { H, hi, L, li, i0: i, k: L + 0.65 * (H - L), m: L + 0.5 * (H - L), x: H - SL * (H - L), xl: slTxt(), D, end: null };
+          f = { H, hi, L, li, i0: i, k: L + (FR ? FR.k : 0.65) * (H - L), m: L + (FR ? FR.m : 0.5) * (H - L), x: H - SL * (H - L), xl: slTxt(), D, end: null };
           F.push(f);
           ph = 2;
           fst = { RH: b.h, below: false, up: 0 };
@@ -6816,6 +6819,7 @@ canvas {
   async function kxRun() {
     if (kxBusy) return;
     kxBusy = true;
+    $("#kxh").textContent = "Kreuzungs-Test (Zickzack × rote Pi-Linie)";
     const el = $("#kxt"),
       sm = $("#kxs");
     sm.innerHTML = "";
@@ -6897,8 +6901,122 @@ canvas {
   $("#kxb").onclick = () => {
     if (openPanel("#kxp")) kxRun();
   };
-  $("#kxre").onclick = () => kxRun();
   $("#kxok").onclick = () => $("#kxp").classList.remove("on");
+  // ===== Fib-Test: die eingebaute ★-Fib-Regel mit den festen Einstellungen des Nutzers über viele Coins =====
+  // Woche · Fibs vom Zickzack · Fib-Größe Zyklus · Stopp-Linie 1,236 · 3 Wochenschlüsse · ohne 200 T · Nach Boden wie bisher.
+  // Vergleich: dieselbe Regel mit verschobenen Marken (0,5 / 0,65 / 1,236 → je 4 Varianten darunter/darüber).
+  // Hätten die Fib-Zahlen eine besondere Bedeutung, müssten die Trades mit den echten Marken deutlich besser sein.
+  const FX_V = [
+    { m: 0.4, k: 0.55, sl: 1.15 },
+    { m: 0.45, k: 0.6, sl: 1.18 },
+    { m: 0.55, k: 0.7, sl: 1.3 },
+    { m: 0.6, k: 0.75, sl: 1.38 },
+  ];
+  function fxOne(d, fr) {
+    const sv = { data, sym, tf, spQ, spZ, spSL, spXN, spNB, spF, FR };
+    data = d;
+    sym = Object.assign({}, SYMS[0], { id: "TEST", m: 0 });
+    tf = TFS.find((t) => t.id === "1W");
+    spQ = false;
+    spZ = false;
+    spSL = false;
+    spXN = 3;
+    spNB = 0;
+    spF = false;
+    FR = fr;
+    try {
+      return spCalc(5);
+    } finally {
+      ({ data, sym, tf, spQ, spZ, spSL, spXN, spNB, spF, FR } = sv);
+    }
+  }
+  async function fxRun() {
+    if (kxBusy) return;
+    kxBusy = true;
+    $("#kxh").textContent = "Fib-Test (★ Fib, deine Einstellungen)";
+    const el = $("#kxt"),
+      sm = $("#kxs");
+    sm.innerHTML = "";
+    $("#kxn").innerHTML = "";
+    const host = bnHost || "https://data-api.binance.vision",
+      rows = [],
+      RR = [],
+      PR = [];
+    let k = 0,
+      beat = 0,
+      cnt = 0;
+    for (const id of KX_COINS) {
+      k++;
+      el.innerHTML = `<p class="m">Lade Wochenkurse … ${k} von ${KX_COINS.length} (${id})</p>`;
+      let d = kxD[id];
+      if (!d)
+        try {
+          const a = await getJSON(`${host}/api/v3/klines?symbol=${id}USDT&interval=1w&limit=1000`, 12000);
+          d = kxD[id] = Array.isArray(a) ? a.map(kBar) : [];
+        } catch (e) {
+          d = [];
+        }
+      if (d.length < 120) continue;
+      let S, P;
+      try {
+        S = fxOne(d, null);
+        P = FX_V.map((v) => fxOne(d, v));
+      } catch (e) {
+        continue;
+      }
+      const pr = [].concat(...P.map((q) => q.E.R));
+      RR.push(...S.E.R);
+      PR.push(...pr);
+      cnt++;
+      if (S.res > S.hold) beat++;
+      rows.push({ id, n: d.length, S, pAvg: pr.length ? pr.reduce((a, b) => a + b, 0) / pr.length : null, pN: pr.length, pRes: P.map((q) => q.res) });
+    }
+    kxBusy = false;
+    // Vergleich auf Log-Renditen (einzelne Riesengewinne verzerren sonst den Durchschnitt)
+    const E = edgeOf(RR),
+      EP = edgeOf(PR),
+      lg = (A) => A.map((r) => Math.log(Math.max(1e-6, 1 + r))),
+      LR = lg(RR),
+      LP = lg(PR),
+      mn = (A) => A.reduce((a, b) => a + b, 0) / Math.max(1, A.length),
+      sd = (A, m) => Math.sqrt(A.reduce((a, b) => a + (b - m) ** 2, 0) / Math.max(1, A.length - 1)),
+      se = LR.length > 1 && LP.length > 1 ? Math.sqrt(sd(LR, mn(LR)) ** 2 / LR.length + sd(LP, mn(LP)) ** 2 / LP.length) : 0,
+      zt = se ? (mn(LR) - mn(LP)) / se : 0,
+      p1 = (v) => (v == null ? "–" : (v >= 0 ? "+" : "") + (v * 100).toLocaleString("de-DE", { maximumFractionDigits: 1 }) + " %"),
+      ur =
+        E.n < 30
+          ? "zu wenige Trades für ein Urteil"
+          : zt >= 2.5
+            ? "<b class='up'>echte Fib-Marken deutlich besser ✓</b>"
+            : zt >= 1.5
+              ? "echte Marken etwas besser, aber nicht sicher belegt"
+              : zt <= -1.5
+                ? "<b class='dn'>verschobene Marken eher besser</b>"
+                : "kein Unterschied – die genauen Fib-Zahlen bringen nichts Besonderes";
+    sm.innerHTML =
+      `<p><b>${cnt} Coins</b>, ${E.n} abgeschlossene Trades mit ★ Fib.<br>` +
+      `Ø je Trade: <b>${p1(E.avg)}</b> (t = ${tFmt(E.t)}, ${edgeTxt(E, 1)}) · mit verschobenen Marken: <b>${p1(EP.avg)}</b> (${EP.n} Trades)<br>` +
+      `Unterschied echte − verschobene: z = ${zt.toLocaleString("de-DE", { maximumFractionDigits: 2 })} → ${ur}<br>` +
+      `Besser als Halten: <b>${beat} von ${cnt}</b> Coins</p>`;
+    el.innerHTML =
+      `<table class="cmpt"><tr><th>Coin</th><th>Wochen</th><th>Trades</th><th>Ø je Trade</th><th>Ø verschoben</th><th>Strategie</th><th>Halten</th><th>Rückgang</th><th>Halten-Rückgang</th></tr>` +
+      rows
+        .map(
+          (r) =>
+            `<tr><td>${r.id}</td><td>${r.n}</td><td>${r.S.E.n}</td><td class="${r.S.E.avg == null ? "" : r.S.E.avg >= 0 ? "up" : "dn"}">${p1(r.S.E.avg)}</td><td>${p1(r.pAvg)}</td><td class="${r.S.res >= r.S.hold ? "up" : "dn"}">${p1(r.S.res)}</td><td>${p1(r.S.hold)}</td><td>${p1(r.S.dd)}</td><td>${p1(r.S.hdd)}</td></tr>`,
+        )
+        .join("") +
+      `</table>`;
+    $("#kxn").innerHTML =
+      `★ Fib (eigene) genau wie eingebaut: Wochenkerzen (Binance, bis 1000 Wochen), Fibs vom Zickzack, Fib-Größe Zyklus, Stopp-Linie 1,236, Verkauf nach 3 Wochenschlüssen, ohne 200 T, Nach Boden „wie bisher“, 0,1 % Gebühr je Kauf und Verkauf. ` +
+      `„Ø verschoben“ = dieselbe Regel mit 0,4/0,55/1,15 · 0,45/0,6/1,18 · 0,55/0,7/1,3 · 0,6/0,75/1,38 statt 0,5/0,65/1,236 (alle Trades zusammen). ` +
+      `z vergleicht die Log-Renditen je Trade (robuster gegen einzelne Riesengewinne); an Zufallskursen geprüft: dort kein Unterschied. ` + `„Strategie“ = alle Trades nacheinander, „Halten“ = ab derselben Woche kaufen und liegen lassen, „Rückgang“ = größter Einbruch. z ab 2,5 gilt als belegt. Nur Rückblick.`;
+  }
+  $("#fxb").onclick = () => {
+    if (!$("#kxp").classList.contains("on")) openPanel("#kxp");
+    fxRun();
+  };
+  $("#kxre").onclick = () => ($("#kxh").textContent.startsWith("Fib") ? fxRun() : kxRun());
   $("#cmpb").onclick = () => {
     if (openPanel("#cmpp")) cmpRun();
   };

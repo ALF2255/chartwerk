@@ -69,6 +69,14 @@ schneidet (erst ab Bestätigung des Schenkels bekannt). Berührung = Kurs fällt
 von 52 Wochen 30 % über der Marke, bevor eine Woche 15 % darunter schließt. Vergleich: dieselbe Prüfung an Kreuzungen mit
 Vergleichslinien (1,0 bis 3,0 × Schnitt statt 2,0) – an Zufallskursen geprüft, dort ohne Unterschied. Urteil ab z ≥ 2,5.
 
+## Fib-Test
+
+Knopf **„Fib-Test“** (bei den Spot-Knöpfen): rechnet die eingebaute ★-Fib-Regel mit den festen Einstellungen (Woche · Zickzack ·
+Zyklus · Stopp 1,236 · 3 Wochen · ohne 200 T · Nach Boden wie bisher) für rund 50 Coins durch und vergleicht sie mit derselben Regel
+mit verschobenen Marken (0,4/0,55/1,15 · 0,45/0,6/1,18 · 0,55/0,7/1,3 · 0,6/0,75/1,38 statt 0,5/0,65/1,236). Urteil über die
+Log-Rendite je Trade (z ≥ 2,5 = belegt), dazu je Coin Strategie gegen Halten und größter Rückgang. An Zufallskursen geprüft: kein
+Scheinvorteil.
+
 ## 200-Tage-Linie
 
 Schalter „MA 200 T“: Durchschnitt der letzten 200 Tage (bei Gold, Silber, Öl und Devisen 200 Handelstage), passend zum Zeitrahmen
