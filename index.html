@@ -334,7 +334,8 @@ canvas {
   max-height: calc(100% - 24px);
   overflow: auto;
 }
-#cmpp {
+#cmpp,
+#kxp {
   width: min(760px, calc(100% - 24px));
 }
 .own {
@@ -1474,6 +1475,7 @@ canvas {
   <button class="chip ic" id="lqb" aria-pressed="true" title="Geschätzte Liquidations-Heatmap (Binance Futures)">Liquidationen</button>
   <button class="chip ic" id="cyb" aria-pressed="true" title="Bitcoin-Halving-Zyklus">Zyklus</button>
   <button class="chip ic" id="pib" aria-pressed="false" title="Pi Cycle (alle Märkte; Bitcoin aus Tageswerten, sonst aus den Chart-Kerzen): 111-Tage-Schnitt kreuzt über 2 × 350-Tage-Schnitt = Top-Signal ▼; 150-Tage-EMA fällt unter 0,745 × 471-Tage-Schnitt = Boden-Signal ▲ (gestrichelt)">Pi Cycle</button>
+  <button class="chip ic" id="kxb" title="Test über viele Coins: Drehen Kurse an Kreuzungen von Zickzack und roter Pi-Cycle-Linie häufiger als an anderen Preisen?" style="padding:0 10px">Kreuzungs-Test</button>
   <button class="chip ic" id="hrb" aria-pressed="false" title="Hash Ribbons (nur Bitcoin): 30-Tage-Schnitt der Hashrate unter dem 60er = Miner-Kapitulation (orange Fläche); Kauf ▲, wenn sie vorbei ist und der Kurs dreht (10- über 20-Tage-Schnitt)">Hash Ribbons</button>
   <button class="chip ic" id="trb" aria-pressed="true">Trend</button>
   <button class="chip ic" id="znb" aria-pressed="true">Zonen</button>
@@ -1606,6 +1608,14 @@ canvas {
   <div class="prow"><button class="chip" id="ssb" title="Alle Kombinationen aus Zeitrahmen, MACD-Zeitrahmen, Signalen und Ausstieg prüfen">Alle Strategien durchspielen</button><button class="chip" id="ssm" aria-pressed="false" title="Strategie-Suche nur mit Bitcoin, Ethereum, Solana und Zcash">Nur Krypto</button></div>
   <div class="prow"><button class="chip" id="cmpre">Neu rechnen</button><button class="chip pri" id="cmpok">Fertig</button></div>
  </div>
+ <div class="panel" id="kxp" role="dialog" aria-label="Kreuzungs-Test">
+  <h2>Kreuzungs-Test (Zickzack × rote Pi-Linie)</h2>
+  <div id="kxs"></div>
+  <div class="cmpwipe">Tabelle seitlich wischen für weitere Spalten →</div>
+  <div id="kxt" style="overflow-x:auto"></div>
+  <div id="kxn" class="m" style="font-size:12px;margin-top:8px"></div>
+  <div class="prow"><button class="chip" id="kxre">Neu rechnen</button><button class="chip pri" id="kxok">Fertig</button></div>
+ </div>
  <div class="panel" id="spp" role="dialog" aria-label="Spot-Check">
   <h2 id="sph">Spot-Check</h2>
   <div class="cmpwipe">Tabelle seitlich wischen für weitere Spalten →</div>
@@ -1716,7 +1726,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 46,
+  const VERSION = 47,
     VDATE = "29.11.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -6712,6 +6722,183 @@ canvas {
       "</table>"
     );
   }
+  // ===== Kreuzungs-Test: Drehen Kurse an Kreuzungen von Zickzack und roter Pi-Linie häufiger als an anderen Preisen? =====
+  // Wochenkerzen von Binance für viele Coins. Rote Linie = 2 × Schnitt der letzten 50 Wochen (= 350 Tage).
+  // Zickzack mit deinen Einstellungen; ein Schenkel gilt erst als bekannt, wenn sein Endpunkt bestätigt ist (kein Blick in die Zukunft).
+  // Kreuzung = Stelle, an der ein Zickzack-Schenkel die rote Linie schneidet → Preismarke (Marken innerhalb ±5 % zusammengefasst).
+  // Berührung = erste Woche danach, in der der Kurs von oben (Vorwochen-Schluss > Marke +5 %) bis auf die Marke +3 % fällt.
+  // Wende = innerhalb von 52 Wochen ein Hoch 30 % über der Marke, bevor eine Woche 15 % unter der Marke schließt; sonst Bruch.
+  // Vergleich: dieselbe Prüfung an Kreuzungen des Zickzacks mit Vergleichslinien (1,0 / 1,3 / 1,6 / 1,8 / 2,4 / 3,0 × 50-Wochen-Schnitt statt 2,0),
+  // nicht näher als 8 % an einer echten Kreuzung. (Feste Faktor-Marken wurden verworfen: an Zufallskursen zeigten sie schon einen Scheinvorteil.)
+  const KX_COINS = ["BTC", "ETH", "BNB", "XRP", "ADA", "DOGE", "SOL", "TRX", "LTC", "LINK", "DOT", "BCH", "XLM", "ETC", "ATOM", "AVAX", "UNI",
+    "FIL", "AAVE", "ALGO", "VET", "EOS", "NEO", "IOTA", "XTZ", "ZEC", "DASH", "THETA", "NEAR", "ICP", "SAND", "MANA", "AXS", "CHZ", "HBAR",
+    "EGLD", "GRT", "CRV", "COMP", "SNX", "ZIL", "ENJ", "BAT", "QTUM", "ONT", "ICX", "KAVA", "RUNE", "1INCH", "LRC", "ZRX", "IOST", "RVN", "WAN"];
+  const KX_M = [1, 1.3, 1.6, 1.8, 2.4, 3];
+  const kxD = {};
+  let kxBusy = false;
+  function zzOf(d, dev, depth) {
+    const n = d.length,
+      dv = dev / 100,
+      h = Math.max(1, Math.floor(depth / 2)),
+      z = [];
+    const isH = (i) => {
+      for (let j = Math.max(0, i - h); j <= Math.min(n - 1, i + h); j++) if (d[j].h > d[i].h) return false;
+      return true;
+    };
+    const isL = (i) => {
+      for (let j = Math.max(0, i - h); j <= Math.min(n - 1, i + h); j++) if (d[j].l < d[i].l) return false;
+      return true;
+    };
+    const add = (i, p, u) => {
+      const L = z[z.length - 1];
+      if (!L) return z.push({ i, p, u });
+      if (L.u === u) {
+        if (u ? p > L.p : p < L.p) Object.assign(L, { i, p });
+      } else if (Math.abs(p - L.p) / L.p >= dv) z.push({ i, p, u });
+    };
+    for (let i = 0; i < n - h; i++) {
+      const hh = isH(i),
+        ll = isL(i),
+        L = z[z.length - 1];
+      if (hh && ll) {
+        if (L && L.u) {
+          add(i, d[i].l, 0);
+          add(i, d[i].h, 1);
+        } else {
+          add(i, d[i].h, 1);
+          add(i, d[i].l, 0);
+        }
+      } else if (hh) add(i, d[i].h, 1);
+      else if (ll) add(i, d[i].l, 0);
+    }
+    return { z, h };
+  }
+  // Kreuzungen eines Coins: [{L (Preis), a (ab dieser Woche bekannt)}]
+  function kxCross(d, mult = 2) {
+    const c = d.map((b) => b.c),
+      r = smaA(c, 50).map((v) => (v == null ? null : mult * v)),
+      { z, h } = zzOf(d, zzo.dev, zzo.depth),
+      X = [];
+    for (let j = 1; j < z.length; j++) {
+      const p0 = z[j - 1],
+        p1 = z[j],
+        zv = (k) => p0.p + ((p1.p - p0.p) * (k - p0.i)) / (p1.i - p0.i);
+      for (let k = p0.i; k < p1.i; k++) {
+        if (r[k] == null || r[k + 1] == null) continue;
+        const u = zv(k) - r[k],
+          v = zv(k + 1) - r[k + 1];
+        if (u === 0 || u * v < 0) {
+          const f = u === 0 ? 0 : u / (u - v);
+          X.push({ L: r[k] + f * (r[k + 1] - r[k]), a: Math.max(k + 1, p1.i + h) });
+        }
+      }
+    }
+    // nah beieinanderliegende Marken (±5 %) zusammenfassen, die früher bekannte bleibt
+    X.sort((p, q) => p.a - q.a);
+    const out = [];
+    X.forEach((x) => {
+      if (!out.some((o) => Math.abs(x.L / o.L - 1) < 0.05)) out.push(x);
+    });
+    return out;
+  }
+  // Prüft eine Marke: erste Berührung von oben nach Woche a → "w" (Wende), "b" (Bruch), null (keine Berührung / offen)
+  function kxTest(d, L, a) {
+    for (let k = Math.max(a + 1, 1); k < d.length; k++) {
+      if (!(d[k - 1].c > L * 1.05 && d[k].l <= L * 1.03)) continue;
+      for (let j = k; j < Math.min(d.length, k + 52); j++) {
+        if (d[j].c < L * 0.85) return "b";
+        if (j > k && d[j].h >= L * 1.3) return "w";
+      }
+      return null;
+    }
+    return null;
+  }
+  async function kxRun() {
+    if (kxBusy) return;
+    kxBusy = true;
+    const el = $("#kxt"),
+      sm = $("#kxs");
+    sm.innerHTML = "";
+    $("#kxn").innerHTML = "";
+    const host = bnHost || "https://data-api.binance.vision",
+      rows = [],
+      T = { m: 0, e: 0, w: 0, b: 0, ce: 0, cw: 0, cb: 0 };
+    let k = 0;
+    for (const id of KX_COINS) {
+      k++;
+      el.innerHTML = `<p class="m">Lade Wochenkurse … ${k} von ${KX_COINS.length} (${id})</p>`;
+      let d = kxD[id];
+      if (!d)
+        try {
+          const a = await getJSON(`${host}/api/v3/klines?symbol=${id}USDT&interval=1w&limit=1000`, 12000);
+          d = kxD[id] = Array.isArray(a) ? a.map(kBar) : [];
+        } catch (e) {
+          d = [];
+        }
+      if (d.length < 120) continue;
+      const X = kxCross(d),
+        R = { id, n: d.length, m: X.length, e: 0, w: 0, b: 0, ce: 0, cw: 0, cb: 0 };
+      X.forEach((x) => {
+        const o = kxTest(d, x.L, x.a);
+        if (o) {
+          R.e++;
+          R[o]++;
+        }
+      });
+      KX_M.forEach((mu) =>
+        kxCross(d, mu).forEach((x) => {
+          if (X.some((y) => Math.abs(x.L / y.L - 1) < 0.08)) return;
+          const q = kxTest(d, x.L, x.a);
+          if (q) {
+            R.ce++;
+            R["c" + q]++;
+          }
+        }),
+      );
+      rows.push(R);
+      ["m", "e", "w", "b", "ce", "cw", "cb"].forEach((q) => (T[q] += R[q]));
+    }
+    kxBusy = false;
+    const pc = (a, b) => (b ? Math.round((100 * a) / b) + " %" : "–");
+    const p1 = T.e ? T.w / T.e : 0,
+      p2 = T.ce ? T.cw / T.ce : 0,
+      pp = (T.w + T.cw) / Math.max(1, T.e + T.ce),
+      se = Math.sqrt(pp * (1 - pp) * (1 / Math.max(1, T.e) + 1 / Math.max(1, T.ce))),
+      zt = se ? (p1 - p2) / se : 0,
+      ur =
+        T.e < 30
+          ? "zu wenige Berührungen für ein Urteil"
+          : zt >= 2.5
+            ? "<b class='up'>deutlich häufiger als an anderen Linien ✓</b>"
+            : zt >= 1.5
+              ? "etwas häufiger, aber nicht sicher belegt"
+              : zt <= -1.5
+                ? "<b class='dn'>eher seltener als an anderen Linien</b>"
+                : "kein Unterschied zu anderen Linien";
+    sm.innerHTML =
+      `<p><b>${rows.length} Coins</b>, ${T.m} Kreuzungs-Marken, ${T.e} Berührungen von oben.<br>` +
+      `Wende an Kreuzungen: <b>${pc(T.w, T.e)}</b> (${T.w} von ${T.e}) · an Vergleichslinien: <b>${pc(T.cw, T.ce)}</b> (${T.cw} von ${T.ce})<br>` +
+      `Unterschied: ${((p1 - p2) * 100).toLocaleString("de-DE", { maximumFractionDigits: 1 })} Prozentpunkte · z = ${zt.toLocaleString("de-DE", { maximumFractionDigits: 2 })} → ${ur}</p>`;
+    el.innerHTML =
+      `<table class="cmpt"><tr><th>Coin</th><th>Wochen</th><th>Kreuzungen</th><th>Berührt</th><th>Wende</th><th>Bruch</th><th>Quote</th><th>Vergleich</th></tr>` +
+      rows
+        .map(
+          (r) =>
+            `<tr><td>${r.id}</td><td>${r.n}</td><td>${r.m}</td><td>${r.e}</td><td>${r.w}</td><td>${r.b}</td><td>${pc(r.w, r.e)}</td><td>${pc(r.cw, r.ce)}</td></tr>`,
+        )
+        .join("") +
+      `<tr><td><b>Alle</b></td><td></td><td>${T.m}</td><td>${T.e}</td><td>${T.w}</td><td>${T.b}</td><td><b>${pc(T.w, T.e)}</b></td><td><b>${pc(T.cw, T.ce)}</b></td></tr></table>`;
+    $("#kxn").innerHTML =
+      `Zickzack ${zzo.dev} / ${zzo.depth} auf Wochenkerzen (Binance, bis 1000 Wochen). Rote Linie = 2 × 50-Wochen-Schnitt. ` +
+      `Berührung = Kurs fällt von oben (Vorwochen-Schluss über Marke +5 %) bis Marke +3 %. Wende = Hoch 30 % über der Marke innerhalb von 52 Wochen, bevor eine Woche 15 % darunter schließt. ` +
+      `Vergleich = Kreuzungen des Zickzacks mit Linien bei 1,0 / 1,3 / 1,6 / 1,8 / 2,4 / 3,0 × 50-Wochen-Schnitt (statt 2,0), gleich geprüft. An Zufallskursen getestet: dort kein Unterschied. Nur die erste Berührung je Marke zählt. ` +
+      `z ab 2,5 gilt als belegt (wie die Edge-Prüfung). Coins mit weniger als 120 Wochen oder ohne Binance-Kurse fehlen.`;
+  }
+  $("#kxb").onclick = () => {
+    if (openPanel("#kxp")) kxRun();
+  };
+  $("#kxre").onclick = () => kxRun();
+  $("#kxok").onclick = () => $("#kxp").classList.remove("on");
   $("#cmpb").onclick = () => {
     if (openPanel("#cmpp")) cmpRun();
   };
@@ -8675,7 +8862,7 @@ canvas {
     draw();
   }
   function openPanel(id) {
-    ["#fibp", "#panel", "#bkp", "#zzp", "#chp", "#colp", "#fnp", "#obp", "#layp", "#emp", "#cmpp"].forEach((p) => {
+    ["#fibp", "#panel", "#bkp", "#zzp", "#chp", "#colp", "#fnp", "#obp", "#layp", "#emp", "#cmpp", "#kxp"].forEach((p) => {
       if (p !== id) $(p).classList.remove("on");
     });
     return $(id).classList.toggle("on");

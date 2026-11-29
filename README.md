@@ -61,6 +61,14 @@ geladene Reihe, bis 14 Tage alt); mempool.space nur als letzter Ausweg – dann 
 etwas abweichen können. Blockiert der Browser den Abruf, geht er über dieselben Weiterleiter wie die Marktwetten. Alle 6 Stunden neu.
 Nur Anzeige – mit 3–4 bzw. gut einem Dutzend Signalen zu wenige Fälle für die Edge-Prüfung.
 
+## Kreuzungs-Test
+
+Knopf **„Kreuzungs-Test“**: prüft an rund 50 Coins (Binance-Wochenkerzen), ob der Kurs an Kreuzungen von Zickzack und roter
+Pi-Cycle-Linie (2 × 50-Wochen-Schnitt) häufiger dreht als anderswo. Kreuzung = Stelle, an der ein Zickzack-Schenkel die rote Linie
+schneidet (erst ab Bestätigung des Schenkels bekannt). Berührung = Kurs fällt von oben bis an die Marke; Wende = danach innerhalb
+von 52 Wochen 30 % über der Marke, bevor eine Woche 15 % darunter schließt. Vergleich: dieselbe Prüfung an Kreuzungen mit
+Vergleichslinien (1,0 bis 3,0 × Schnitt statt 2,0) – an Zufallskursen geprüft, dort ohne Unterschied. Urteil ab z ≥ 2,5.
+
 ## 200-Tage-Linie
 
 Schalter „MA 200 T“: Durchschnitt der letzten 200 Tage (bei Gold, Silber, Öl und Devisen 200 Handelstage), passend zum Zeitrahmen
