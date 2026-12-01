@@ -1475,6 +1475,124 @@ canvas {
     height: 20px;
   }
 }
+/* v57: Anordnung wie TradingView am Handy – Stift unten, Favoriten-Leiste rechts am Chart, Werkzeug-Menü mit Reitern */
+.tb.mob,
+#favbar {
+  display: none;
+}
+#favbar {
+  position: absolute;
+  right: 76px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 4;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px;
+  max-height: calc(100% - 90px);
+  overflow-y: auto;
+  scrollbar-width: none;
+  background: #182027ee;
+  border: 1px solid #2f3a43;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px #0008;
+}
+#favbar .tb {
+  width: 40px;
+  height: 40px;
+}
+#favbar .tb svg {
+  width: 21px;
+  height: 21px;
+}
+.drtabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin: 4px 0 12px;
+}
+.drtabs button {
+  flex: none;
+  appearance: none;
+  border: 0;
+  border-radius: 9px;
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--mute);
+  background: transparent;
+  cursor: pointer;
+}
+.drtabs button[aria-pressed="true"] {
+  color: var(--ink);
+  background: #26313a;
+}
+.drgrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.drgrid .dti {
+  position: relative;
+  appearance: none;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: #212b33;
+  color: var(--ink);
+  min-height: 84px;
+  padding: 12px 4px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+}
+.drgrid .dti svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.drgrid .dti[aria-pressed="true"] {
+  border-color: var(--acc);
+  background: #1f3047;
+}
+.drgrid .dti .st {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+  color: #56616a;
+}
+.drgrid .dti .st.on {
+  color: #f5a623;
+}
+.drgrid .dti .bd {
+  position: static;
+}
+@media (max-width: 700px) {
+  .tb.mob {
+    display: grid;
+  }
+  .tools > .tg {
+    display: none;
+  }
+  #favbar.on {
+    display: flex;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .toast {
     transition: none;
@@ -1530,6 +1648,9 @@ canvas {
   <button class="chip" id="fit" title="Ansicht zurücksetzen (Taste R)">↺ Ansicht</button></div>
  </div>
  <nav class="tools" aria-label="Zeichenwerkzeuge">
+  <button class="tb mob" id="penb" title="Zeichenleiste ein / aus (lang drücken: alle Werkzeuge)" aria-label="Zeichenleiste" aria-pressed="false"><svg viewBox="0 0 22 22"><path d="M4 18l1-4L15 4l3 3L8 17z"/><path d="M13 6l3 3"/></svg></button>
+  <button class="tb mob" id="drb" title="Alle Zeichenwerkzeuge" aria-label="Alle Zeichenwerkzeuge"><svg viewBox="0 0 22 22"><rect x="3" y="3" width="6.5" height="6.5" rx="1.5"/><rect x="12.5" y="3" width="6.5" height="6.5" rx="1.5"/><rect x="3" y="12.5" width="6.5" height="6.5" rx="1.5"/><rect x="12.5" y="12.5" width="6.5" height="6.5" rx="1.5"/></svg></button>
+  <button class="tb mob" id="obt2" title="Objektbaum" aria-label="Objektbaum"><svg viewBox="0 0 22 22"><path d="M11 3l8 4-8 4-8-4z"/><path d="M3 11l8 4 8-4"/><path d="M3 15l8 4 8-4"/></svg></button>
   <button class="tb" data-tool="cursor" title="Auswählen und verschieben (Esc)" aria-label="Auswählen"><svg viewBox="0 0 22 22"><path d="M5 3l12 6.5-5.2 1.4L9.5 16z"/></svg></button>
   <button class="tb" data-tool="cross" title="Fadenkreuz" aria-label="Fadenkreuz"><svg viewBox="0 0 22 22"><path d="M11 2v6.5M11 13.5V20M2 11h6.5M13.5 11H20"/><circle cx="11" cy="11" r="1.2"/></svg></button>
   <button class="tb" data-tool="trend" title="Trendlinie" aria-label="Trendlinie"><svg viewBox="0 0 22 22"><path d="M5 17L17 5"/><circle cx="4.5" cy="17.5" r="2"/><circle cx="17.5" cy="4.5" r="2"/></svg></button>
@@ -1655,6 +1776,13 @@ canvas {
   <div id="spn"></div>
   <div class="prow"><button class="chip pri" id="spok">Fertig</button></div>
  </div>
+ <div class="panel" id="drp" role="dialog" aria-label="Zeichnungen">
+  <h2>Zeichnungen</h2>
+  <div class="drtabs" id="drt"></div>
+  <div class="drgrid" id="drg"></div>
+  <p class="m" id="drh" style="margin-top:10px;font-size:12px;color:var(--mute)">★ = in der Leiste rechts am Chart</p>
+  <div class="prow"><button class="chip pri" id="drok">Fertig</button></div>
+ </div>
  <div class="panel" id="obp" role="dialog" aria-label="Objektbaum">
   <h2 id="obh">Objektbaum</h2>
   <div class="sub">Indikatoren</div><div class="obl" id="obi"></div>
@@ -1758,7 +1886,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 56,
+  const VERSION = 57,
     VDATE = "29.11.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -9579,7 +9707,7 @@ canvas {
     draw();
   }
   function openPanel(id) {
-    ["#fibp", "#panel", "#bkp", "#zzp", "#chp", "#colp", "#fnp", "#obp", "#layp", "#emp", "#cmpp", "#kxp", "#pgtp"].forEach((p) => {
+    ["#fibp", "#panel", "#bkp", "#zzp", "#chp", "#colp", "#fnp", "#obp", "#drp", "#layp", "#emp", "#cmpp", "#kxp", "#pgtp"].forEach((p) => {
       if (p !== id) $(p).classList.remove("on");
     });
     return $(id).classList.toggle("on");
@@ -10288,6 +10416,189 @@ canvas {
       if (e.key === "Escape") close();
     });
     addEventListener("resize", close);
+  })();
+  // v57: Anordnung wie TradingView am Handy. Unten Stift (Favoriten-Leiste rechts am Chart ein/aus), „Alle Werkzeuge“
+  // (Menü mit Reitern Favoriten / Linien / Fibonacci / Formen / Tools, Stern = in die Leiste) und Objektbaum.
+  // Die eigentlichen Knöpfe bleiben in der Zeichenleiste; Leiste und Menü lösen nur deren Klick aus.
+  (function tvLayout() {
+    const nav = $(".tools"),
+      stage = $("#stage"),
+      TABS = [
+        { id: "fav", n: "Favoriten" },
+        { id: "line", n: "Linien", t: ["trend", "ray", "ext", "chan", "info", "hline"] },
+        { id: "fib", n: "Fibonacci", t: ["fib", "fan"] },
+        { id: "shape", n: "Formen", t: ["rect", "brush", "goal"] },
+        { id: "tools", n: "Tools", b: ["cursor", "cross", "mag", "lockall", "lock", "vis", "obt", "fibset", "bk", "undo", "del", "clear"] },
+      ],
+      ALLT = TABS.flatMap((t) => t.t || []),
+      DEF = ["trend", "ray", "hline", "chan", "fib", "fan", "rect"];
+    const orig = (k) => nav.querySelector(`[data-tool="${k}"]`) || $("#" + k);
+    const SHORT = {
+      cursor: "Auswählen",
+      fib: "Fib-Retracement",
+      fan: "Fib-Fächer",
+      goal: "Ziel-Rechner",
+      lockall: "Alle sperren",
+      lock: "Auswahl sperren",
+      obt: "Objektbaum",
+      fibset: "Einstellungen",
+      bk: "Backup",
+      clear: "Alle löschen",
+    };
+    const lab = (b, k) =>
+      (k === "vis" ? (hidden ? "Einblenden" : "Ausblenden") : SHORT[k]) ||
+      (b.title || "").replace(/\s*\(.*?\)\s*$/, "").replace(/\s*–.*$/, "") ||
+      b.getAttribute("aria-label") ||
+      "";
+    const ico = (b) => {
+      const s = b.querySelector("svg");
+      return s ? s.outerHTML : "";
+    };
+    const pressed = (b) => !!b && b.getAttribute("aria-pressed") === "true";
+    let fav = null,
+      favOn = true,
+      tab = "fav";
+    try {
+      fav = JSON.parse(localStorage.getItem("chartwerk:fav") || "null");
+      favOn = localStorage.getItem("chartwerk:favon") !== "0";
+      tab = localStorage.getItem("chartwerk:drtab") || "fav";
+    } catch (e) {}
+    if (!Array.isArray(fav)) fav = DEF.slice();
+    fav = fav.filter((k) => ALLT.includes(k));
+    const keep = () => {
+      try {
+        localStorage.setItem("chartwerk:fav", JSON.stringify(fav));
+        localStorage.setItem("chartwerk:favon", favOn ? "1" : "0");
+        localStorage.setItem("chartwerk:drtab", tab);
+      } catch (e) {}
+    };
+    // Favoriten-Leiste rechts am Chart
+    const bar = document.createElement("div");
+    bar.id = "favbar";
+    bar.setAttribute("role", "toolbar");
+    bar.setAttribute("aria-label", "Lieblingswerkzeuge");
+    stage.append(bar);
+    function renderBar() {
+      bar.innerHTML = "";
+      ["cursor", ...fav].forEach((k) => {
+        const o = orig(k);
+        if (!o) return;
+        const b = document.createElement("button");
+        b.className = "tb";
+        b.dataset.fk = k;
+        b.title = lab(o, k);
+        b.setAttribute("aria-label", b.title);
+        b.innerHTML = ico(o);
+        b.onclick = () => o.click();
+        bar.append(b);
+      });
+      const m = document.createElement("button");
+      m.className = "tb";
+      m.title = "Alle Zeichenwerkzeuge";
+      m.setAttribute("aria-label", m.title);
+      m.innerHTML = '<svg viewBox="0 0 22 22"><circle cx="11" cy="5" r="1.3"/><circle cx="11" cy="11" r="1.3"/><circle cx="11" cy="17" r="1.3"/></svg>';
+      m.onclick = openSheet;
+      bar.append(m);
+      sync();
+    }
+    const setP = (el, v) => {
+      if (el && el.getAttribute("aria-pressed") !== String(v)) el.setAttribute("aria-pressed", String(v));
+    };
+    function sync() {
+      bar.querySelectorAll("[data-fk]").forEach((b) => setP(b, pressed(orig(b.dataset.fk))));
+      bar.classList.toggle("on", favOn);
+      setP($("#penb"), favOn);
+      if ($("#drp").classList.contains("on"))
+        $("#drg")
+          .querySelectorAll("[data-k]")
+          .forEach((b) => setP(b, pressed(orig(b.dataset.k))));
+    }
+    // Menü „Zeichnungen“ mit Reitern
+    function renderSheet() {
+      if (!TABS.some((t) => t.id === tab)) tab = "fav";
+      $("#drt").innerHTML = TABS.map((t) => `<button data-tab="${t.id}" aria-pressed="${t.id === tab}">${t.n}</button>`).join("");
+      const T = TABS.find((t) => t.id === tab),
+        ks = tab === "fav" ? fav : T.t || T.b;
+      $("#drg").innerHTML = ks.length
+        ? ks
+            .map((k) => {
+              const o = orig(k);
+              if (!o) return "";
+              const st = ALLT.includes(k) ? `<span class="st${fav.includes(k) ? " on" : ""}" data-star="${k}">★</span>` : "";
+              return `<button class="dti" data-k="${k}" aria-pressed="${pressed(o)}"${o.disabled ? " disabled" : ""}>${ico(o)}<span>${lab(o, k)}</span>${st}</button>`;
+            })
+            .join("")
+        : '<p class="m" style="grid-column:1/-1;color:var(--mute)">Noch keine Favoriten – in den anderen Reitern auf ★ tippen.</p>';
+      $("#drh").style.display = tab === "tools" ? "none" : "";
+      const at = $("#drt").querySelector('[aria-pressed="true"]');
+      if (at) at.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
+    function openSheet() {
+      renderSheet();
+      if (!$("#drp").classList.contains("on")) openPanel("#drp");
+    }
+    $("#drt").onclick = (e) => {
+      const b = e.target.closest("[data-tab]");
+      if (!b) return;
+      tab = b.dataset.tab;
+      keep();
+      renderSheet();
+    };
+    $("#drg").onclick = (e) => {
+      const s = e.target.closest("[data-star]");
+      if (s) {
+        const k = s.dataset.star;
+        fav = fav.includes(k) ? fav.filter((x) => x !== k) : ALLT.filter((x) => x === k || fav.includes(x));
+        keep();
+        renderSheet();
+        renderBar();
+        return;
+      }
+      const b = e.target.closest("[data-k]");
+      if (!b || b.disabled) return;
+      const k = b.dataset.k,
+        o = orig(k);
+      $("#drp").classList.remove("on");
+      if (o) o.click();
+      // Zeichenwerkzeug gewählt: Leiste einblenden, damit man sieht, was aktiv ist
+      if (o && o.dataset.tool && !favOn) {
+        favOn = true;
+        keep();
+      }
+      sync();
+    };
+    $("#drok").onclick = () => $("#drp").classList.remove("on");
+    // Stift: kurz = Leiste ein/aus, lang = alle Werkzeuge
+    let lp = null,
+      lpDone = false;
+    const pen = $("#penb");
+    pen.addEventListener("pointerdown", () => {
+      lpDone = false;
+      clearTimeout(lp);
+      lp = setTimeout(() => {
+        lpDone = true;
+        openSheet();
+      }, 450);
+    });
+    ["pointerup", "pointerleave", "pointercancel"].forEach((ev) => pen.addEventListener(ev, () => clearTimeout(lp)));
+    pen.addEventListener("contextmenu", (e) => e.preventDefault());
+    pen.onclick = () => {
+      if (lpDone) return;
+      favOn = !favOn;
+      keep();
+      sync();
+      toast(favOn ? "Zeichenleiste rechts eingeblendet" : "Zeichenleiste ausgeblendet");
+    };
+    $("#drb").onclick = () => {
+      if ($("#drp").classList.contains("on")) $("#drp").classList.remove("on");
+      else openSheet();
+    };
+    $("#obt2").onclick = () => $("#obt").click();
+    new MutationObserver(sync).observe(nav, { subtree: true, attributes: true, attributeFilter: ["aria-pressed", "disabled"] });
+    // Reihenfolge unten wie bei TradingView: Stift, Werkzeuge, Objektbaum, dann Magnet, Sperre, Auge …
+    nav.prepend($("#penb"), $("#drb"), $("#obt2"));
+    if ($("#vis") && $("#lockall")) $("#lockall").after($("#vis"));
+    renderBar();
   })();
   $("#swatches").onclick = (e) => {
     if (e.target.closest("#colbtn,#lsbtn")) {

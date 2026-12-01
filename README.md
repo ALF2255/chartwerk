@@ -258,3 +258,9 @@ Neue Version von `index.html` im Repository hochladen und ersetzen. Die App holt
 Die Versionsnummer steht klein neben „Chartwerk“ (antippen zeigt Version und Stand). Bei jeder Änderung `VERSION` in
 `index.html` und den Cache-Namen `chartwerk-vNN` in `sw.js` auf dieselbe Zahl hochzählen – so sieht man nach dem Neuladen sofort,
 ob die neue Version läuft.
+
+## Anordnung wie TradingView am Handy (v57)
+- Unten: **Stift** (kurz: Zeichenleiste rechts am Chart ein/aus, lang: alle Werkzeuge), **Alle Werkzeuge** (Raster), **Objektbaum**, danach Magnet, Alle sperren, Ausblenden, Farben, Rückgängig.
+- Rechts am Chart: Leiste mit den Lieblingswerkzeugen (Auswählen + Favoriten, ⋮ öffnet alle Werkzeuge).
+- Menü „Zeichnungen“ mit Reitern Favoriten / Linien / Fibonacci / Formen / Tools; ★ legt ein Werkzeug in die Leiste (`chartwerk:fav`, `chartwerk:favon`, `chartwerk:drtab`).
+- PC und Tablet quer (über 700 px) unverändert.
