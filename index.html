@@ -354,7 +354,8 @@ canvas {
   overflow: auto;
 }
 #cmpp,
-#kxp {
+#kxp,
+#pgtp {
   width: min(760px, calc(100% - 24px));
 }
 .own {
@@ -1501,6 +1502,7 @@ canvas {
   <button class="chip ic" id="trb" aria-pressed="true">Trend</button>
   <button class="chip ic" id="znb" aria-pressed="true">Zonen</button>
   <button class="chip ic" id="pgb" aria-pressed="true">Prognose</button>
+  <button class="chip ic" id="pgtb" title="Rückblick-Test der Prognose für diesen Markt und Zeitrahmen: Stimmen Ziel-Rechner, Trichter und Höher/Tiefer? Nur mit Daten von davor gerechnet." style="padding:0 10px">Prognose-Test</button>
   <button class="chip ic" id="scb" aria-pressed="true">Szenarien</button>
   <button class="chip ic" id="mwb" aria-pressed="false" title="Kalshi/Polymarket: was der Markt für feste Termine einpreist">Marktwetten</button>
   <button class="chip ic" id="htb" aria-pressed="false" title="Kalshi/Polymarket: Welche Hochs und Tiefs werden bis zum Termin erreicht?">Hoch/Tief-Wetten</button>
@@ -1630,6 +1632,14 @@ canvas {
   <div class="prow"><button class="chip" id="ssb" title="Alle Kombinationen aus Zeitrahmen, MACD-Zeitrahmen, Signalen und Ausstieg prüfen">Alle Strategien durchspielen</button><button class="chip" id="ssm" aria-pressed="false" title="Strategie-Suche nur mit Bitcoin, Ethereum, Solana und Zcash">Nur Krypto</button></div>
   <div class="prow"><button class="chip" id="cmpre">Neu rechnen</button><button class="chip pri" id="cmpok">Fertig</button></div>
  </div>
+ <div class="panel" id="pgtp" role="dialog" aria-label="Prognose-Test">
+  <h2 id="pgth">Prognose-Test</h2>
+  <div id="pgts"></div>
+  <div class="cmpwipe">Tabelle seitlich wischen für weitere Spalten →</div>
+  <div id="pgtt" style="overflow-x:auto"></div>
+  <div id="pgtn" class="m" style="font-size:12px;margin-top:8px"></div>
+  <div class="prow"><button class="chip" id="pgtre">Neu rechnen</button><button class="chip pri" id="pgtok">Fertig</button></div>
+ </div>
  <div class="panel" id="kxp" role="dialog" aria-label="Kreuzungs-Test">
   <h2 id="kxh">Kreuzungs-Test (Zickzack × rote Pi-Linie)</h2>
   <div id="kxs"></div>
@@ -1748,7 +1758,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 53,
+  const VERSION = 54,
     VDATE = "29.11.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -4755,9 +4765,13 @@ canvas {
         d1 = [],
         u2 = [],
         d2 = [];
+      // Varianz bis tk Kerzen: Schwankung kehrt (wie im Ziel-Rechner) mit λ zum langjährigen Mittel zurück (seit v54)
+      const V0 = FC.V,
+        s0 = FC.sig * FC.sig,
+        cumV = (t) => (V0.lam < 1 ? V0.lr * t + ((s0 - V0.lr) * (1 - Math.pow(V0.lam, t))) / (1 - V0.lam) : s0 * t);
       for (let k = 0; k <= K; k++) {
         const tk = k ? (FC.rem + (k - 1) * m) / m : 0,
-          s = k ? FC.sig * Math.sqrt(tk) : 0,
+          s = k ? Math.sqrt(Math.max(1e-12, cumV(tk))) : 0,
           xx = x(c0 + k),
           cc = FC.cur * Math.exp(FC.mu * tk);
         u1.push([xx, y(cc * Math.exp(FC.q68 * s))]);
@@ -8994,6 +9008,256 @@ canvas {
     ui();
     draw();
   };
+  // ===== Prognose-Test (Kalibrierung, seit v54) =====
+  // An vielen vergangenen Zeitpunkten wird – nur mit den Kursen bis dahin – vorhergesagt, wie die Prognose es heute tut:
+  //  • Ziel-Rechner: Chance, dass der Kurs ±5/10/20/30/50 % in 1 Woche / 1 Monat / 3 Monaten / 1 Jahr erreicht
+  //    (gleiches Modell: Schwankung mit λ gewichtet, kehrt zum langjährigen Mittel zurück, Ausreißer aus den eigenen Kursen,
+  //    Berührung zwischen zwei Schlusskursen mitgerechnet). Danach: Was ist wirklich passiert (Hoch/Tief der folgenden Kerzen)?
+  //  • Trichter: Lag der Schluss nach 1 / 4 / 12 Kerzen in der 68 %- bzw. 95 %-Spanne?
+  //  • Höher/Tiefer: Trifft die Richtung der nächsten Kerze besser als ein Münzwurf?
+  // λ und Trend-Länge stammen aus der aktuellen Einstellung (kleiner Vorgriff), alles andere nur aus Daten vor dem Zeitpunkt.
+  const PGT_LV = [-0.5, -0.3, -0.2, -0.1, -0.05, 0.05, 0.1, 0.2, 0.3, 0.5],
+    PGT_HZ = [
+      ["1 Woche", 7],
+      ["1 Monat", 30],
+      ["3 Monate", 91],
+      ["1 Jahr", 365],
+    ];
+  let pgtBusy = false;
+  async function pgtRun() {
+    if (pgtBusy) return;
+    const V = getVS(),
+      n = data.length;
+    const el = $("#pgtt"),
+      sm = $("#pgts");
+    $("#pgth").textContent = "Prognose-Test · " + sym.name + " · " + tf.l;
+    $("#pgtn").innerHTML = "";
+    if (!V || n < 120) {
+      sm.innerHTML = '<p class="m">Zu wenige Kerzen für den Test (mindestens 120).</p>';
+      el.innerHTML = "";
+      return;
+    }
+    pgtBusy = true;
+    sm.innerHTML = "";
+    el.innerHTML = '<p class="m">Rechne …</p>';
+    const lam = V.lam,
+      f = sym.m && tf.h < 168 ? 5 / 7 : 1,
+      per = (d) => Math.max(1, Math.round(((d * 864e5) / ms()) * f)),
+      HZ = PGT_HZ.map(([l, d]) => [l, per(d)]).filter(([, k]) => k <= n - 60),
+      KM = HZ.length ? HZ[HZ.length - 1][1] : 1,
+      LV = PGT_LV.map((x) => Math.log(1 + x)),
+      r = new Float64Array(n),
+      ev = new Float64Array(n);
+    for (let i = 1; i < n; i++) r[i] = data[i - 1].c > 0 && data[i].c > 0 ? Math.log(data[i].c / data[i - 1].c) : 0;
+    let v = 0;
+    for (let i = 1; i <= 30; i++) v += r[i] * r[i];
+    v = v / 30 || 1e-8;
+    for (let i = 1; i < n; i++) {
+      v = lam * v + (1 - lam) * r[i] * r[i];
+      ev[i] = v; // Varianz-Schätzung für Kerze i+1, mit Daten bis i
+    }
+    // Zeitpunkte: ab Kerze 60, höchstens ~150 Stück (sonst zu langsam am Handy)
+    const i0 = 60,
+      cand = n - 1 - i0,
+      step = Math.max(1, Math.ceil(cand / 150)),
+      P = 400,
+      R = rng(hash(sym.id + tf.id + n)),
+      pool = [], // standardisierte Kursbewegungen (± gespiegelt), sortiert, nur bis zum Zeitpunkt
+      absP = [];
+    let k0 = 32,
+      lr2 = 0,
+      lrn = 0;
+    const addPool = (k) => {
+      const z = r[k] / Math.sqrt(Math.max(ev[k - 1], 1e-14));
+      pool.splice(lowB(pool, z), 0, z);
+      pool.splice(lowB(pool, -z), 0, -z);
+      const a = Math.abs(z);
+      absP.splice(lowB(absP, a), 0, a);
+    };
+    // Sammel-Töpfe
+    const G = HZ.map(() => LV.map(() => ({ p: 0, y: 0, n: 0 }))),
+      BIN = [0.02, 0.05, 0.1, 0.2, 0.35, 0.5, 0.65, 0.8, 0.9, 0.95, 1.01],
+      B = BIN.map(() => ({ p: 0, y: 0, n: 0 })),
+      CK = [1, 4, 12].filter((k) => k < n - i0),
+      CV = CK.map(() => ({ n: 0, a68: 0, a95: 0 })),
+      DIR = { n: 0, ok: 0, br: 0, br0: 0 };
+    const T = V.tr;
+    let lastYield = performance.now();
+    for (let i = i0; i < n - 1; i += step) {
+      while (k0 <= i) {
+        addPool(k0);
+        lr2 += r[k0] * r[k0];
+        lrn++;
+        k0++;
+      }
+      if (pool.length < 60) continue;
+      const s0 = ev[i],
+        lr = lr2 / lrn,
+        q68 = qAbs(absP, 0.68),
+        q95 = qAbs(absP, 0.95),
+        Z = pool.length,
+        C = data[i].c,
+        St = Math.min(KM, n - 1 - i);
+      // Varianz je Schritt (Rückkehr zum Mittel)
+      const vr = new Float64Array(St + 1);
+      for (let t = 1; t <= St; t++) vr[t] = lr + (s0 - lr) * Math.pow(lam, t - 0.5);
+      // 1) Trichter-Abdeckung
+      CK.forEach((k, j) => {
+        if (i + k > n - 1) return;
+        let cv = 0;
+        for (let t = 1; t <= k; t++) cv += vr[Math.min(t, St)] || s0;
+        const sd = Math.sqrt(cv),
+          x = Math.abs(Math.log(data[i + k].c / C));
+        CV[j].n++;
+        if (x <= q68 * sd) CV[j].a68++;
+        if (x <= q95 * sd) CV[j].a95++;
+      });
+      // 2) Richtung der nächsten Kerze (wie im Kasten: Trend nur, wenn er im Rückblick etwas bringt)
+      if (T && i - T.N >= 1 && r[i + 1] !== 0) {
+        let mu = 0;
+        for (let j = i - T.N + 1; j <= i; j++) mu += r[j];
+        mu /= T.N;
+        const pu = T.on ? Phi(mu / Math.sqrt(Math.max(s0, 1e-14))) : 0.5,
+          y = r[i + 1] > 0 ? 1 : 0;
+        DIR.n++;
+        if ((pu >= 0.5) === (y === 1)) DIR.ok++;
+        DIR.br += (pu - y) ** 2;
+        DIR.br0 += 0.25;
+      }
+      // 3) Ziel-Rechner: P Pfade, erster Treffer je Marke
+      const first = LV.map(() => new Int32Array(St + 2));
+      for (let p = 0; p < P; p++) {
+        let x = 0;
+        const done = new Uint8Array(LV.length);
+        let left = LV.length;
+        for (let t = 1; t <= St && left; t++) {
+          const x1 = x + pool[Math.floor(R() * Z)] * Math.sqrt(vr[t]);
+          for (let q = 0; q < LV.length; q++) {
+            if (done[q]) continue;
+            const d0 = LV[q] - x,
+              d1 = LV[q] - x1;
+            if (d0 * d1 <= 0 || R() < Math.exp((-2 * d0 * d1) / vr[t])) {
+              done[q] = 1;
+              left--;
+              first[q][t]++;
+            }
+          }
+          x = x1;
+        }
+      }
+      HZ.forEach(([, K], h) => {
+        if (i + K > n - 1) return;
+        LV.forEach((L, q) => {
+          let c = 0;
+          for (let t = 1; t <= K; t++) c += first[q][t];
+          const pr = c / P,
+            up = L > 0;
+          let hit = 0;
+          for (let j = i + 1; j <= i + K; j++)
+            if (up ? data[j].h >= C * Math.exp(L) : data[j].l <= C * Math.exp(L)) {
+              hit = 1;
+              break;
+            }
+          const g = G[h][q];
+          g.p += pr;
+          g.y += hit;
+          g.n++;
+          const b = B[BIN.findIndex((u) => pr < u)];
+          b.p += pr;
+          b.y += hit;
+          b.n++;
+        });
+      });
+      if (performance.now() - lastYield > 40) {
+        el.innerHTML = `<p class="m">Rechne … ${Math.round(((i - i0) / cand) * 100)} %</p>`;
+        await new Promise((res) => setTimeout(res, 0));
+        lastYield = performance.now();
+      }
+    }
+    pgtBusy = false;
+    const pc = (x) => (x == null ? "–" : Math.round(x * 100) + " %"),
+      pcl = (x) => (x == null ? "–" : x < 0.01 && x > 0 ? "<1 %" : Math.round(x * 100) + " %"),
+      // Abweichung bewerten: Unterschied größer als die Zufallsstreuung (grob, Zeitpunkte überlappen) → markieren
+      cls = (pv, yv, nn) => {
+        if (!nn) return "";
+        const se = Math.sqrt(Math.max(pv * (1 - pv), 0.01) / nn) * 2.5;
+        return yv - pv > se ? "dn" : pv - yv > se ? "up" : "";
+      };
+    // Gesamtbild große Bewegungen (|x| ≥ 30 %)
+    let bp = 0,
+      by = 0,
+      bn = 0;
+    G.forEach((row) =>
+      row.forEach((g, q) => {
+        if (Math.abs(PGT_LV[q]) >= 0.3 && g.n) {
+          bp += g.p;
+          by += g.y;
+          bn += g.n;
+        }
+      }),
+    );
+    let tp = 0,
+      ty = 0,
+      tn = 0;
+    B.forEach((b) => {
+      tp += b.p;
+      ty += b.y;
+      tn += b.n;
+    });
+    const big = bn ? `Große Bewegungen (±30 % und mehr): vorhergesagt Ø <b>${pc(bp / bn)}</b>, eingetreten <b>${pc(by / bn)}</b> → ${by / bn > (bp / bn) * 1.3 + 0.01 ? "<b class='dn'>Prognose unterschätzt große Bewegungen</b>" : bp / bn > (by / bn) * 1.3 + 0.01 ? "<b class='up'>Prognose überschätzt große Bewegungen</b>" : "passt ungefähr"}` : "";
+    sm.innerHTML =
+      `<p>${Math.ceil(cand / step)} Zeitpunkte, je ${P} simulierte Verläufe · ${n} Kerzen ${tf.l}.<br>` +
+      `Ziel-Rechner insgesamt: vorhergesagt Ø ${pc(tn ? tp / tn : null)}, eingetreten ${pc(tn ? ty / tn : null)}.<br>${big}</p>`;
+    // Tabelle 1: Marken × Zeiträume
+    let h1 =
+      `<p style="margin-top:6px"><b>Ziel-Rechner: vorhergesagt → eingetreten</b> (Anteil der Zeitpunkte, an denen die Marke erreicht wurde)</p><table class="cmpt"><tr><th>Marke</th>` +
+      HZ.map(([l]) => `<th>${l}</th>`).join("") +
+      "</tr>";
+    PGT_LV.forEach((x, q) => {
+      h1 +=
+        `<tr><td>${x > 0 ? "+" : "−"}${Math.abs(x * 100)} %</td>` +
+        HZ.map((_, h) => {
+          const g = G[h][q];
+          if (!g.n) return "<td>–</td>";
+          const pv = g.p / g.n,
+            yv = g.y / g.n;
+          return `<td class="${cls(pv, yv, g.n)}">${pcl(pv)} → <b>${pcl(yv)}</b></td>`;
+        }).join("") +
+        "</tr>";
+    });
+    h1 += "</table>";
+    // Tabelle 2: Kalibrierung nach Höhe der Vorhersage
+    let h2 = `<p style="margin-top:10px"><b>Kalibrierung</b>: Wenn die Prognose X % sagte – wie oft trat es ein?</p><table class="cmpt"><tr><th>Vorhersage</th><th>Fälle</th><th>Ø vorhergesagt</th><th>eingetreten</th></tr>`;
+    B.forEach((b, k) => {
+      if (!b.n) return;
+      const lo = k ? BIN[k - 1] : 0,
+        hi = Math.min(1, BIN[k]);
+      h2 += `<tr><td>${Math.round(lo * 100)}–${Math.round(hi * 100)} %</td><td>${b.n}</td><td>${pc(b.p / b.n)}</td><td class="${cls(b.p / b.n, b.y / b.n, b.n)}"><b>${pc(b.y / b.n)}</b></td></tr>`;
+    });
+    h2 += "</table>";
+    // Tabelle 3: Trichter
+    let h3 = `<p style="margin-top:10px"><b>Trichter</b>: Schluss nach k Kerzen innerhalb der Spanne (ideal 68 % / 95 %)</p><table class="cmpt"><tr><th>nach</th><th>Fälle</th><th>68 %-Spanne</th><th>95 %-Spanne</th></tr>`;
+    CK.forEach((k, j) => {
+      const c = CV[j];
+      if (!c.n) return;
+      h3 += `<tr><td>${k} Kerze${k > 1 ? "n" : ""}</td><td>${c.n}</td><td class="${cls(0.68, c.a68 / c.n, c.n)}">${pc(c.a68 / c.n)}</td><td class="${cls(0.95, c.a95 / c.n, c.n)}">${pc(c.a95 / c.n)}</td></tr>`;
+    });
+    h3 += "</table>";
+    // Richtung
+    const h4 = DIR.n
+      ? `<p style="margin-top:10px"><b>Höher/Tiefer</b> (nächste Kerze): Richtung richtig ${pc(DIR.ok / DIR.n)} bei ${DIR.n} Fällen (Münzwurf 50 %) · Fehler-Maß ${(DIR.br / DIR.n).toLocaleString("de-DE", { maximumFractionDigits: 4 })} gegen Münzwurf 0,25 ${T && T.on ? (DIR.br / DIR.n < 0.2495 ? "→ etwas besser als Zufall" : "→ nicht besser als Zufall") : "· Trend ist aus, die Prognose sagt dann immer etwa 50:50"}</p>`
+      : "";
+    el.innerHTML = h1 + h2 + h3 + h4;
+    $("#pgtn").innerHTML =
+      `Zeitpunkte jede ${step}. Kerze ab Kerze ${i0}; je Zeitpunkt ${P} Verläufe (wie der Ziel-Rechner, der 2.000 nimmt). Eingetreten = Hoch bzw. Tief einer der folgenden Kerzen erreicht die Marke. ` +
+      `<span class="dn">Rot</span> = tritt deutlich öfter ein als vorhergesagt (Prognose zu vorsichtig), <span class="up">grün</span> = deutlich seltener (zu mutig). ` +
+      `Die Zeitpunkte überlappen (ein Absturz zählt für mehrere), die Färbung ist deshalb nur ein grober Hinweis. Am aussagekräftigsten im Zeitrahmen Tag (viele Kerzen); Woche für lange Zeiträume. Nur Rückblick.`;
+  }
+  $("#pgtb").onclick = () => {
+    if (openPanel("#pgtp")) pgtRun();
+  };
+  $("#pgtre").onclick = () => pgtRun();
+  $("#pgtok").onclick = () => $("#pgtp").classList.remove("on");
   $("#pgb").onclick = () => {
     showPG = !showPG;
     try {
@@ -9135,7 +9399,7 @@ canvas {
     draw();
   }
   function openPanel(id) {
-    ["#fibp", "#panel", "#bkp", "#zzp", "#chp", "#colp", "#fnp", "#obp", "#layp", "#emp", "#cmpp", "#kxp"].forEach((p) => {
+    ["#fibp", "#panel", "#bkp", "#zzp", "#chp", "#colp", "#fnp", "#obp", "#layp", "#emp", "#cmpp", "#kxp", "#pgtp"].forEach((p) => {
       if (p !== id) $(p).classList.remove("on");
     });
     return $(id).classList.toggle("on");

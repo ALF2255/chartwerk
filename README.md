@@ -42,6 +42,19 @@ Knopf **„Divergenzen“** (abschaltbar) und **„Div: RSI / MACD“**: Kurs ma
 Wendepunkte mit 5 Kerzen links/rechts, Abstand 5–60 Kerzen, erst 5 Kerzen nach dem zweiten Punkt bestätigt (kein Blick in die Zukunft). RSI: bärisch nur ab 50 aufwärts, bullisch nur bis 50; MACD: über bzw. unter null.
 Linien im Kurschart und im RSI- bzw. MACD-Fenster. Check in der Kopfzeile: wie oft der Kurs 10 Kerzen nach der Bestätigung in Richtung der Divergenz lag – verglichen mit der Grundrate aller Kerzen („sonst“) – und Ø Veränderung.
 
+## Prognose-Test (v54)
+
+Knopf **„Prognose-Test“** neben „Prognose“: prüft für den gewählten Markt und Zeitrahmen im Rückblick, ob die Prognose stimmt – an
+bis zu 150 vergangenen Zeitpunkten, jeweils nur mit den Kursen bis dahin (λ und Trend-Länge aus der aktuellen Einstellung).
+- **Ziel-Rechner:** vorhergesagte Chance für ±5/10/20/30/50 % in 1 Woche / 1 Monat / 3 Monaten / 1 Jahr gegen das, was wirklich
+  passiert ist (Hoch/Tief der folgenden Kerzen). Rot = trat deutlich öfter ein (zu vorsichtig), grün = deutlich seltener (zu mutig).
+  Dazu eine Kalibrierungstabelle („wenn die Prognose X % sagte, trat es so oft ein“) und der Vergleich für große Bewegungen (≥ 30 %).
+- **Trichter:** Anteil der Schlusskurse nach 1 / 4 / 12 Kerzen innerhalb der 68 %- bzw. 95 %-Spanne.
+- **Höher/Tiefer:** Richtung der nächsten Kerze gegen den Münzwurf.
+- An Zufallskursen geprüft: vorhergesagt ≈ eingetreten (Ø 44 % / 43 %).
+
+Seit v54 rechnet auch der **Trichter** mit der Rückkehr der Schwankung zum langjährigen Mittel (wie der Ziel-Rechner).
+
 ## Pi Cycle (alle Märkte) und Hash Ribbons (nur Bitcoin)
 
 Zwei Schalter, standardmäßig aus. „Pi Cycle“ gibt es für alle Märkte, „Hash Ribbons“ nur für Bitcoin. Bei allen anderen Märkten wird Pi Cycle aus den Kerzen des Charts gerechnet (350 Tage = 50 Wochenkerzen; Gold & Co. auf Tag/Std. mit 5 Handelstagen je Woche) – am besten im Wochenchart ansehen. Beide rechnen immer auf **Tageswerten**, egal welcher Zeitrahmen
