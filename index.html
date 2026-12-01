@@ -1613,6 +1613,49 @@ canvas {
     display: flex;
   }
 }
+/* v60: linke Leiste ein- und ausklappbar */
+#navx {
+  display: none;
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 4;
+  width: 22px;
+  height: 64px;
+  place-items: center;
+  border: 1px solid #2f3a43;
+  border-left: 0;
+  border-radius: 0 10px 10px 0;
+  background: #182027ee;
+  color: var(--ink);
+  cursor: pointer;
+}
+#navx svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.app.navoff .tools {
+  display: none;
+}
+.app.navoff #navx {
+  display: grid;
+}
+@media (max-width: 700px) {
+  #navx {
+    top: auto;
+    bottom: 34px;
+    transform: none;
+  }
+  #navc svg {
+    transform: rotate(-90deg);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .toast {
     transition: none;
@@ -1697,6 +1740,7 @@ canvas {
   <div class="sep"></div>
   <button class="tb" id="undo" title="Rückgängig (Strg+Z)" aria-label="Rückgängig"><svg viewBox="0 0 22 22"><path d="M8 5L4 9l4 4"/><path d="M4 9h9.5a4.5 4.5 0 010 9H9"/></svg></button>
   <button class="tb" id="del" title="Auswahl löschen (Entf)" aria-label="Auswahl löschen"><svg viewBox="0 0 22 22"><path d="M4 6h14M8.5 6V4h5v2M6 6l1 13h8l1-13"/></svg></button>
+  <button class="tb" id="navc" title="Leiste einklappen" aria-label="Leiste einklappen"><svg viewBox="0 0 22 22"><path d="M13 5l-6 6 6 6"/><path d="M18 5v12"/></svg></button>
   <button class="tb" id="clear" title="Alle Zeichnungen löschen" aria-label="Alle Zeichnungen löschen"><svg viewBox="0 0 22 22"><rect x="3" y="3" width="16" height="16" rx="2.5"/><path d="M8 8l6 6M14 8l-6 6"/></svg></button>
  </nav>
  <main class="stage" id="stage"><canvas id="cv"></canvas><button id="fsx" title="Vollbild beenden" aria-label="Vollbild beenden"><svg viewBox="0 0 22 22"><path d="M8 3v5H3M19 8h-5V3M14 19v-5h5M3 14h5v5"/></svg></button><div class="legend" id="legend"></div><div id="pkm" role="menu"></div><div class="toast" id="toast"></div>
@@ -1906,7 +1950,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 59,
+  const VERSION = 60,
     VDATE = "29.11.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -10684,6 +10728,26 @@ canvas {
     new MutationObserver(sync).observe(nav, { subtree: true, attributes: true, attributeFilter: ["aria-pressed", "disabled"] });
     // Reihenfolge unten wie bei TradingView: Stift, Werkzeuge, Objektbaum, dann Magnet, Sperre, Auge …
     nav.prepend($("#penb"), $("#drb"), $("#obt2"));
+    // Leiste einklappen: Knopf ganz unten in der Leiste, zum Aufklappen die Lasche am linken Chartrand
+    const app = $(".app"),
+      nx = document.createElement("button");
+    nx.id = "navx";
+    nx.title = "Leiste aufklappen";
+    nx.setAttribute("aria-label", nx.title);
+    nx.innerHTML = '<svg viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg>';
+    stage.append(nx);
+    const navSet = (off) => {
+      app.classList.toggle("navoff", off);
+      try {
+        localStorage.setItem("chartwerk:navoff", off ? "1" : "0");
+      } catch (e) {}
+    };
+    try {
+      if (localStorage.getItem("chartwerk:navoff") === "1") app.classList.add("navoff");
+    } catch (e) {}
+    $("#navc").onclick = () => navSet(true);
+    nx.onclick = () => navSet(false);
+    nav.append($("#navc"));
     if ($("#vis") && $("#lockall")) $("#lockall").after($("#vis"));
     renderBar();
   })();

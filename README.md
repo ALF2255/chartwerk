@@ -264,3 +264,4 @@ ob die neue Version läuft.
 - Rechts am Chart: schwebende Leiste mit den Lieblingswerkzeugen (Auswählen + Favoriten, ⋮ öffnet alle Werkzeuge). Am Griff oben frei verschiebbar (`chartwerk:favpos`), doppelt tippen = zurück nach rechts (v59).
 - Menü „Zeichnungen“ mit Reitern Favoriten / Linien / Fibonacci / Formen / Tools; ★ legt ein Werkzeug in die Leiste (`chartwerk:fav`, `chartwerk:favon`, `chartwerk:drtab`).
 - Gilt auf Handy und allen Touch-Geräten (v58); PC mit Maus unverändert.
+- Linke Leiste einklappbar (v60): Knopf „Leiste einklappen“ ganz unten, aufklappen über die Lasche am linken Chartrand (`chartwerk:navoff`).
