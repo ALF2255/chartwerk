@@ -1950,7 +1950,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 60,
+  const VERSION = 61,
     VDATE = "29.11.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -10495,6 +10495,8 @@ canvas {
         { id: "tools", n: "Tools", b: ["cursor", "cross", "mag", "lockall", "lock", "vis", "obt", "fibset", "bk", "undo", "del", "clear"] },
       ],
       ALLT = TABS.flatMap((t) => t.t || []),
+      // auch die Tools lassen sich als Favorit in die Leiste legen (v61); „Auswählen“ steht dort ohnehin immer
+      STAR = [...ALLT, ...TABS.find((t) => t.id === "tools").b.filter((k) => k !== "cursor")],
       DEF = ["trend", "ray", "hline", "chan", "fib", "fan", "rect"];
     const orig = (k) => nav.querySelector(`[data-tool="${k}"]`) || $("#" + k);
     const SHORT = {
@@ -10528,7 +10530,7 @@ canvas {
       tab = localStorage.getItem("chartwerk:drtab") || "fav";
     } catch (e) {}
     if (!Array.isArray(fav)) fav = DEF.slice();
-    fav = fav.filter((k) => ALLT.includes(k));
+    fav = fav.filter((k) => STAR.includes(k));
     const keep = () => {
       try {
         localStorage.setItem("chartwerk:fav", JSON.stringify(fav));
@@ -10634,7 +10636,22 @@ canvas {
       if (el && el.getAttribute("aria-pressed") !== String(v)) el.setAttribute("aria-pressed", String(v));
     };
     function sync() {
-      bar.querySelectorAll("[data-fk]").forEach((b) => setP(b, pressed(orig(b.dataset.fk))));
+      bar.querySelectorAll("[data-fk]").forEach((b) => {
+        const o = orig(b.dataset.fk);
+        if (!o) return;
+        setP(b, pressed(o));
+        if (b.disabled !== !!o.disabled) b.disabled = !!o.disabled;
+        const ic = ico(o);
+        if (b.dataset.ic !== ic) {
+          b.dataset.ic = ic;
+          b.innerHTML = ic;
+        }
+        const t = lab(o, b.dataset.fk);
+        if (b.title !== t) {
+          b.title = t;
+          b.setAttribute("aria-label", t);
+        }
+      });
       const was = bar.classList.contains("on");
       bar.classList.toggle("on", favOn);
       if (favOn && !was) requestAnimationFrame(placeBar);
@@ -10655,12 +10672,12 @@ canvas {
             .map((k) => {
               const o = orig(k);
               if (!o) return "";
-              const st = ALLT.includes(k) ? `<span class="st${fav.includes(k) ? " on" : ""}" data-star="${k}">★</span>` : "";
+              const st = STAR.includes(k) ? `<span class="st${fav.includes(k) ? " on" : ""}" data-star="${k}">★</span>` : "";
               return `<button class="dti" data-k="${k}" aria-pressed="${pressed(o)}"${o.disabled ? " disabled" : ""}>${ico(o)}<span>${lab(o, k)}</span>${st}</button>`;
             })
             .join("")
         : '<p class="m" style="grid-column:1/-1;color:var(--mute)">Noch keine Favoriten – in den anderen Reitern auf ★ tippen.</p>';
-      $("#drh").style.display = tab === "tools" ? "none" : "";
+      $("#drh").style.display = "";
       const at = $("#drt").querySelector('[aria-pressed="true"]');
       if (at) at.scrollIntoView({ block: "nearest", inline: "nearest" });
     }
@@ -10679,7 +10696,7 @@ canvas {
       const s = e.target.closest("[data-star]");
       if (s) {
         const k = s.dataset.star;
-        fav = fav.includes(k) ? fav.filter((x) => x !== k) : ALLT.filter((x) => x === k || fav.includes(x));
+        fav = fav.includes(k) ? fav.filter((x) => x !== k) : STAR.filter((x) => x === k || fav.includes(x));
         keep();
         renderSheet();
         renderBar();
@@ -10725,7 +10742,7 @@ canvas {
       else openSheet();
     };
     $("#obt2").onclick = () => $("#obt").click();
-    new MutationObserver(sync).observe(nav, { subtree: true, attributes: true, attributeFilter: ["aria-pressed", "disabled"] });
+    new MutationObserver(sync).observe(nav, { subtree: true, attributes: true, childList: true, attributeFilter: ["aria-pressed", "disabled", "title"] });
     // Reihenfolge unten wie bei TradingView: Stift, Werkzeuge, Objektbaum, dann Magnet, Sperre, Auge …
     nav.prepend($("#penb"), $("#drb"), $("#obt2"));
     // Leiste einklappen: Knopf ganz unten in der Leiste, zum Aufklappen die Lasche am linken Chartrand
