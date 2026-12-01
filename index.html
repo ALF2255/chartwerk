@@ -1582,7 +1582,8 @@ canvas {
 .drgrid .dti .bd {
   position: static;
 }
-@media (max-width: 700px) {
+/* Handy und Tablet (Touch): Stift, Werkzeug-Menü und Favoriten-Leiste statt der Gruppen-Knöpfe */
+@media (max-width: 700px), (pointer: coarse) {
   .tb.mob {
     display: grid;
   }
@@ -1886,7 +1887,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 57,
+  const VERSION = 58,
     VDATE = "29.11.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
