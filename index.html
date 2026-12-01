@@ -1638,7 +1638,7 @@ canvas {
   <div class="cmpwipe">Tabelle seitlich wischen für weitere Spalten →</div>
   <div id="pgtt" style="overflow-x:auto"></div>
   <div id="pgtn" class="m" style="font-size:12px;margin-top:8px"></div>
-  <div class="prow"><button class="chip" id="pgtre">Neu rechnen</button><button class="chip pri" id="pgtok">Fertig</button></div>
+  <div class="prow"><button class="chip" id="pgtre">Neu rechnen</button><button class="chip" id="pgtbo" title="Lila „Bestätigung ↑“ im Wochenchart an rund 50 Coins gegenprüfen">Gegenprobe ↑ alle Coins</button><button class="chip pri" id="pgtok">Fertig</button></div>
  </div>
  <div class="panel" id="kxp" role="dialog" aria-label="Kreuzungs-Test">
   <h2 id="kxh">Kreuzungs-Test (Zickzack × rote Pi-Linie)</h2>
@@ -1758,7 +1758,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 55,
+  const VERSION = 56,
     VDATE = "29.11.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -9353,6 +9353,90 @@ canvas {
     if (openPanel("#pgtp")) pgtRun();
   };
   $("#pgtre").onclick = () => pgtRun();
+  // ===== Gegenprobe „Bestätigung ↑“ (v56): erster Wochenschluss über dem Hoch der letzten 20 Wochenschlüsse, an ~50 Coins =====
+  // Je Coin: Rendite 4 / 12 Wochen danach minus der durchschnittlichen 4/12-Wochen-Rendite desselben Coins (Mehrertrag) –
+  // so zählt nicht, dass ein Coin insgesamt gestiegen oder gefallen ist. t = Ø Mehrertrag / Standardfehler (Log-Renditen).
+  async function boRun() {
+    if (pgtBusy || kxBusy) return;
+    pgtBusy = true;
+    const el = $("#pgtt"),
+      sm = $("#pgts");
+    $("#pgth").textContent = "Gegenprobe · Bestätigung ↑ · Woche · alle Coins";
+    sm.innerHTML = "";
+    $("#pgtn").innerHTML = "";
+    const host = bnHost || "https://data-api.binance.vision",
+      HK = [4, 12],
+      rows = [],
+      A = { all: HK.map(() => []), exB: HK.map(() => []), up: HK.map(() => 0), up0: HK.map(() => 0), n0: HK.map(() => 0) };
+    let k = 0;
+    for (const id of KX_COINS) {
+      k++;
+      el.innerHTML = `<p class="m">Lade Wochenkurse … ${k} von ${KX_COINS.length} (${id})</p>`;
+      let d = kxD[id];
+      if (!d)
+        try {
+          const a = await getJSON(`${host}/api/v3/klines?symbol=${id}USDT&interval=1w&limit=1000`, 12000);
+          d = kxD[id] = Array.isArray(a) ? a.map(kBar) : [];
+        } catch (e) {
+          d = [];
+        }
+      if (d.length < 120) continue;
+      const n = d.length,
+        fw = (i, h) => (i + h <= n - 1 ? Math.log(d[i + h].c / d[i].c) : null),
+        base = HK.map((h) => {
+          const v = [];
+          for (let i = 21; i < n - h; i++) v.push(fw(i, h));
+          return { m: v.reduce((a, b) => a + b, 0) / v.length, up: v.filter((x) => x > 0).length / v.length, n: v.length };
+        }),
+        R = { id, ev: 0, ex: HK.map(() => []) };
+      for (let i = 21; i < n - 1; i++) {
+        let hi = -Infinity;
+        for (let j = i - 20; j < i; j++) hi = Math.max(hi, d[j].c);
+        if (!(d[i].c > hi && d[i - 1].c <= hi)) continue;
+        R.ev++;
+        HK.forEach((h, j) => {
+          const x = fw(i, h);
+          if (x == null) return;
+          R.ex[j].push(x - base[j].m);
+          A.all[j].push(x - base[j].m);
+          if (id !== "BTC") A.exB[j].push(x - base[j].m);
+          if (x > 0) A.up[j]++;
+          A.up0[j] += base[j].up;
+          A.n0[j]++;
+        });
+      }
+      rows.push(R);
+    }
+    pgtBusy = false;
+    const st = (v) => {
+        const m = v.reduce((a, b) => a + b, 0) / Math.max(1, v.length),
+          sd = Math.sqrt(v.reduce((a, b) => a + (b - m) ** 2, 0) / Math.max(1, v.length - 1));
+        return { n: v.length, m, t: sd > 0 ? m / (sd / Math.sqrt(v.length)) : 0 };
+      },
+      pp = (x) => (x >= 0 ? "+" : "−") + Math.abs(Math.expm1(x) * 100).toLocaleString("de-DE", { maximumFractionDigits: 1 }) + " %",
+      tc = (t) => `<b class="${t >= 2.5 ? "up" : t < 0 ? "dn" : ""}">${t.toLocaleString("de-DE", { maximumFractionDigits: 1 })}${t >= 2.5 ? " ✓" : ""}</b>`;
+    const S = HK.map((h, j) => ({ a: st(A.all[j]), b: st(A.exB[j]) }));
+    sm.innerHTML =
+      `<p><b>${rows.length} Coins</b>, ${rows.reduce((a, r) => a + r.ev, 0)} Ausbrüche über das 20-Wochen-Hoch.</p>` +
+      `<table class="cmpt"><tr><th></th>${HK.map((h) => `<th>nach ${h} Wochen</th>`).join("")}</tr>` +
+      `<tr><td>alle Coins</td>${S.map((q, j) => `<td>${q.a.n} Fälle · höher ${Math.round((A.up[j] / Math.max(1, A.n0[j])) * 100)} % (sonst ${Math.round((A.up0[j] / Math.max(1, A.n0[j])) * 100)} %) · Mehrertrag Ø ${pp(q.a.m)} · t ${tc(q.a.t)}</td>`).join("")}</tr>` +
+      `<tr><td>ohne Bitcoin</td>${S.map((q) => `<td>${q.b.n} Fälle · Mehrertrag Ø ${pp(q.b.m)} · t ${tc(q.b.t)}</td>`).join("")}</tr></table>`;
+    el.innerHTML =
+      `<table class="cmpt"><tr><th>Coin</th><th>Ausbrüche</th>${HK.map((h) => `<th>Mehrertrag ${h} W</th><th>t</th>`).join("")}</tr>` +
+      rows
+        .map((r) => {
+          return `<tr><td>${r.id}</td><td>${r.ev}</td>${HK.map((h, j) => {
+            const q = st(r.ex[j]);
+            return q.n ? `<td class="${q.m >= 0 ? "up" : "dn"}">${pp(q.m)}</td><td>${q.n >= 5 ? q.t.toLocaleString("de-DE", { maximumFractionDigits: 1 }) : "–"}</td>` : "<td>–</td><td>–</td>";
+          }).join("")}</tr>`;
+        })
+        .join("") +
+      "</table>";
+    $("#pgtn").innerHTML =
+      "Ausbruch = erster Wochenschluss über dem höchsten der 20 Wochenschlüsse davor (wie die lila Linie). Mehrertrag = Rendite danach minus die durchschnittliche Rendite desselben Coins über gleich lange Zeiträume. " +
+      "„ohne Bitcoin“ ist die eigentliche Gegenprobe, weil der Effekt bei Bitcoin gefunden wurde. Fälle überlappen (12-Wochen-Fenster), t ist deshalb eher zu hoch. Binance-Wochenkerzen, Coins mit weniger als 120 Wochen fehlen. Nur Rückblick.";
+  }
+  $("#pgtbo").onclick = () => boRun();
   $("#pgtok").onclick = () => $("#pgtp").classList.remove("on");
   $("#pgb").onclick = () => {
     showPG = !showPG;

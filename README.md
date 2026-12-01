@@ -56,6 +56,9 @@ bis zu 150 vergangenen Zeitpunkten, jeweils nur mit den Kursen bis dahin (λ und
   20-Kerzen-Tief) danach wirklich weiterlaufen – verglichen mit allen Kerzen, t ab 2,5.
 - An Zufallskursen geprüft: vorhergesagt ≈ eingetreten (Ø 44 % / 43 %).
 
+Knopf **„Gegenprobe ↑ alle Coins“** im Prognose-Test (v56): prüft die lila „Bestätigung ↑“ (erster Wochenschluss über dem 20-Wochen-Hoch)
+an rund 50 Coins – Mehrertrag 4 und 12 Wochen danach gegenüber dem Durchschnitt desselben Coins, mit t-Wert, gesamt und ohne Bitcoin.
+
 Seit v54 rechnet auch der **Trichter** mit der Rückkehr der Schwankung zum langjährigen Mittel (wie der Ziel-Rechner).
 
 ## Pi Cycle (alle Märkte) und Hash Ribbons (nur Bitcoin)
