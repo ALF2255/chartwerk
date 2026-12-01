@@ -1497,6 +1497,25 @@ canvas {
   border-radius: 12px;
   box-shadow: 0 8px 24px #0008;
 }
+#favbar .fgrip {
+  height: 22px;
+  display: grid;
+  place-items: center;
+  color: #6b7780;
+  cursor: grab;
+  touch-action: none;
+}
+#favbar .fgrip svg {
+  width: 18px;
+  height: 10px;
+  fill: currentColor;
+}
+#favbar.drag {
+  opacity: 0.85;
+}
+#favbar.drag .fgrip {
+  cursor: grabbing;
+}
 #favbar .tb {
   width: 40px;
   height: 40px;
@@ -1887,7 +1906,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 58,
+  const VERSION = 59,
     VDATE = "29.11.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -10479,8 +10498,72 @@ canvas {
     bar.setAttribute("role", "toolbar");
     bar.setAttribute("aria-label", "Lieblingswerkzeuge");
     stage.append(bar);
+    // frei verschiebbar (wie TradingView): am Griff oben ziehen, Position als Anteil der Chartfläche gespeichert
+    let fpos = null;
+    try {
+      fpos = JSON.parse(localStorage.getItem("chartwerk:favpos") || "null");
+    } catch (e) {}
+    function placeBar() {
+      if (!fpos || !isFinite(fpos.x) || !isFinite(fpos.y)) {
+        bar.style.left = bar.style.top = "";
+        bar.style.right = bar.style.transform = "";
+        return;
+      }
+      const W0 = stage.clientWidth,
+        H0 = stage.clientHeight,
+        bw = bar.offsetWidth || 50,
+        bh = bar.offsetHeight || 300;
+      bar.style.right = "auto";
+      bar.style.transform = "none";
+      bar.style.left = Math.max(4, Math.min(W0 - bw - 4, fpos.x * W0)) + "px";
+      bar.style.top = Math.max(4, Math.min(H0 - bh - 4, fpos.y * H0)) + "px";
+    }
+    function gripOn(g) {
+      let st = null;
+      g.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const r = bar.getBoundingClientRect(),
+          sr = stage.getBoundingClientRect();
+        st = { dx: e.clientX - r.left, dy: e.clientY - r.top, sr };
+        g.setPointerCapture(e.pointerId);
+        bar.classList.add("drag");
+      });
+      g.addEventListener("pointermove", (e) => {
+        if (!st) return;
+        const W0 = stage.clientWidth,
+          H0 = stage.clientHeight;
+        fpos = { x: (e.clientX - st.sr.left - st.dx) / W0, y: (e.clientY - st.sr.top - st.dy) / H0 };
+        placeBar();
+      });
+      const end = () => {
+        if (!st) return;
+        st = null;
+        bar.classList.remove("drag");
+        try {
+          localStorage.setItem("chartwerk:favpos", JSON.stringify(fpos));
+        } catch (e) {}
+      };
+      g.addEventListener("pointerup", end);
+      g.addEventListener("pointercancel", end);
+      // doppelt antippen: zurück an den Standardplatz rechts
+      g.addEventListener("dblclick", () => {
+        fpos = null;
+        try {
+          localStorage.removeItem("chartwerk:favpos");
+        } catch (e) {}
+        placeBar();
+      });
+    }
+    addEventListener("resize", placeBar);
     function renderBar() {
       bar.innerHTML = "";
+      const g = document.createElement("div");
+      g.className = "fgrip";
+      g.title = "Ziehen zum Verschieben · doppelt tippen: zurück nach rechts";
+      g.innerHTML = '<svg viewBox="0 0 18 10"><circle cx="5" cy="2.5" r="1.4"/><circle cx="9" cy="2.5" r="1.4"/><circle cx="13" cy="2.5" r="1.4"/><circle cx="5" cy="7.5" r="1.4"/><circle cx="9" cy="7.5" r="1.4"/><circle cx="13" cy="7.5" r="1.4"/></svg>';
+      gripOn(g);
+      bar.append(g);
       ["cursor", ...fav].forEach((k) => {
         const o = orig(k);
         if (!o) return;
@@ -10501,13 +10584,16 @@ canvas {
       m.onclick = openSheet;
       bar.append(m);
       sync();
+      requestAnimationFrame(placeBar);
     }
     const setP = (el, v) => {
       if (el && el.getAttribute("aria-pressed") !== String(v)) el.setAttribute("aria-pressed", String(v));
     };
     function sync() {
       bar.querySelectorAll("[data-fk]").forEach((b) => setP(b, pressed(orig(b.dataset.fk))));
+      const was = bar.classList.contains("on");
       bar.classList.toggle("on", favOn);
+      if (favOn && !was) requestAnimationFrame(placeBar);
       setP($("#penb"), favOn);
       if ($("#drp").classList.contains("on"))
         $("#drg")

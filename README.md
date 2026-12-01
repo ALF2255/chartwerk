@@ -261,6 +261,6 @@ ob die neue Version läuft.
 
 ## Anordnung wie TradingView am Handy (v57)
 - Unten: **Stift** (kurz: Zeichenleiste rechts am Chart ein/aus, lang: alle Werkzeuge), **Alle Werkzeuge** (Raster), **Objektbaum**, danach Magnet, Alle sperren, Ausblenden, Farben, Rückgängig.
-- Rechts am Chart: Leiste mit den Lieblingswerkzeugen (Auswählen + Favoriten, ⋮ öffnet alle Werkzeuge).
+- Rechts am Chart: schwebende Leiste mit den Lieblingswerkzeugen (Auswählen + Favoriten, ⋮ öffnet alle Werkzeuge). Am Griff oben frei verschiebbar (`chartwerk:favpos`), doppelt tippen = zurück nach rechts (v59).
 - Menü „Zeichnungen“ mit Reitern Favoriten / Linien / Fibonacci / Formen / Tools; ★ legt ein Werkzeug in die Leiste (`chartwerk:fav`, `chartwerk:favon`, `chartwerk:drtab`).
-- PC und Tablet quer (über 700 px) unverändert.
+- Gilt auf Handy und allen Touch-Geräten (v58); PC mit Maus unverändert.
