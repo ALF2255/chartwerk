@@ -51,6 +51,9 @@ bis zu 150 vergangenen Zeitpunkten, jeweils nur mit den Kursen bis dahin (λ und
   Dazu eine Kalibrierungstabelle („wenn die Prognose X % sagte, trat es so oft ein“) und der Vergleich für große Bewegungen (≥ 30 %).
 - **Trichter:** Anteil der Schlusskurse nach 1 / 4 / 12 Kerzen innerhalb der 68 %- bzw. 95 %-Spanne.
 - **Höher/Tiefer:** Richtung der nächsten Kerze gegen den Münzwurf.
+- **Szenarien (v55):** vorhergesagte Anteile Bullisch / Seitwärts / Bärisch für die nächste Kerze gegen das Eingetretene, dazu wie oft der
+  Kurs in der grünen bzw. roten Zone landete (ideal ≈ 80 %), und ob die lila Bestätigungslinien (Schluss über 20-Kerzen-Hoch / unter
+  20-Kerzen-Tief) danach wirklich weiterlaufen – verglichen mit allen Kerzen, t ab 2,5.
 - An Zufallskursen geprüft: vorhergesagt ≈ eingetreten (Ø 44 % / 43 %).
 
 Seit v54 rechnet auch der **Trichter** mit der Rückkehr der Schwankung zum langjährigen Mittel (wie der Ziel-Rechner).

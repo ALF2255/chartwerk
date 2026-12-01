@@ -1758,7 +1758,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 54,
+  const VERSION = 55,
     VDATE = "29.11.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -9247,11 +9247,107 @@ canvas {
     const h4 = DIR.n
       ? `<p style="margin-top:10px"><b>Höher/Tiefer</b> (nächste Kerze): Richtung richtig ${pc(DIR.ok / DIR.n)} bei ${DIR.n} Fällen (Münzwurf 50 %) · Fehler-Maß ${(DIR.br / DIR.n).toLocaleString("de-DE", { maximumFractionDigits: 4 })} gegen Münzwurf 0,25 ${T && T.on ? (DIR.br / DIR.n < 0.2495 ? "→ etwas besser als Zufall" : "→ nicht besser als Zufall") : "· Trend ist aus, die Prognose sagt dann immer etwa 50:50"}</p>`
       : "";
-    el.innerHTML = h1 + h2 + h3 + h4;
+    // ---- Szenarien (seit v55): jede Kerze ab i0 als Zeitpunkt, Pool nur mit Daten davor
+    const SCn = { n: 0, pa: 0, pb: 0, pc: 0, ya: 0, yb: 0, yc: 0, za: 0, zan: 0, zc: 0, zcn: 0 },
+      BO = { up: [], dn: [], all: [] },
+      HK = [4, 12].filter((k) => k < n - i0);
+    {
+      const pl = [];
+      let kk = 32;
+      const zq = (p) => {
+        const x = Math.max(0, Math.min(1, p)) * (pl.length - 1),
+          k = Math.floor(x);
+        return pl[k] + (pl[Math.min(pl.length - 1, k + 1)] - pl[k]) * (x - k);
+      };
+      const cdfP = (x) => {
+        const N = pl.length;
+        if (x <= pl[0]) return 0.5 / N;
+        if (x >= pl[N - 1]) return 1 - 0.5 / N;
+        return lowB(pl, x) / N;
+      };
+      for (let i = i0; i < n - 1; i++) {
+        while (kk <= i) {
+          const z = r[kk] / Math.sqrt(Math.max(ev[kk - 1], 1e-14));
+          pl.splice(lowB(pl, z), 0, z);
+          pl.splice(lowB(pl, -z), 0, -z);
+          kk++;
+        }
+        if (pl.length < 60) continue;
+        const sg = Math.sqrt(Math.max(ev[i], 1e-14));
+        let mu = 0;
+        if (T && T.on && i - T.N >= 1) {
+          for (let j = i - T.N + 1; j <= i; j++) mu += r[j];
+          mu /= T.N;
+        }
+        const th = 0.5 * sg,
+          pB = cdfP((-th - mu) / sg),
+          pA = cdfP((th - mu) / sg),
+          a = 1 - pA,
+          c = pB,
+          x = r[i + 1];
+        SCn.n++;
+        SCn.pa += a;
+        SCn.pc += c;
+        SCn.pb += 1 - a - c;
+        if (x > th) {
+          SCn.ya++;
+          SCn.zan++;
+          if (x <= mu + sg * zq(pA + 0.8 * (1 - pA))) SCn.za++;
+        } else if (x < -th) {
+          SCn.yc++;
+          SCn.zcn++;
+          if (x >= mu + sg * zq(0.2 * pB)) SCn.zc++;
+        } else SCn.yb++;
+      }
+      // lila Bestätigung: Schluss über dem Hoch / unter dem Tief der letzten 20 Schlusskurse → wie geht es weiter?
+      for (let i = Math.max(i0, 21); i < n - 1; i++) {
+        let hi = -Infinity,
+          lo = Infinity;
+        for (let j = i - 20; j < i; j++) {
+          hi = Math.max(hi, data[j].c);
+          lo = Math.min(lo, data[j].c);
+        }
+        const fw = HK.map((k) => (i + k <= n - 1 ? Math.log(data[i + k].c / data[i].c) : null));
+        BO.all.push(fw);
+        if (data[i].c > hi && data[i - 1].c <= hi) BO.up.push(fw);
+        if (data[i].c < lo && data[i - 1].c >= lo) BO.dn.push(fw);
+      }
+    }
+    const tW = (A, Bv) => {
+      const ma = A.reduce((u, v) => u + v, 0) / A.length,
+        mb = Bv.reduce((u, v) => u + v, 0) / Bv.length,
+        va = A.reduce((u, v) => u + (v - ma) ** 2, 0) / Math.max(1, A.length - 1),
+        vb = Bv.reduce((u, v) => u + (v - mb) ** 2, 0) / Math.max(1, Bv.length - 1),
+        se = Math.sqrt(va / A.length + vb / Bv.length);
+      return se ? (ma - mb) / se : 0;
+    };
+    const boRow = (lb, E, sign) =>
+      HK.map((k, j) => {
+        const A = E.map((f) => f[j]).filter((v) => v != null),
+          Bv = BO.all.map((f) => f[j]).filter((v) => v != null);
+        if (A.length < 5) return `<td>${A.length} Fälle – zu wenige</td>`;
+        const up = A.filter((v) => v > 0).length / A.length,
+          up0 = Bv.filter((v) => v > 0).length / Bv.length,
+          m = Math.expm1(A.reduce((u, v) => u + v, 0) / A.length),
+          m0 = Math.expm1(Bv.reduce((u, v) => u + v, 0) / Bv.length),
+          t = tW(A, Bv) * sign;
+        return `<td>${A.length} Fälle · höher ${pc(up)} (sonst ${pc(up0)}) · Ø ${(m * 100).toLocaleString("de-DE", { maximumFractionDigits: 1 })} % (sonst ${(m0 * 100).toLocaleString("de-DE", { maximumFractionDigits: 1 })} %) · <b class="${t >= 2.5 ? "up" : ""}">t ${t.toLocaleString("de-DE", { maximumFractionDigits: 1 })}</b></td>`;
+      }).join("");
+    const h5 = SCn.n
+      ? `<p style="margin-top:10px"><b>Szenarien</b> (nächste ${tf.l}-Kerze, ${SCn.n} Fälle): vorhergesagt → eingetreten</p><table class="cmpt"><tr><th></th><th>vorhergesagt Ø</th><th>eingetreten</th><th>Kurs in der Zone</th></tr>` +
+        `<tr><td>▲ Bullisch</td><td>${pc(SCn.pa / SCn.n)}</td><td class="${cls(SCn.pa / SCn.n, SCn.ya / SCn.n, SCn.n)}"><b>${pc(SCn.ya / SCn.n)}</b></td><td>${SCn.zan ? pc(SCn.za / SCn.zan) + " (ideal ≈ 80 %)" : "–"}</td></tr>` +
+        `<tr><td>◆ Seitwärts</td><td>${pc(SCn.pb / SCn.n)}</td><td class="${cls(SCn.pb / SCn.n, SCn.yb / SCn.n, SCn.n)}"><b>${pc(SCn.yb / SCn.n)}</b></td><td></td></tr>` +
+        `<tr><td>▼ Bärisch</td><td>${pc(SCn.pc / SCn.n)}</td><td class="${cls(SCn.pc / SCn.n, SCn.yc / SCn.n, SCn.n)}"><b>${pc(SCn.yc / SCn.n)}</b></td><td>${SCn.zcn ? pc(SCn.zc / SCn.zcn) + " (ideal ≈ 80 %)" : "–"}</td></tr></table>` +
+        (HK.length
+          ? `<p style="margin-top:10px"><b>Lila Bestätigungslinien</b>: Wie ging es nach dem ersten Schluss über dem 20-Kerzen-Hoch bzw. unter dem 20-Kerzen-Tief weiter – verglichen mit allen Kerzen („sonst“)? t ab 2,5 = Signal hilft wirklich.</p><table class="cmpt"><tr><th></th>${HK.map((k) => `<th>nach ${k} Kerzen</th>`).join("")}</tr>` +
+            `<tr><td>Bestätigung ↑ (Kauf-Richtung)</td>${boRow("up", BO.up, 1)}</tr><tr><td>Bestätigung ↓ (Verkauf-Richtung, t = wie viel schwächer)</td>${boRow("dn", BO.dn, -1)}</tr></table>`
+          : "")
+      : "";
+    el.innerHTML = h1 + h2 + h3 + h4 + h5;
     $("#pgtn").innerHTML =
       `Zeitpunkte jede ${step}. Kerze ab Kerze ${i0}; je Zeitpunkt ${P} Verläufe (wie der Ziel-Rechner, der 2.000 nimmt). Eingetreten = Hoch bzw. Tief einer der folgenden Kerzen erreicht die Marke. ` +
       `<span class="dn">Rot</span> = tritt deutlich öfter ein als vorhergesagt (Prognose zu vorsichtig), <span class="up">grün</span> = deutlich seltener (zu mutig). ` +
-      `Die Zeitpunkte überlappen (ein Absturz zählt für mehrere), die Färbung ist deshalb nur ein grober Hinweis. Am aussagekräftigsten im Zeitrahmen Tag (viele Kerzen); Woche für lange Zeiträume. Nur Rückblick.`;
+      `Szenarien: Seitwärts = innerhalb ±0,5 Standardabweichungen, wie im Chart; jede Kerze ist ein Zeitpunkt. Die Zeitpunkte überlappen (ein Absturz zählt für mehrere), die Färbung ist deshalb nur ein grober Hinweis. Am aussagekräftigsten im Zeitrahmen Tag (viele Kerzen); Woche für lange Zeiträume. Nur Rückblick.`;
   }
   $("#pgtb").onclick = () => {
     if (openPanel("#pgtp")) pgtRun();
