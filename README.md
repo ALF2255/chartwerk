@@ -266,3 +266,7 @@ ob die neue Version läuft.
 - Gilt auf Handy und allen Touch-Geräten (v58); PC mit Maus unverändert.
 - Linke Leiste einklappbar (v60): Knopf „Leiste einklappen“ ganz unten, aufklappen über die Lasche am linken Chartrand (`chartwerk:navoff`).
 - Handy kompakter (v62): Kurs und Knöpfe in einer scrollbaren Zeile, flachere Kopf-, Knopf- und Werkzeugleisten, kleine Fußzeile → rund 80 px mehr Chart.
+
+## Watchlist (v63)
+- Knopf ☰ oben neben „Layouts“: alle Märkte mit Kurs und 24-Std-Änderung (Binance, Gold = PAXG, Silber/Öl = Futures), alle 30 s aktualisiert. Antippen öffnet den Chart.
+- Eigene Coins hinzufügen (Kürzel, z. B. XRP → Binance XRP/USDT, wird geprüft) und mit ✕ entfernen (`chartwerk:wlx`). Eigene Coins stehen nicht in der Kopfleiste und laufen nicht in „Vergleich alle Märkte“ / Strategie-Suche mit, damit die bisherigen Tests vergleichbar bleiben. Erreichbar auch über das Markt-Menü in der Legende.
