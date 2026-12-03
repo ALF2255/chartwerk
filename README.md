@@ -270,3 +270,8 @@ ob die neue Version läuft.
 ## Watchlist (v63)
 - Knopf ☰ oben neben „Layouts“: alle Märkte mit Kurs und 24-Std-Änderung (Binance, Gold = PAXG, Silber/Öl = Futures), alle 30 s aktualisiert. Antippen öffnet den Chart.
 - Eigene Coins hinzufügen (Kürzel, z. B. XRP → Binance XRP/USDT, wird geprüft) und mit ✕ entfernen (`chartwerk:wlx`). Eigene Coins stehen nicht in der Kopfleiste und laufen nicht in „Vergleich alle Märkte“ / Strategie-Suche mit, damit die bisherigen Tests vergleichbar bleiben. Erreichbar auch über das Markt-Menü in der Legende.
+
+## Momentum-Test und Funding-Test (v64)
+- **Momentum-Test** (54 Coins, Wochenkurse): Ampel grün = Schluss über dem Schluss vor L Wochen (Haupttest L = 4, Vergleich 1/8/12). Misst die Rendite der folgenden Woche. Long/Short und „nur Kauf“ (grüne Coins minus alle), je Woche über die Coins gemittelt, t über die Wochen; alle Coins, ohne BTC, nur BTC; Hälften.
+- **Funding-Test** (20 Coins, Binance-Perpetuals ab 9/2019): „Negativ-Phase“ (30-Tage-Ø der Funding-Rate fällt unter 0, je Coin höchstens alle 90 Tage) und „Extrem hoch“ (7-Tage-Ø über dem 95-%-Wert der bisherigen Geschichte, höchstens alle 30 Tage). Mehrrendite nach 30/90 Tagen gegenüber dem Ø des Coins, je Monat gemittelt, t über die Monate.
+- Beide Signale vor dem Test festgelegt; an Zufallskursen geprüft (t um 0). Belegt ab t ≥ 2,5 mit beiden Hälften positiv.

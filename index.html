@@ -1813,6 +1813,8 @@ canvas {
   <button class="chip ic" id="cyb" aria-pressed="true" title="Bitcoin-Halving-Zyklus">Zyklus</button>
   <button class="chip ic" id="pib" aria-pressed="false" title="Pi Cycle (alle Märkte; Bitcoin aus Tageswerten, sonst aus den Chart-Kerzen): 111-Tage-Schnitt kreuzt über 2 × 350-Tage-Schnitt = Top-Signal ▼; 150-Tage-EMA fällt unter 0,745 × 471-Tage-Schnitt = Boden-Signal ▲ (gestrichelt)">Pi Cycle</button>
   <button class="chip ic" id="kxb" title="Test über viele Coins: Drehen Kurse an Kreuzungen von Zickzack und roter Pi-Cycle-Linie häufiger als an anderen Preisen?" style="padding:0 10px">Kreuzungs-Test</button>
+  <button class="chip ic" id="mob" title="Test über viele Coins: Sagt die Rendite der letzten Wochen die nächste Woche voraus (Momentum-Ampel)?" style="padding:0 10px">Momentum-Test</button>
+  <button class="chip ic" id="fub" title="Test über 20 Coins: Sagt die Funding-Rate der Binance-Futures die nächsten 30/90 Tage voraus?" style="padding:0 10px">Funding-Test</button>
   <button class="chip ic" id="hrb" aria-pressed="false" title="Hash Ribbons (nur Bitcoin): 30-Tage-Schnitt der Hashrate unter dem 60er = Miner-Kapitulation (orange Fläche); Kauf ▲, wenn sie vorbei ist und der Kurs dreht (10- über 20-Tage-Schnitt)">Hash Ribbons</button>
   <button class="chip ic" id="trb" aria-pressed="true">Trend</button>
   <button class="chip ic" id="znb" aria-pressed="true">Zonen</button>
@@ -1967,6 +1969,22 @@ canvas {
   <div id="kxn" class="m" style="font-size:12px;margin-top:8px"></div>
   <div class="prow"><button class="chip" id="kxre">Neu rechnen</button><button class="chip pri" id="kxok">Fertig</button></div>
  </div>
+ <div class="panel" id="mop" role="dialog" aria-label="Momentum-Test">
+  <h2>Momentum-Test (Wochen-Ampel)</h2>
+  <div id="mos"></div>
+  <div class="cmpwipe">Tabelle seitlich wischen für weitere Spalten →</div>
+  <div id="mot" style="overflow-x:auto"></div>
+  <div id="mon" class="m" style="font-size:12px;margin-top:8px"></div>
+  <div class="prow"><button class="chip" id="more">Neu rechnen</button><button class="chip pri" id="mook">Fertig</button></div>
+ </div>
+ <div class="panel" id="fup" role="dialog" aria-label="Funding-Test">
+  <h2>Funding-Test (Binance-Futures)</h2>
+  <div id="fus"></div>
+  <div class="cmpwipe">Tabelle seitlich wischen für weitere Spalten →</div>
+  <div id="fut" style="overflow-x:auto"></div>
+  <div id="fun" class="m" style="font-size:12px;margin-top:8px"></div>
+  <div class="prow"><button class="chip" id="fure">Neu rechnen</button><button class="chip pri" id="fuok">Fertig</button></div>
+ </div>
  <div class="panel" id="spp" role="dialog" aria-label="Spot-Check">
   <h2 id="sph">Spot-Check</h2>
   <div class="cmpwipe">Tabelle seitlich wischen für weitere Spalten →</div>
@@ -2091,7 +2109,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 63,
+  const VERSION = 64,
     VDATE = "29.11.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -7312,6 +7330,348 @@ canvas {
     if (openPanel("#kxp")) kxRun();
   };
   $("#kxok").onclick = () => $("#kxp").classList.remove("on");
+  // ===== v64: gemeinsame Statistik für Momentum- und Funding-Test =====
+  // t über eine Reihe unabhängiger Werte (Wochen bzw. Monate) – gleichzeitige Werte mehrerer Coins werden vorher
+  // gemittelt, weil Coins gemeinsam laufen (sonst wäre t zu groß).
+  const tSer = (a) => {
+    const n = a.length;
+    if (n < 3) return { n, m: n ? a.reduce((x, y) => x + y, 0) / n : 0, t: 0 };
+    const m = a.reduce((x, y) => x + y, 0) / n,
+      v = a.reduce((x, y) => x + (y - m) ** 2, 0) / (n - 1);
+    return { n, m, t: v > 0 ? m / Math.sqrt(v / n) : 0 };
+  };
+  const tHalves = (a) => [tSer(a.slice(0, a.length >> 1)).t, tSer(a.slice(a.length >> 1)).t];
+  const fT = (t) => (t >= 0 ? "" : "−") + Math.abs(t).toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const fPc = (lr, d = 2) => {
+    const r = (Math.exp(lr) - 1) * 100;
+    return (r > 0 ? "+" : r < 0 ? "−" : "") + Math.abs(r).toLocaleString("de-DE", { minimumFractionDigits: d, maximumFractionDigits: d }) + " %";
+  };
+  const verdict = (t, h) =>
+    t >= EDGE_T && h[0] > 0 && h[1] > 0
+      ? h[0] >= EDGE_T && h[1] >= EDGE_T
+        ? "<b class='up'>belegt ✓ robust</b>"
+        : "<b class='up'>belegt ✓</b> (Hälften schwächer)"
+      : t <= -EDGE_T
+        ? "<b class='dn'>umgekehrt ✓</b>"
+        : "kein Beleg";
+
+  // ===== Momentum-Test: Sagt die Rendite der letzten L Wochen die nächste Woche voraus? (Wochenkurse, 54 Coins) =====
+  // Ampel grün = Kurs über dem Stand vor L Wochen. Festgelegt vor dem Test: Haupttest L = 4, dazu 1 / 8 / 12 zum Vergleich.
+  // Long/Short: je Woche Mittel über alle Coins von (grün ? +1 : −1) × Wochenrendite danach. Nur Kauf: je Woche Ø der
+  // grünen Coins minus Ø aller Coins. t über die Wochen. Laufende (unfertige) Woche wird nicht verwendet.
+  const MO_L = [4, 1, 8, 12];
+  let moBusy = false;
+  function moCalc(D, L, ok) {
+    const W = new Map(),
+      ids = Object.keys(D).filter(ok),
+      single = ids.length === 1;
+    for (const id of ids) {
+      const d = D[id];
+      for (let i = L; i < d.length - 2; i++) {
+        const r = Math.log(d[i + 1].c / d[i].c),
+          g = d[i].c > d[i - L].c;
+        if (!isFinite(r)) continue;
+        // Kalenderwoche als Schlüssel (gleiche Woche aller Coins zusammen, auch bei leicht versetzten Zeitstempeln)
+        const wk = Math.round(d[i].t / 6048e5);
+        let w = W.get(wk);
+        if (!w) W.set(wk, (w = []));
+        w.push([g, r]);
+      }
+    }
+    const ks = [...W.keys()].sort((a, b) => a - b),
+      ls = [],
+      lo = [],
+      gr = [],
+      rd = [];
+    const minN = single ? 1 : 5;
+    for (const k of ks) {
+      const w = W.get(k);
+      if (w.length < minN) continue;
+      const all = w.reduce((x, q) => x + q[1], 0) / w.length,
+        G = w.filter((q) => q[0]),
+        R = w.filter((q) => !q[0]);
+      ls.push(w.reduce((x, q) => x + (q[0] ? q[1] : -q[1]), 0) / w.length);
+      if (G.length) gr.push(G.reduce((x, q) => x + q[1], 0) / G.length);
+      if (R.length) rd.push(R.reduce((x, q) => x + q[1], 0) / R.length);
+      if (G.length && !single) lo.push(G.reduce((x, q) => x + q[1], 0) / G.length - all);
+    }
+    // ein einzelner Coin: „nur Kauf“ = Wochen grün minus Ø aller Wochen
+    if (single) {
+      const allM = ks.map((k) => W.get(k)[0][1]),
+        mu = allM.reduce((x, y) => x + y, 0) / Math.max(1, allM.length);
+      ks.forEach((k) => {
+        const q = W.get(k)[0];
+        if (q[0]) lo.push(q[1] - mu);
+      });
+    }
+    const T = tSer(ls),
+      LO = tSer(lo);
+    return { w: ls.length, t: T.t, h: tHalves(ls), lo: LO.t, loH: tHalves(lo), loM: LO.m, g: tSer(gr).m, r: tSer(rd).m, ng: gr.length };
+  }
+  async function moRun() {
+    if (moBusy) return;
+    moBusy = true;
+    const el = $("#mot"),
+      host = bnHost || "https://data-api.binance.vision";
+    $("#mos").innerHTML = "";
+    $("#mon").innerHTML = "";
+    let k = 0;
+    const D = {};
+    for (const id of KX_COINS) {
+      k++;
+      el.innerHTML = `<p class="m">Lade Wochenkurse … ${k} von ${KX_COINS.length} (${id})</p>`;
+      let d = kxD[id];
+      if (!d)
+        try {
+          const a = await getJSON(`${host}/api/v3/klines?symbol=${id}USDT&interval=1w&limit=1000`, 12000);
+          d = kxD[id] = Array.isArray(a) ? a.map(kBar) : [];
+        } catch (e) {
+          d = [];
+        }
+      if (d.length >= 60) D[id] = d;
+    }
+    moBusy = false;
+    const n = Object.keys(D).length;
+    if (n < 5) {
+      el.innerHTML = '<p class="m">Zu wenige Kurse geladen – ist Chartwerk online?</p>';
+      return;
+    }
+    const rows = MO_L.map((L) => ({
+      L,
+      a: moCalc(D, L, () => true),
+      x: moCalc(D, L, (id) => id !== "BTC"),
+      b: D.BTC ? moCalc(D, L, (id) => id === "BTC") : null,
+    }));
+    const m = rows[0];
+    $("#mos").innerHTML =
+      `<p><b>${n} Coins</b>, ${m.a.w} Wochen. Haupttest <b>Ampel 4 Wochen</b>:<br>` +
+      `Nächste Woche nach Grün Ø <b>${fPc(m.a.g)}</b>, nach Rot Ø <b>${fPc(m.a.r)}</b>.<br>` +
+      `Long/Short alle Coins t = <b>${fT(m.a.t)}</b> (Hälften ${fT(m.a.h[0])} / ${fT(m.a.h[1])}) → ${verdict(m.a.t, m.a.h)}<br>` +
+      `Nur Kauf bei Grün statt immer halten: t = <b>${fT(m.a.lo)}</b> (Hälften ${fT(m.a.loH[0])} / ${fT(m.a.loH[1])}) → ${verdict(m.a.lo, m.a.loH)}` +
+      (m.b ? `<br>Nur Bitcoin: Long/Short t = <b>${fT(m.b.t)}</b>, nur Kauf t = <b>${fT(m.b.lo)}</b> (${m.b.w} Wochen)` : "") +
+      `</p>`;
+    const cell = (o) => `<td>${fT(o.t)}</td><td>${fT(o.h[0])} / ${fT(o.h[1])}</td><td>${fT(o.lo)}</td>`;
+    el.innerHTML =
+      `<table class="cmpt"><tr><th>Ampel</th><th>Grün Ø/Wo</th><th>Rot Ø/Wo</th><th>L/S t alle</th><th>Hälften</th><th>nur Kauf t</th><th>L/S t ohne BTC</th><th>Hälften</th><th>nur Kauf t</th><th>BTC L/S t</th><th>BTC nur Kauf t</th></tr>` +
+      rows
+        .map(
+          (r) =>
+            `<tr><td>${r.L} Wo${r.L === 4 ? " ★" : ""}</td><td class="${r.a.g >= 0 ? "up" : "dn"}">${fPc(r.a.g)}</td><td class="${r.a.r >= 0 ? "up" : "dn"}">${fPc(r.a.r)}</td>${cell(r.a)}${cell(r.x)}<td>${r.b ? fT(r.b.t) : "–"}</td><td>${r.b ? fT(r.b.lo) : "–"}</td></tr>`,
+        )
+        .join("") +
+      `</table>`;
+    $("#mon").innerHTML =
+      `Wochenkerzen von Binance (bis 1000 Wochen, gegen USDT), Coins mit mindestens 60 Wochen. Ampel grün = Wochenschluss über dem Schluss vor L Wochen. ` +
+      `Gemessen wird die Rendite der folgenden Woche (ohne Gebühren). Je Woche wird zuerst über die Coins gemittelt (mind. 5 Coins), dann t über die Wochen – so zählt ein gemeinsamer Marktschub nur einmal. ` +
+      `Long/Short = Grün kaufen, Rot leerverkaufen. Nur Kauf = Ø der grünen Coins minus Ø aller Coins (was die Ampel gegenüber Halten bringt). ` +
+      `Belegt ab t ≥ 2,5 mit beiden Hälften positiv, robust wenn auch jede Hälfte ≥ 2,5. ★ = vorab festgelegter Haupttest, die anderen nur zum Vergleich (mehrere Varianten → einzelne Treffer mit Vorsicht lesen). An Zufallskursen geprüft: t um 0.`;
+  }
+  $("#mob").onclick = () => {
+    if (openPanel("#mop")) moRun();
+  };
+  $("#more").onclick = moRun;
+  $("#mook").onclick = () => $("#mop").classList.remove("on");
+
+  // ===== Funding-Test: Sagt die Funding-Rate (Binance-Perpetuals) die nächsten 30/90 Tage voraus? =====
+  // Vorab festgelegt: (1) „Negativ-Phase“: 30-Tage-Ø der Funding-Rate fällt unter 0 (danach 90 Tage Pause je Coin),
+  // (2) „Extrem hoch“: 7-Tage-Ø über dem 95-%-Wert der bisherigen Geschichte des Coins (mind. 1 Jahr, 30 Tage Pause).
+  // Mehrrendite = log-Rendite nach H Tagen minus Ø aller H-Tage-Renditen des Coins. Ereignisse werden je Kalendermonat
+  // gemittelt, t über die Monate (Coins laufen gemeinsam).
+  const FU_COINS = ["BTC", "ETH", "BNB", "XRP", "ADA", "DOGE", "SOL", "TRX", "LTC", "LINK", "DOT", "BCH", "XLM", "ETC", "ATOM", "AVAX", "UNI", "FIL", "AAVE", "NEAR"];
+  const fuD = {};
+  let fuBusy = false;
+  const fuWait = (ms) => new Promise((r) => setTimeout(r, ms));
+  async function fuLoad(id, note) {
+    if (fuD[id]) return fuD[id];
+    const FA = "https://fapi.binance.com/fapi/v1/",
+      t0 = Date.UTC(2019, 8, 1),
+      fr = [],
+      kl = [];
+    let st = t0;
+    for (let g = 0; g < 20; g++) {
+      note(`Funding ${id} …`);
+      const a = await getJSON(`${FA}fundingRate?symbol=${id}USDT&startTime=${st}&limit=1000`, 15000);
+      if (!Array.isArray(a) || !a.length) break;
+      fr.push(...a);
+      if (a.length < 1000) break;
+      st = a[a.length - 1].fundingTime + 1;
+      await fuWait(250);
+    }
+    st = t0;
+    for (let g = 0; g < 5; g++) {
+      note(`Tageskurse ${id} …`);
+      const a = await getJSON(`${FA}klines?symbol=${id}USDT&interval=1d&startTime=${st}&limit=1500`, 15000);
+      if (!Array.isArray(a) || !a.length) break;
+      kl.push(...a);
+      if (a.length < 1500) break;
+      st = a[a.length - 1][0] + 864e5;
+      await fuWait(250);
+    }
+    const day = (t) => Math.floor(t / 864e5),
+      F = new Map();
+    fr.forEach((q) => {
+      const k = day(q.fundingTime);
+      F.set(k, (F.get(k) || 0) + +q.fundingRate);
+    });
+    // letzte (laufende) Tageskerze weglassen
+    const d = kl.slice(0, -1).map((k) => ({ t: k[0], c: +k[4], f: F.has(day(k[0])) ? F.get(day(k[0])) : NaN }));
+    return (fuD[id] = d);
+  }
+  function fuEvents(d) {
+    const n = d.length,
+      ev = [],
+      avg = (i, w) => {
+        let s = 0,
+          k = 0;
+        for (let j = Math.max(0, i - w + 1); j <= i; j++)
+          if (isFinite(d[j].f)) {
+            s += d[j].f;
+            k++;
+          }
+        return k >= w * 0.8 ? s / k : NaN;
+      };
+    const f30 = d.map((_, i) => avg(i, 30)),
+      f7 = d.map((_, i) => avg(i, 7)),
+      srt = [];
+    let lastN = -1e9,
+      lastH = -1e9;
+    for (let i = 1; i < n; i++) {
+      if (isFinite(f30[i]) && isFinite(f30[i - 1]) && f30[i] < 0 && f30[i - 1] >= 0 && i - lastN >= 90) {
+        ev.push({ k: "neg", i });
+        lastN = i;
+      }
+      if (isFinite(f7[i])) {
+        if (srt.length >= 365) {
+          const thr = srt[Math.floor(srt.length * 0.95)];
+          if (f7[i] > thr && i - lastH >= 30) {
+            ev.push({ k: "hi", i });
+            lastH = i;
+          }
+        }
+        // sortiert einfügen (nur Vergangenheit fließt in die Schwelle ein)
+        let lo = 0,
+          hi = srt.length;
+        while (lo < hi) {
+          const m = (lo + hi) >> 1;
+          if (srt[m] < f7[i]) lo = m + 1;
+          else hi = m;
+        }
+        srt.splice(lo, 0, f7[i]);
+      }
+    }
+    return ev;
+  }
+  async function fuRun() {
+    if (fuBusy) return;
+    fuBusy = true;
+    const el = $("#fut");
+    $("#fus").innerHTML = "";
+    $("#fun").innerHTML = "";
+    const H = [30, 90],
+      S = {},
+      used = [];
+    let k = 0;
+    for (const id of FU_COINS) {
+      k++;
+      let d;
+      try {
+        d = await fuLoad(id, (t) => (el.innerHTML = `<p class="m">Lade ${k} von ${FU_COINS.length}: ${t}</p>`));
+      } catch (e) {
+        continue;
+      }
+      if (!d || d.length < 500) continue;
+      used.push(id + " " + d.length + " T");
+      const mu = {};
+      H.forEach((h) => {
+        let s = 0,
+          c = 0,
+          pos = 0;
+        for (let i = 0; i + h < d.length; i++) {
+          const r = Math.log(d[i + h].c / d[i].c);
+          s += r;
+          c++;
+          if (r > 0) pos++;
+        }
+        mu[h] = { m: c ? s / c : 0, p: c ? pos / c : 0 };
+      });
+      fuEvents(d).forEach((e) =>
+        H.forEach((h) => {
+          if (e.i + h >= d.length) return;
+          const r = Math.log(d[e.i + h].c / d[e.i].c),
+            dt = new Date(d[e.i].t),
+            mk = dt.getUTCFullYear() * 12 + dt.getUTCMonth();
+          for (const grp of ["all", id === "BTC" ? "btc" : "alt"]) {
+            const key = e.k + "|" + h + "|" + grp;
+            (S[key] = S[key] || []).push({ mk, x: r - mu[h].m, r, p0: mu[h].p });
+          }
+        }),
+      );
+    }
+    fuBusy = false;
+    if (!used.length) {
+      el.innerHTML = '<p class="m">Keine Futures-Daten geladen – ist Chartwerk online? (Binance-Futures sind nicht in allen Ländern erreichbar.)</p>';
+      return;
+    }
+    const stat = (E) => {
+      if (!E || !E.length) return null;
+      const M = new Map();
+      E.forEach((e) => (M.get(e.mk) || M.set(e.mk, []).get(e.mk)).push(e.x));
+      const ser = [...M.keys()].sort((a, b) => a - b).map((q) => M.get(q).reduce((a, b) => a + b, 0) / M.get(q).length),
+        T = tSer(ser);
+      return {
+        n: E.length,
+        mo: ser.length,
+        m: E.reduce((a, e) => a + e.x, 0) / E.length,
+        t: T.t,
+        h: tHalves(ser),
+        q: E.filter((e) => e.r > 0).length / E.length,
+        q0: E.reduce((a, e) => a + e.p0, 0) / E.length,
+      };
+    };
+    const NM = { neg: "Negativ-Phase (30-T-Ø &lt; 0)", hi: "Extrem hoch (7-T-Ø, oberste 5 %)" },
+      GR = { all: "alle Coins", alt: "ohne BTC", btc: "nur BTC" },
+      pc = (v) => Math.round(v * 100) + " %",
+      rows = [];
+    ["neg", "hi"].forEach((sg) =>
+      H.forEach((h) =>
+        ["all", "alt", "btc"].forEach((g) => {
+          const o = stat(S[sg + "|" + h + "|" + g]);
+          rows.push({ sg, h, g, o });
+        }),
+      ),
+    );
+    const main = rows.filter((r) => r.g === "all");
+    $("#fus").innerHTML =
+      `<p><b>${used.length} Coins</b> mit Futures-Daten.<br>` +
+      main
+        .map((r) =>
+          r.o
+            ? `${NM[r.sg]} · ${r.h} Tage: Ø Mehrrendite <b>${fPc(r.o.m, 1)}</b>, im Plus ${pc(r.o.q)} (sonst ${pc(r.o.q0)}), t = <b>${fT(r.o.t)}</b> (${r.o.n} Fälle, ${r.o.mo} Monate) → ${r.o.mo < 12 ? "zu wenige Monate" : verdict(r.o.t, r.o.h)}`
+            : `${NM[r.sg]} · ${r.h} Tage: keine Fälle`,
+        )
+        .join("<br>") +
+      `</p>`;
+    el.innerHTML =
+      `<table class="cmpt"><tr><th>Signal</th><th>Tage</th><th>Gruppe</th><th>Fälle</th><th>Monate</th><th>Ø Mehrrendite</th><th>im Plus</th><th>sonst</th><th>t</th><th>Hälften</th></tr>` +
+      rows
+        .map((r) =>
+          r.o
+            ? `<tr><td>${NM[r.sg]}</td><td>${r.h}</td><td>${GR[r.g]}</td><td>${r.o.n}</td><td>${r.o.mo}</td><td class="${r.o.m >= 0 ? "up" : "dn"}">${fPc(r.o.m, 1)}</td><td>${pc(r.o.q)}</td><td>${pc(r.o.q0)}</td><td><b>${fT(r.o.t)}</b></td><td>${fT(r.o.h[0])} / ${fT(r.o.h[1])}</td></tr>`
+            : `<tr><td>${NM[r.sg]}</td><td>${r.h}</td><td>${GR[r.g]}</td><td colspan="7">keine Fälle</td></tr>`,
+        )
+        .join("") +
+      `</table>`;
+    $("#fun").innerHTML =
+      `Binance-Perpetuals (USDT) ab 9/2019: Funding je Tag summiert, Tagesschlusskurse der Futures. ` +
+      `Negativ-Phase = 30-Tage-Ø der Funding-Rate fällt unter 0 (je Coin höchstens alle 90 Tage). Extrem hoch = 7-Tage-Ø über dem 95-%-Wert der bisherigen Geschichte des Coins (erst nach einem Jahr, höchstens alle 30 Tage). ` +
+      `Mehrrendite = Rendite nach 30 bzw. 90 Tagen minus Ø-Rendite des Coins über gleich lange Zeiträume. Fälle werden je Monat gemittelt, t über die Monate. „im Plus“ = Anteil der Fälle mit Gewinn, „sonst“ = Anteil bei beliebigem Einstieg. ` +
+      `Belegt ab t ≥ 2,5 mit beiden Hälften positiv. Die beiden Signale wurden vor dem Test festgelegt. Daten: ${used.join(", ")}.`;
+  }
+  $("#fub").onclick = () => {
+    if (openPanel("#fup")) fuRun();
+  };
+  $("#fure").onclick = fuRun;
+  $("#fuok").onclick = () => $("#fup").classList.remove("on");
   // ===== Fib-Test: die eingebaute ★-Fib-Regel mit den festen Einstellungen des Nutzers über viele Coins =====
   // Woche · Fibs vom Zickzack · Fib-Größe Zyklus · Stopp-Linie 1,236 · 3 Wochenschlüsse · ohne 200 T · Nach Boden wie bisher.
   // Vergleich: dieselbe Regel mit verschobenen Marken (0,5 / 0,65 / 1,236 → je 4 Varianten darunter/darüber).
@@ -9930,7 +10290,7 @@ canvas {
     draw();
   }
   function openPanel(id) {
-    ["#fibp", "#panel", "#bkp", "#zzp", "#chp", "#colp", "#fnp", "#obp", "#drp", "#wlp", "#layp", "#emp", "#cmpp", "#kxp", "#pgtp"].forEach((p) => {
+    ["#fibp", "#panel", "#bkp", "#zzp", "#chp", "#colp", "#fnp", "#obp", "#drp", "#wlp", "#layp", "#emp", "#cmpp", "#kxp", "#pgtp", "#mop", "#fup"].forEach((p) => {
       if (p !== id) $(p).classList.remove("on");
     });
     return $(id).classList.toggle("on");
