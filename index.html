@@ -2092,7 +2092,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 67,
+  const VERSION = 68,
     VDATE = "29.11.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -4939,7 +4939,7 @@ canvas {
       [
         [showMA ? ma20 : null, "#f2c94c"],
         [showMA ? ma50 : null, "#b78cff"],
-        [showMA1 ? ma100 : null, "#e8e8e8"],
+        [showMA1 ? ma100 : null, "#3d7dff"],
         [showMA2 ? ma200 : null, "#ff8a65"],
       ].forEach(([a, c]) => {
         if (!a) return;
@@ -5416,7 +5416,7 @@ canvas {
         ? `<span class="m"><b style="color:#f2c94c">MA20</b> ${ma20[i] != null ? fmt(ma20[i]) : "–"} <b style="color:#b78cff">MA50</b> ${ma50[i] != null ? fmt(ma50[i]) : "–"}</span>`
         : "") +
       (showMA1
-        ? `<span class="m"><b style="color:#e8e8e8">MA 100 T</b> ${
+        ? `<span class="m"><b style="color:#3d7dff">MA 100 T</b> ${
             ma100[i] != null
               ? fmt(ma100[i]) + ` (Kurs ${data[i].c >= ma100[i] ? "+" : ""}${((data[i].c / ma100[i] - 1) * 100).toLocaleString("de-DE", { maximumFractionDigits: 1 })} %)`
               : `– (zu wenig Daten für ${ma100n} Kerzen)`
@@ -8684,7 +8684,7 @@ canvas {
     "#5b9cf6",
     "#9575cd",
     "#ba68c8",
-    "#e8e8e8",
+    "#3d7dff",
     "#b22833",
     "#e65100",
     "#f57f17",
