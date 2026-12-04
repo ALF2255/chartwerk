@@ -2092,7 +2092,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 68,
+  const VERSION = 69,
     VDATE = "29.11.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -11647,7 +11647,17 @@ canvas {
     (e) => {
       e.preventDefault();
       if (!data.length) return;
-      const [px] = pos(e);
+      const [px, py] = pos(e);
+      // v69: Mausrad über der Preisachse rechts → nur die Preis-Skala zoomen (wie TradingView), um den Preis unter der Maus
+      if (px > pw() && py < TOP + ph() && Math.abs(e.deltaY) >= Math.abs(e.deltaX)) {
+        const lo = sc.lo,
+          hi = sc.hi,
+          pm = Math.min(hi, Math.max(lo, pOf(py))),
+          f = Math.exp(e.deltaY * 0.0015);
+        view.man = { lo: pm - (pm - lo) * f, hi: pm + (hi - pm) * f };
+        draw();
+        return;
+      }
       if (Math.abs(e.deltaY) >= Math.abs(e.deltaX)) {
         const i = idx(Math.min(px, pw()));
         view.bw *= Math.exp(-e.deltaY * 0.0015);

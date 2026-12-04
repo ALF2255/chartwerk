@@ -276,3 +276,6 @@ ob die neue Version läuft.
 
 ## MA 100 T (v66)
 - Schalter „MA 100 T“ (blau, ab v68) neben „MA 200 T“: Durchschnitt der letzten 100 Tage (Gold: 100 Handelstage), je Zeitrahmen umgerechnet. Legende mit Abstand Kurs zur Linie. Standard aus; wird mit Layouts und Geräte-Abgleich gespeichert.
+
+## Preisachse mit dem Mausrad zoomen (v69)
+- Mausrad über der Preisachse rechts zoomt nur die Preis-Skala (wie TradingView), um den Preis unter der Maus. Hoch = strecken, runter = stauchen. „Auto“ stellt die automatische Skala wieder her. Im Chart selbst zoomt das Mausrad weiter die Zeitachse.
