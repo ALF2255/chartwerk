@@ -273,3 +273,6 @@ ob die neue Version läuft.
 
 ## Momentum-Test und Funding-Test (v64, in v65 wieder entfernt)
 - Beide Tests liefen einmal mit echten Daten (03.12.), keins der Signale belegt. Ergebnisse in den Projekt-Notizen; Knöpfe und Code in v65 entfernt, damit die Knopfleiste übersichtlich bleibt (Code im Git-Verlauf, Commit 170529f).
+
+## MA 100 T (v66)
+- Schalter „MA 100 T“ (pink) neben „MA 200 T“: Durchschnitt der letzten 100 Tage (Gold: 100 Handelstage), je Zeitrahmen umgerechnet. Legende mit Abstand Kurs zur Linie. Standard aus; wird mit Layouts und Geräte-Abgleich gespeichert.
