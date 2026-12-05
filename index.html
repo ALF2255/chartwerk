@@ -1826,7 +1826,7 @@ canvas {
   <button class="chip ic" id="hrb" aria-pressed="false" title="Hash Ribbons (nur Bitcoin): 30-Tage-Schnitt der Hashrate unter dem 60er = Miner-Kapitulation (orange Fläche); Kauf ▲, wenn sie vorbei ist und der Kurs dreht (10- über 20-Tage-Schnitt)">Hash Ribbons</button>
   <button class="chip ic" id="trb" aria-pressed="true">Trend</button>
   <button class="chip ic" id="znb" aria-pressed="true">Zonen</button>
-  <button class="chip ic" id="rzb" aria-pressed="false" title="Kauf- und Verkaufszonen deiner ★ Fib-Regel: grüner Hintergrund, solange die Regel investiert war; dazu die Preisbereiche, in denen jetzt gekauft oder verkauft würde">Regel-Zonen</button>
+  <button class="chip ic" id="rzb" aria-pressed="false" title="Kauf- und Verkaufszonen deiner ★ Fib-Regel: grüner Hintergrund, solange die Regel investiert war; dazu die Preisbereiche, in denen jetzt gekauft oder verkauft würde">Regel-Zonen</button><button class="chip ic" id="swb" aria-pressed="false" title="Tage und Prozent der großen Bewegungen: vom Hoch bis zum Tief und vom Tief bis zum nächsten Hoch (Hochs und Tiefs der ★ Fib-Zyklen)">Tage H/T</button>
   <button class="chip ic" id="pgb" aria-pressed="true">Prognose</button>
   <button class="chip ic" id="pgtb" title="Rückblick-Test der Prognose für diesen Markt und Zeitrahmen: Stimmen Ziel-Rechner, Trichter und Höher/Tiefer? Nur mit Daten von davor gerechnet." style="padding:0 10px">Prognose-Test</button>
   <button class="chip ic" id="scb" aria-pressed="true">Szenarien</button>
@@ -2103,7 +2103,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 85,
+  const VERSION = 86,
     VDATE = "29.11.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -2752,6 +2752,10 @@ canvas {
   let showRZ = false; // v76: Kauf-/Verkaufszonen der ★ Fib-Regel
   try {
     showRZ = localStorage.getItem("chartwerk:rz") === "1";
+  } catch (e) {}
+  let showSW = false; // v86: Tage Hoch → Tief → Hoch
+  try {
+    showSW = localStorage.getItem("chartwerk:sw") === "1";
   } catch (e) {}
   let showGP = false,
     gpMin = 1,
@@ -4702,6 +4706,7 @@ canvas {
     ctx.rect(0, 0, w, TOP + h);
     ctx.clip();
     rzDraw(w, i0, i1);
+    swDraw(w, i0, i1);
     if (showCY && sym.id === "BTC") {
       const bot = H - BX;
       ctx.font = '11px "IBM Plex Sans",system-ui';
@@ -5689,6 +5694,7 @@ canvas {
     $("#scb").setAttribute("aria-pressed", showSC);
     $("#znb").setAttribute("aria-pressed", showZN);
     $("#rzb").setAttribute("aria-pressed", showRZ);
+    $("#swb").setAttribute("aria-pressed", showSW);
     $("#trb").setAttribute("aria-pressed", showTR);
     $("#cyb").setAttribute("aria-pressed", showCY);
     $("#lqb").setAttribute("aria-pressed", showLQ);
@@ -8329,7 +8335,7 @@ canvas {
       M = T ? macdUp(T) : macdOf(data.map((b) => b.c)),
       MS = msSignals(T ? M.c : M, T),
       MC = T ? macdOf(data.map((b) => b.c)) : M;
-    IN = { rsi: R.r, rsig: R.s, m: M.m, g: M.g, h: M.h, T, ms: MS, dv: dvCalc(R.r, MC), sp: showSP ? spCalc(spM) : null, rz: showRZ ? spCalc(5) : null };
+    IN = { rsi: R.r, rsig: R.s, m: M.m, g: M.g, h: M.h, T, ms: MS, dv: dvCalc(R.r, MC), sp: showSP ? spCalc(spM) : null, rz: showRZ ? spCalc(5) : null, sw: showSW ? swCalc() : null };
   }
   // empfohlene Einstellung der eigenen Fib-Methode (Spot-Check 29.11.: BTC, ETH, Gold, ZEC)
   const REC = [
@@ -11934,6 +11940,7 @@ canvas {
     ["htb", "Hoch/Tief-Wetten (Kalshi/Polymarket)"],
     ["gpb", "Gaps (Kurslücken)"],
     ["rzb", "Regel-Zonen (★ Fib)"],
+    ["swb", "Tage Hoch → Tief → Hoch"],
     ["rsib", "Ultimate RSI (eigenes Fenster)"],
     ["mcb", "MACD mit Farbwechsel (eigenes Fenster)"],
     ["msb", "MACD-Signale BUY/SELL mit Ziel/Stop"],
@@ -13216,6 +13223,97 @@ canvas {
   // v76: Regel-Zonen der ★ Fib-Regel (mit den eingestellten Spot-Schaltern):
   // 1) Hintergrund grün, solange die Regel investiert war; 2) für den laufenden Fib die Preisbereiche, in denen gekauft
   // (Wochenschluss zurück über Fib 1 bzw. 4 Wochen über 0,65) oder verkauft würde (Schlüsse unter der Stopp-Linie).
+  // v86: große Bewegungen aus den ★ Fib-Zyklen (Zickzack-Einstellung Zyklus): Hoch = Fib 0 (Hoch des Fibs),
+  // Tief = tiefstes Tief bis zum Hoch des nächsten Fibs. Liefert Hoch/Tief im Wechsel mit Index, Preis und Zeit.
+  function swCalc() {
+    if (!data || data.length < 30) return null;
+    const keep = FX_M;
+    FX_M = sym.m ? 1 : 0;
+    let F;
+    try {
+      F = fxSig(data, tf.id, 1, false).F || [];
+    } catch (e) {
+      F = [];
+    } finally {
+      FX_M = keep;
+    }
+    const P = [];
+    F.forEach((f, j) => {
+      const e = j + 1 < F.length ? F[j + 1].hi : data.length - 1;
+      if (P.length && P[P.length - 1].k === "H" && f.hi <= P[P.length - 1].i) return;
+      P.push({ k: "H", i: f.hi, p: data[f.hi].h, t: data[f.hi].t });
+      let li = f.hi + 1;
+      for (let i = f.hi + 1; i <= e && i < data.length; i++) if (data[i].l < data[li].l) li = i;
+      if (li < data.length) P.push({ k: "T", i: li, p: data[li].l, t: data[li].t, open: j + 1 >= F.length });
+    });
+    return P;
+  }
+  function swDraw(w, i0, i1) {
+    if (!showSW || !IN || !IN.sw || IN.sw.length < 2) return;
+    const P = IN.sw,
+      bot = TOP + ph(),
+      days = (a, b) => Math.round((b.t - a.t) / 864e5),
+      down = [],
+      up = [];
+    ctx.save();
+    ctx.font = '600 11px "IBM Plex Sans",system-ui';
+    ctx.textAlign = "center";
+    for (let j = 1; j < P.length; j++) {
+      const a = P[j - 1],
+        b = P[j],
+        d = days(a, b),
+        pc = Math.round((b.p / a.p - 1) * 100),
+        isDn = a.k === "H",
+        last = j === P.length - 1;
+      (isDn ? down : up).push({ d, pc, last });
+      if (b.i < i0 || a.i > i1) continue;
+      const xa = x(a.i) + view.bw / 2,
+        xb = x(b.i) + view.bw / 2,
+        ya = y(a.p),
+        yb = y(b.p),
+        col = isDn ? "#ef5350" : "#26a69a";
+      ctx.strokeStyle = col;
+      ctx.globalAlpha = 0.8;
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.moveTo(xa, ya);
+      ctx.lineTo(xb, yb);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.globalAlpha = 1;
+      const tx = (xa + xb) / 2,
+        ty = Math.max(TOP + 14, Math.min(bot - 20, (ya + yb) / 2)),
+        t1 = `${d.toLocaleString("de-DE")} Tage`,
+        t2 = `${pc > 0 ? "+" : ""}${pc.toLocaleString("de-DE")} %${last && b.open ? " · bisher" : ""}`,
+        tw = Math.max(ctx.measureText(t1).width, ctx.measureText(t2).width) + 10;
+      ctx.fillStyle = "rgba(19,23,34,.85)";
+      ctx.fillRect(tx - tw / 2, ty - 13, tw, 28);
+      ctx.fillStyle = col;
+      ctx.textBaseline = "middle";
+      ctx.fillText(t1, tx, ty - 6);
+      ctx.fillText(t2, tx, ty + 8);
+    }
+    // seit dem letzten Wendepunkt
+    const L = P[P.length - 1],
+      since = Math.round((data[data.length - 1].t - L.t) / 864e5);
+    const avg = (A) => {
+      const B = A.filter((q) => !q.last);
+      return B.length ? Math.round(B.reduce((s2, q) => s2 + q.d, 0) / B.length) : null;
+    };
+    const ad = avg(down),
+      au = avg(up),
+      txt = `Ø Hoch → Tief ${ad != null ? ad.toLocaleString("de-DE") + " Tage" : "–"} (${down.filter((q) => !q.last).length}×) · Ø Tief → Hoch ${au != null ? au.toLocaleString("de-DE") + " Tage" : "–"} (${up.filter((q) => !q.last).length}×) · letztes ${L.k === "H" ? "Hoch" : "Tief"} vor ${since.toLocaleString("de-DE")} Tagen`;
+    ctx.font = '600 11px "IBM Plex Sans",system-ui';
+    ctx.textAlign = "right";
+    ctx.textBaseline = "bottom";
+    const tw = ctx.measureText(txt).width + 12;
+    ctx.fillStyle = "rgba(19,23,34,.85)";
+    ctx.fillRect(w - 6 - tw, bot - 22, tw, 18);
+    ctx.fillStyle = "#d1d4dc";
+    ctx.fillText(txt, w - 12, bot - 7);
+    ctx.restore();
+  }
   function rzDraw(w, i0, i1) {
     if (!showRZ || !IN || !IN.rz) return;
     const R = IN.rz,
@@ -13519,6 +13617,15 @@ canvas {
   }
   ["#htx", "#mwx"].forEach((q) => $(q).addEventListener("click", () => setTimeout(gpPos, 0)));
   addEventListener("resize", () => setTimeout(gpPos, 50));
+  $("#swb").onclick = () => {
+    showSW = !showSW;
+    try {
+      localStorage.setItem("chartwerk:sw", showSW ? "1" : "0");
+    } catch (e) {}
+    recalc();
+    ui();
+    draw();
+  };
   $("#rzb").onclick = () => {
     showRZ = !showRZ;
     try {
