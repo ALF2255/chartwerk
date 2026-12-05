@@ -2103,7 +2103,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 89,
+  const VERSION = 90,
     VDATE = "29.11.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -6077,7 +6077,16 @@ canvas {
       // v78 Test „Ausstieg am Top“ an der 1,236 ↑ (Fib 0 + gleiche Ausdehnung wie die Stopp-Linie nach unten):
       // A = Hoch darüber, Wochenschluss darunter, solange die Linie nicht per Schluss durchbrochen ist → Verkauf;
       // B = zusätzlich Verkauf, wenn der Kurs nach einem Durchbruch wieder darunter schließt
-      if (spTP) {
+      if (spTP === 3) {
+        // v90 Test „Top C“ (Idee des Nutzers, Doppel-Top 2021): Hoch über das alte Hoch (Fib 0 = 100 %), dann Wochenschluss
+        // wieder darunter → Verkauf
+        if (b.h > f.H) st.c0 = true;
+        if (st.c0 && c < f.H) {
+          sell[i] = "Top C: zurück unter Fib 0";
+          st.top = true;
+          st.c0 = false;
+        }
+      } else if (spTP) {
         const up = f.H + (f.L - f.x);
         if (spTP === 1) {
           if (!st.tb) {
@@ -7436,6 +7445,7 @@ canvas {
         { k: "RB", tf: "1W", sl: false, rb: true, n: "Woche · 1,236 + Wiederkauf über 1,236" },
         { k: "TA", tf: "1W", sl: false, tp: 1, n: "Woche + Top-Verkauf A (an 1,236 ↑ abgewiesen)" },
         { k: "TB", tf: "1W", sl: false, tp: 2, n: "Woche + Top-Verkauf B (auch Rückfall unter 1,236 ↑)" },
+        { k: "TC", tf: "1W", sl: false, tp: 3, n: "Woche + Top C (über altes Hoch, Schluss wieder darunter)" },
         { k: "DB", tf: "1W", sl: true, db: true, n: "Woche · Kauf an der 1,236, Stopp 1,618" },
         { k: "DD", tf: "1D", sl: true, db: true, n: "Tag · Kauf an der 1,236, Stopp 1,618" },
       ],
@@ -7585,6 +7595,7 @@ canvas {
         { k: "RB", tf: "1W", sl: false, rb: true, n: "Woche + Wiederkauf über 1,236" },
         { k: "TA", tf: "1W", sl: false, tp: 1, n: "Woche + Top-Verkauf A" },
         { k: "TB", tf: "1W", sl: false, tp: 2, n: "Woche + Top-Verkauf B" },
+        { k: "TC", tf: "1W", sl: false, tp: 3, n: "Woche + Top C (Fib 0)" },
         { k: "DB", tf: "1W", sl: true, db: true, n: "Woche · Kauf an 1,236, Stopp 1,618" },
         { k: "DD", tf: "1D", sl: true, db: true, n: "Tag · Kauf an 1,236, Stopp 1,618" },
       ],

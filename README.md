@@ -307,3 +307,4 @@ ob die neue Version läuft.
 - v87: „Tage H/T“ zeigt beim letzten Fib auch ein neues Hoch, das noch keinen eigenen Fib hat (z. B. ZEC 1.698), und das bisherige Tief danach.
 - v88: Zusatzschalter „H/T: alle / ab 30 % / ab 50 %“ (nur sichtbar mit „Tage H/T“): fasst kleine Zwischenbewegungen zusammen, Durchschnitte dann nur über große Bewegungen.
 - v89: „Tage H/T“ mit Filter ab 30/50 %: Abschnitte innerhalb jeder großen Bewegung (feiner Zickzack ab halber Schwelle), z. B. „Abstieg 2 · −27 % · 95 T“; Zahl der Abstiege/Anstiege je großer Bewegung in der Beschriftung und unten rechts.
+- v90: Neue Fassung „Top C“ im Variantenvergleich und bei „Nur Wertspeicher“: Hoch über das alte Hoch (Fib 0 = 100 %), Wochenschluss wieder darunter → Verkauf (Doppel-Top wie 2021).
