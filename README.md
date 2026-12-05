@@ -279,3 +279,6 @@ ob die neue Version läuft.
 
 ## Preisachse mit dem Mausrad zoomen (v69)
 - Mausrad über der Preisachse rechts zoomt nur die Preis-Skala (wie TradingView), um den Preis unter der Maus. Hoch = strecken, runter = stauchen. „Auto“ stellt die automatische Skala wieder her. Im Chart selbst zoomt das Mausrad weiter die Zeitachse.
+
+## CSV-Export (v71)
+- Knopf „CSV“ in Fib-/Kreuzungs-Test, Prognose-Test, Spot-Check und Vergleich alle Märkte: Überschrift, alle Texte (eine Zeile je Absatz-Zeile) und alle Tabellen in Reihenfolge; Semikolon, UTF-8 mit BOM (Excel). Am Handy über „Teilen“, sonst Download.
