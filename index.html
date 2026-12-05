@@ -2103,7 +2103,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 78,
+  const VERSION = 79,
     VDATE = "29.11.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -13106,6 +13106,10 @@ canvas {
       );
       // Kauf · bestätigt: 4 Schlüsse über 0,65 – Zone 0,65 bis Fib 0
       band(f.H, f.k, "rgba(38,208,124,.07)", "#26a69a", `KAUF bestätigt · ${hold} über 0,65 (${fmt(f.k)})`, inv ? "investiert – kein neuer Kauf nötig" : "");
+      // v79: Gewinnzone an der 1,236 ↑ (nur Hinweis, keine Handelsregel): Stich darüber und Rückfall darunter = Teilgewinn erwägen
+      const up = f.H + (f.L - f.x),
+        ud = Math.max(Math.abs(f.L - f.x) * 0.35, Math.abs(up) * 0.03);
+      band(up + ud, up, "rgba(61,139,255,.12)", "#4d8dff", `GEWINNZONE · ${f.xl || "1,236"} ↑ (${fmt(up)})`, "Rückfall darunter = Teilgewinn erwägen · nur Hinweis");
       // Verkauf: Schlüsse unter der Stopp-Linie – Zone unterhalb
       const dx = Math.max(Math.abs(f.L - f.x) * 0.6, Math.abs(f.x) * 0.05);
       band(
