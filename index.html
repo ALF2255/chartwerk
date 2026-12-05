@@ -2092,7 +2092,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 69,
+  const VERSION = 70,
     VDATE = "29.11.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -5958,6 +5958,7 @@ canvas {
     spQ = false, // Fib-Regel: Quelle der Fibs – false Zickzack, true selbst gezogene Fibs
     spNB = 0, // Fib-Regel, Vergleich: 0 wie bisher, A 0,5-Verkauf nach Boden erst nach 0,65, B nach Boden nur Bruch Fib 1, C Wiedereinstieg über 0,5
     spF = false, // Fib-Regel: Boden-Kauf zusätzlich nur über der 200-Tage-Linie
+    spK = false, // v70 Test-Theorie: kein Kauf, solange die 100-Tage-Linie unter der 200-Tage-Linie liegt
     spS = 0; // Staffelkauf: 0 aus, 1 Limits −15/−30 %, 2 zusätzlich Rest kaufen, wenn der Kurs 10 % über dem ersten Kauf schließt
   const SPM = ["Überverkauft", "Trendfolge", "Rücksetzer", "Zyklus", "Bewertung", "Fib (eigene)"],
     SPOWN = 5, // eigene Strategie des Nutzers (seine Fib-Methode), in Chip, Legende und Spot-Check markiert
@@ -6113,6 +6114,7 @@ canvas {
         f.end = Math.min(n, to) - 1;
         for (let i = Math.max(1, f.li + 1); i < Math.min(n, to); i++) bearStep(f, st, i);
       });
+      kxCross100(cl, buy);
       return { buy, sell, F, nW };
     }
     let ph = 0,
@@ -6163,7 +6165,27 @@ canvas {
       // nach der Bestätigung (Phase 0/1) gilt der letzte Fib weiter: Abverkauf unter die 0,5 oder Bruch der 1,236
       if (f && ph !== 2) bearStep(f, fst, i);
     }
+    kxCross100(cl, buy);
     return { buy, sell, F, nW };
+  }
+  // v70: Gleitende Durchschnitte 100/200 Tage auf beliebigen Schlusskursen (Länge wie „MA 100 T“/„MA 200 T“ umgerechnet)
+  function maTage(cl, tage) {
+    const k = Math.max(2, Math.round(tage * (24 / tf.h) * (sym.m && tf.h >= 168 ? 7 / 5 : 1))),
+      o = new Array(cl.length).fill(null);
+    let s = 0;
+    for (let i = 0; i < cl.length; i++) {
+      s += cl[i];
+      if (i >= k) s -= cl[i - k];
+      if (i >= k - 1) o[i] = s / k;
+    }
+    return o;
+  }
+  // Theorie des Nutzers (05.12.): nach einem Abverkauf mit 100 unter 200 Tagen keinen neuen Kaufversuch → Kaufsignale löschen
+  function kxCross100(cl, buy) {
+    if (!spK) return;
+    const a = maTage(cl, 100),
+      b = maTage(cl, 200);
+    for (let i = 0; i < buy.length; i++) if (buy[i] && a[i] != null && b[i] != null && a[i] < b[i]) buy[i] = null;
   }
   function spCalc(mode) {
     const n = data.length,
@@ -6313,6 +6335,7 @@ canvas {
       hpk = 1,
       hdd = 0;
     const st = i0 == null ? n - 1 : i0,
+      inv = new Array(n).fill(0), // v70: investiert am Ende der Kerze (für den Wochenvergleich)
       evBuy = {},
       evSell = {};
     T.forEach((q) => {
@@ -6331,6 +6354,7 @@ canvas {
         units = 0;
       }
       eq = cash + units * cl[i];
+      inv[i] = units > 0 ? units * cl[i] / Math.max(1e-12, eq) : 0;
       if (i > st && units > 0) inMkt++;
       pk = Math.max(pk, eq);
       dd = Math.min(dd, eq / pk - 1);
@@ -6352,6 +6376,7 @@ canvas {
       hold: cl[n - 1] / cl[st] - 1,
       dd,
       hdd,
+      inv,
       inMkt: n - 1 - st > 0 ? inMkt / (n - 1 - st) : 0,
       from: data[st] ? data[st].t : null,
       fib: FS ? FS.F : null,
@@ -7336,8 +7361,8 @@ canvas {
     { m: 0.55, k: 0.7, sl: 1.3 },
     { m: 0.6, k: 0.75, sl: 1.38 },
   ];
-  function fxOne(d, fr, mode = 5) {
-    const sv = { data, sym, tf, spQ, spZ, spSL, spXN, spNB, spF, spS, FR };
+  function fxOne(d, fr, mode = 5, kx = false) {
+    const sv = { data, sym, tf, spQ, spZ, spSL, spXN, spNB, spF, spS, FR, spK };
     data = d;
     sym = Object.assign({}, SYMS[0], { id: "TEST", m: 0 });
     tf = TFS.find((t) => t.id === "1W");
@@ -7349,10 +7374,11 @@ canvas {
     spF = false;
     spS = 0;
     FR = fr;
+    spK = kx;
     try {
       return spCalc(mode);
     } finally {
-      ({ data, sym, tf, spQ, spZ, spSL, spXN, spNB, spF, spS, FR } = sv);
+      ({ data, sym, tf, spQ, spZ, spSL, spXN, spNB, spF, spS, FR, spK } = sv);
     }
   }
   async function fxRun() {
@@ -7372,7 +7398,13 @@ canvas {
       cnt = 0;
     // alle Spot-Regeln außer Zyklus (nur Bitcoin) zum Vergleich
     const FM = [5, 0, 1, 2, 4],
-      AG = Object.fromEntries(FM.map((m) => [m, { R: [], H1: [], H2: [], beat: 0, n: 0, res: [], hold: [], dd: [], hdd: [] }]));
+      AG = Object.fromEntries(FM.map((m) => [m, { R: [], H1: [], H2: [], beat: 0, n: 0, res: [], hold: [], dd: [], hdd: [] }])),
+      // v70: ★ Fib mit Kreuz-Filter (kein Kauf bei 100 T unter 200 T) und Markt-Phasen 100/200
+      KF = { R: [], H1: [], H2: [], beat: 0, n: 0, res: [], dd: [], vs: [], vsDd: [], bt: 0, btDd: 0, btc: null },
+      KW = new Map(),
+      KD = new Map(), // je Woche: Ertrag ohne Filter minus mit Filter (Anteil investiert × Rendite der nächsten Woche)
+      KB = { up: [], dn: [] },
+      K26 = { up: [], dn: [] };
     for (const id of KX_COINS) {
       k++;
       el.innerHTML = `<p class="m">Lade Wochenkurse … ${k} von ${KX_COINS.length} (${id})</p>`;
@@ -7414,6 +7446,49 @@ canvas {
         A.dd.push(Q.dd);
         A.hdd.push(Q.hdd);
       });
+      try {
+        const Q = fxOne(d, null, 5, true),
+          mid = Math.floor(d.length / 2),
+          Ta = Q.T.filter((q) => q.r != null);
+        KF.n++;
+        KF.R.push(...Ta.map((q) => q.r));
+        KF.H1.push(...Ta.filter((q) => q.i < mid).map((q) => q.r));
+        KF.H2.push(...Ta.filter((q) => q.i >= mid).map((q) => q.r));
+        if (Q.res > Q.hold) KF.beat++;
+        KF.res.push(Q.res);
+        KF.dd.push(Q.dd);
+        KF.vs.push(Math.log(1 + Q.res) - Math.log(1 + S.res));
+        if (Q.res > S.res + 1e-9) KF.bt++;
+        if (Q.dd > S.dd + 1e-9) KF.btDd++;
+        if (id === "BTC") KF.btc = { k: Q.res, kd: Q.dd, o: S.res, od: S.dd, h: S.hold };
+        for (let i = 0; i < d.length - 2; i++) {
+          const wk = Math.round(d[i].t / 6048e5),
+            r = Math.log(d[i + 1].c / d[i].c);
+          if (!isFinite(r)) continue;
+          (KD.get(wk) || KD.set(wk, []).get(wk)).push((S.inv[i] - Q.inv[i]) * r);
+        }
+      } catch (e) {}
+      {
+        // Markt-Phasen: Rendite der folgenden Woche bei 100 T unter / über 200 T (Wochenkerzen, Krypto: 14 / 29 Wochen)
+        const sv2 = { sym, tf };
+        sym = Object.assign({}, SYMS[0], { m: 0 });
+        tf = TFS.find((t) => t.id === "1W");
+        const cl = d.map((b) => b.c),
+          a = maTage(cl, 100),
+          b = maTage(cl, 200);
+        ({ sym, tf } = sv2);
+        for (let i = 0; i < d.length - 2; i++) {
+          if (a[i] == null || b[i] == null) continue;
+          const r = Math.log(cl[i + 1] / cl[i]),
+            dn = a[i] < b[i],
+            wk = Math.round(d[i].t / 6048e5);
+          let w = KW.get(wk);
+          if (!w) KW.set(wk, (w = { up: [], dn: [] }));
+          w[dn ? "dn" : "up"].push(r);
+          if (id === "BTC") KB[dn ? "dn" : "up"].push(r);
+          if (i + 26 < d.length - 1) K26[dn ? "dn" : "up"].push(Math.log(cl[i + 26] / cl[i]));
+        }
+      }
       const pr = [].concat(...P.map((q) => q.E.R));
       RR.push(...S.E.R);
       PR.push(...pr);
@@ -7448,6 +7523,76 @@ canvas {
       `Ø je Trade: <b>${p1(E.avg)}</b> (t = ${tFmt(E.t)}, ${edgeTxt(E, 1)}) · mit verschobenen Marken: <b>${p1(EP.avg)}</b> (${EP.n} Trades)<br>` +
       `Unterschied echte − verschobene: z = ${zt.toLocaleString("de-DE", { maximumFractionDigits: 2 })} → ${ur}<br>` +
       `Besser als Halten: <b>${beat} von ${cnt}</b> Coins</p>` +
+      (() => {
+        // v70: Theorie 100/200 Tage
+        const mn2 = (A) => (A.length ? A.reduce((x, y) => x + y, 0) / A.length : 0),
+          tS = (A) => {
+            const m = mn2(A),
+              v = A.reduce((x, y) => x + (y - m) ** 2, 0) / Math.max(1, A.length - 1);
+            return A.length > 2 && v > 0 ? m / Math.sqrt(v / A.length) : 0;
+          },
+          welch = (A, B) => {
+            const ma = mn2(A),
+              mb = mn2(B),
+              va = A.reduce((x, y) => x + (y - ma) ** 2, 0) / Math.max(1, A.length - 1),
+              vb = B.reduce((x, y) => x + (y - mb) ** 2, 0) / Math.max(1, B.length - 1),
+              se = Math.sqrt(va / Math.max(1, A.length) + vb / Math.max(1, B.length));
+            return se ? (ma - mb) / se : 0;
+          },
+          ks = [...KW.keys()].sort((x, y) => x - y),
+          dif = [],
+          U = [],
+          D = [];
+        ks.forEach((k2) => {
+          const w = KW.get(k2);
+          if (w.up.length + w.dn.length < 5) return;
+          if (w.up.length) U.push(mn2(w.up));
+          if (w.dn.length) D.push(mn2(w.dn));
+          if (w.up.length && w.dn.length) dif.push(mn2(w.up) - mn2(w.dn));
+        });
+        const tD = tS(dif),
+          tH = [tS(dif.slice(0, dif.length >> 1)), tS(dif.slice(dif.length >> 1))],
+          pc = (lr) => {
+            const r = (Math.exp(lr) - 1) * 100;
+            return (r > 0 ? "+" : r < 0 ? "−" : "") + Math.abs(r).toLocaleString("de-DE", { maximumFractionDigits: 2, minimumFractionDigits: 2 }) + " %";
+          },
+          tf1 = (t) => tFmt(t),
+          EK = edgeOf(KF.R),
+          EKa = edgeOf(KF.H1),
+          EKb = edgeOf(KF.H2),
+          md = (A) => {
+            const b = A.slice().sort((x, y) => x - y);
+            return b.length ? b[Math.floor(b.length / 2)] : null;
+          },
+          dW = [...KD.keys()]
+            .sort((x, y) => x - y)
+            .map((k2) => KD.get(k2))
+            .filter((a) => a.length >= 5)
+            .map((a) => mn2(a)),
+          // negativ = die übersprungenen Wochen hätten im Schnitt Geld gekostet → Filter gut
+          vsT = -tS(dW),
+          vsH = [-tS(dW.slice(0, dW.length >> 1)), -tS(dW.slice(dW.length >> 1))],
+          B = KF.btc,
+          urK =
+            vsT >= EDGE_T
+              ? "<b class='up'>Filter besser ✓</b>"
+              : vsT <= -EDGE_T
+                ? "<b class='dn'>Filter schlechter</b>"
+                : vsT >= 1.5
+                  ? "Filter etwas besser, nicht sicher belegt"
+                  : vsT <= -1.5
+                    ? "Filter eher schlechter"
+                    : "kein sicherer Unterschied";
+        return (
+          `<p style="margin-top:10px"><b>Theorie: kein Kauf, solange 100 T unter 200 T</b><br>` +
+          `Markt allgemein, Rendite der nächsten Woche (je Woche über die Coins gemittelt): 100 über 200 Ø <b>${pc(mn2(U))}</b>, 100 unter 200 Ø <b>${pc(mn2(D))}</b> · Unterschied t = <b>${tf1(tD)}</b> (Hälften ${tf1(tH[0])} / ${tf1(tH[1])}, ${dif.length} Wochen)` +
+          `${KB.up.length && KB.dn.length ? ` · nur BTC: über Ø ${pc(mn2(KB.up))}, unter Ø ${pc(mn2(KB.dn))}, t = ${tf1(welch(KB.up, KB.dn))}` : ""}<br>` +
+          `Nach 26 Wochen (alle Coins, beschreibend): über Ø ${pc(mn2(K26.up))}, unter Ø ${pc(mn2(K26.dn))}<br>` +
+          `★ Fib mit Filter: ${EK.n} Trades, Ø je Trade ${p1(EK.avg)} (t = ${tf1(EK.t)}, Hälften ${tf1(EKa.t)} / ${tf1(EKb.t)}) · besser als Halten ${KF.beat} von ${KF.n} · Median Strategie ${p1(md(KF.res))}, Median Rückgang ${p1(md(KF.dd))}<br>` +
+          `Filter gegen ohne Filter: Ergebnis besser bei <b>${KF.bt} von ${KF.n}</b> Coins, Rückgang kleiner bei ${KF.btDd} von ${KF.n}. Woche für Woche über alle Coins (was die vom Filter ausgelassenen Wochen gebracht hätten): t = <b>${tf1(vsT)}</b> (Hälften ${tf1(vsH[0])} / ${tf1(vsH[1])}, ${dW.length} Wochen; positiv = Filter besser) → ${urK}` +
+          `${B ? `<br>BTC: ohne Filter ${p1(B.o)} (Rückgang ${p1(B.od)}), mit Filter ${p1(B.k)} (Rückgang ${p1(B.kd)}), Halten ${p1(B.h)}` : ""}</p>`
+        );
+      })() +
       (() => {
         const md = (A) => {
             const b = A.slice().sort((x, y) => x - y);
