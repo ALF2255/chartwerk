@@ -292,3 +292,6 @@ ob die neue Version läuft.
 ## ★ Fib: Tag gegen Woche, Stopp 1,236 gegen 1,618 (v74)
 - Knopf „Tag gegen Woche“ im Fib-Test-Fenster: ★ Fib mit den Einstellungen des Strategie-Knopfs (Zickzack, Zyklus, 3 Wochen, Nach Boden A) in vier Fassungen – Woche 1,236 (Grundlage), Woche 1,618, Tag 1,236, Tag 1,618 – an 54 Coins im gemeinsamen Zeitraum. Je Fassung: besser als Grundlage / Rückgang kleiner (Anzahl Coins), Trades, t Woche für Woche (über die Coins gemittelt) mit Hälften, BTC einzeln; dazu Tabelle je Coin. Zufallstest (Tag und Woche aus denselben Zufallskursen) ruhig.
 - v75: fünfte Fassung „Kauf Tag · Verkauf Woche (1,236)“ – Kaufsignale aus dem Tageschart, Verkaufssignale aus dem Wochenchart (am letzten Tag der Woche). Zufallstest ruhig.
+
+## Regel-Zonen (v76)
+- Schalter „Regel-Zonen“ (neben „Zonen“): Hintergrund grün, solange die ★ Fib-Regel (mit den eingestellten Spot-Schaltern) investiert war; für den laufenden Fib drei Preisbereiche ab dessen Beginn: KAUF · Wochenschluss über Fib 1 (Zone Fib 1 bis 0,5), KAUF bestätigt · 4 Wochen über 0,65 (Zone 0,65 bis Fib 0), VERKAUF · N Wochenschlüsse unter der Stopp-Linie (rote Zone darunter). Hinweis, ob du gerade investiert bist. Gilt unabhängig vom Spot-Schalter; gespeichert in `chartwerk:rz`, Layouts und Geräte-Abgleich.

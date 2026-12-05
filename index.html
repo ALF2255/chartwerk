@@ -1826,6 +1826,7 @@ canvas {
   <button class="chip ic" id="hrb" aria-pressed="false" title="Hash Ribbons (nur Bitcoin): 30-Tage-Schnitt der Hashrate unter dem 60er = Miner-Kapitulation (orange Fläche); Kauf ▲, wenn sie vorbei ist und der Kurs dreht (10- über 20-Tage-Schnitt)">Hash Ribbons</button>
   <button class="chip ic" id="trb" aria-pressed="true">Trend</button>
   <button class="chip ic" id="znb" aria-pressed="true">Zonen</button>
+  <button class="chip ic" id="rzb" aria-pressed="false" title="Kauf- und Verkaufszonen deiner ★ Fib-Regel: grüner Hintergrund, solange die Regel investiert war; dazu die Preisbereiche, in denen jetzt gekauft oder verkauft würde">Regel-Zonen</button>
   <button class="chip ic" id="pgb" aria-pressed="true">Prognose</button>
   <button class="chip ic" id="pgtb" title="Rückblick-Test der Prognose für diesen Markt und Zeitrahmen: Stimmen Ziel-Rechner, Trichter und Höher/Tiefer? Nur mit Daten von davor gerechnet." style="padding:0 10px">Prognose-Test</button>
   <button class="chip ic" id="scb" aria-pressed="true">Szenarien</button>
@@ -2102,7 +2103,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 75,
+  const VERSION = 76,
     VDATE = "29.11.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -2748,6 +2749,10 @@ canvas {
   // ===== Gaps (Kurslücken) =====
   // Binance handelt rund um die Uhr, die Börse (CME, Spot-Gold, Öl, Devisen) nicht: Fr 17 Uhr bis So 18 Uhr New Yorker Zeit geschlossen.
   // Mit „Gaps“ werden Kerzen aus diesen Stunden weggelassen – dann entsteht die Lücke zwischen Freitagsschluss und Wochenstart wie bei TradingView.
+  let showRZ = false; // v76: Kauf-/Verkaufszonen der ★ Fib-Regel
+  try {
+    showRZ = localStorage.getItem("chartwerk:rz") === "1";
+  } catch (e) {}
   let showGP = false,
     gpMin = 1,
     gpTurnOn = false;
@@ -4696,6 +4701,7 @@ canvas {
     ctx.beginPath();
     ctx.rect(0, 0, w, TOP + h);
     ctx.clip();
+    rzDraw(w, i0, i1);
     if (showCY && sym.id === "BTC") {
       const bot = H - BX;
       ctx.font = '11px "IBM Plex Sans",system-ui';
@@ -5682,6 +5688,7 @@ canvas {
     $("#pgb").setAttribute("aria-pressed", showPG);
     $("#scb").setAttribute("aria-pressed", showSC);
     $("#znb").setAttribute("aria-pressed", showZN);
+    $("#rzb").setAttribute("aria-pressed", showRZ);
     $("#trb").setAttribute("aria-pressed", showTR);
     $("#cyb").setAttribute("aria-pressed", showCY);
     $("#lqb").setAttribute("aria-pressed", showLQ);
@@ -8118,7 +8125,7 @@ canvas {
       M = T ? macdUp(T) : macdOf(data.map((b) => b.c)),
       MS = msSignals(T ? M.c : M, T),
       MC = T ? macdOf(data.map((b) => b.c)) : M;
-    IN = { rsi: R.r, rsig: R.s, m: M.m, g: M.g, h: M.h, T, ms: MS, dv: dvCalc(R.r, MC), sp: showSP ? spCalc(spM) : null };
+    IN = { rsi: R.r, rsig: R.s, m: M.m, g: M.g, h: M.h, T, ms: MS, dv: dvCalc(R.r, MC), sp: showSP ? spCalc(spM) : null, rz: showRZ ? spCalc(5) : null };
   }
   // empfohlene Einstellung der eigenen Fib-Methode (Spot-Check 29.11.: BTC, ETH, Gold, ZEC)
   const REC = [
@@ -9193,6 +9200,7 @@ canvas {
         mwb: showMW,
         htb: showHT,
         gpb: showGP,
+        rzb: showRZ,
         cyb: showCY,
         pib: showPI,
         hrb: showHR,
@@ -9214,6 +9222,7 @@ canvas {
       g0 = showGP;
     if (i) {
       if ("gpb" in i) showGP = !!i.gpb;
+      if ("rzb" in i) showRZ = !!i.rzb;
       if ("ma" in i) showMA = !!i.ma;
       if ("zzb" in i) showZZ = !!i.zzb;
       if ("ma2b" in i) showMA2 = !!i.ma2b;
@@ -9297,6 +9306,7 @@ canvas {
     mwb: showMW,
     htb: showHT,
     gpb: showGP,
+        rzb: showRZ,
     cyb: showCY,
         pib: showPI,
         hrb: showHR,
@@ -9570,6 +9580,7 @@ canvas {
         mwb: showMW,
         htb: showHT,
         gpb: showGP,
+        rzb: showRZ,
         cyb: showCY,
         pib: showPI,
         hrb: showHR,
@@ -11718,6 +11729,7 @@ canvas {
     ["mwb", "Marktwetten (Kalshi/Polymarket)"],
     ["htb", "Hoch/Tief-Wetten (Kalshi/Polymarket)"],
     ["gpb", "Gaps (Kurslücken)"],
+    ["rzb", "Regel-Zonen (★ Fib)"],
     ["rsib", "Ultimate RSI (eigenes Fenster)"],
     ["mcb", "MACD mit Farbwechsel (eigenes Fenster)"],
     ["msb", "MACD-Signale BUY/SELL mit Ziel/Stop"],
@@ -12997,6 +13009,79 @@ canvas {
       ctx.stroke();
     });
   }
+  // v76: Regel-Zonen der ★ Fib-Regel (mit den eingestellten Spot-Schaltern):
+  // 1) Hintergrund grün, solange die Regel investiert war; 2) für den laufenden Fib die Preisbereiche, in denen gekauft
+  // (Wochenschluss zurück über Fib 1 bzw. 4 Wochen über 0,65) oder verkauft würde (Schlüsse unter der Stopp-Linie).
+  function rzDraw(w, i0, i1) {
+    if (!showRZ || !IN || !IN.rz) return;
+    const R = IN.rz,
+      n = data.length,
+      bot = TOP + ph();
+    ctx.save();
+    ctx.fillStyle = "rgba(38,208,124,.075)";
+    R.T.forEach((q) => {
+      const a = q.i,
+        e = q.x != null ? q.x : n - 1;
+      if (e < i0 || a > i1) return;
+      const xa = Math.max(0, x(a)),
+        xe = Math.min(w, x(e) + (q.x == null ? view.bw : 0));
+      ctx.fillRect(xa, 0, xe - xa, bot);
+    });
+    const F = R.fib || [],
+      f = F.length ? F[F.length - 1] : null;
+    if (f && f.end == null && f.hi <= i1) {
+      const xa = Math.max(0, x(f.hi)),
+        inv = R.T.length && R.T[R.T.length - 1].x == null,
+        unit = spZ ? (spXN === 1 ? "Schluss" : "Schlüsse") : spXN === 1 ? "Wochenschluss" : "Wochenschlüsse",
+        cw = spZ ? "Schluss" : "Wochenschluss",
+        hold = spZ ? "4 Kerzen" : "4 Wochen",
+        band = (top, bottom, fill, line, label, sub) => {
+          const ya = y(top),
+            yb = y(bottom);
+          ctx.fillStyle = fill;
+          ctx.fillRect(xa, Math.min(ya, yb), w - xa, Math.abs(yb - ya));
+          ctx.strokeStyle = line;
+          ctx.lineWidth = 1;
+          ctx.setLineDash([]);
+          ctx.beginPath();
+          ctx.moveTo(xa, Math.round(y(top === f.x ? top : bottom)) + 0.5);
+          ctx.lineTo(w, Math.round(y(top === f.x ? top : bottom)) + 0.5);
+          ctx.stroke();
+          ctx.font = '600 11px "IBM Plex Sans",system-ui';
+          ctx.textAlign = "right";
+          ctx.textBaseline = "top";
+          ctx.fillStyle = line;
+          const ty = Math.max(TOP + 2, Math.min(Math.min(ya, yb) + 3, bot - 30));
+          ctx.fillText(label, w - 6, ty);
+          if (sub) {
+            ctx.font = '10px "IBM Plex Sans",system-ui';
+            ctx.fillText(sub, w - 6, ty + 14);
+          }
+        };
+      // Kauf · Boden: Schluss zurück über Fib 1 (nur nach einem Rutsch darunter) – Zone Fib 1 bis 0,5
+      band(
+        f.m,
+        f.L,
+        "rgba(38,208,124,.10)",
+        "#26d07c",
+        `KAUF · ${cw} über Fib 1 (${fmt(f.L)})`,
+        inv ? "du bist investiert – gilt erst nach einem Verkauf wieder" : "nach einem Rutsch unter Fib 1",
+      );
+      // Kauf · bestätigt: 4 Schlüsse über 0,65 – Zone 0,65 bis Fib 0
+      band(f.H, f.k, "rgba(38,208,124,.07)", "#26a69a", `KAUF bestätigt · ${hold} über 0,65 (${fmt(f.k)})`, inv ? "investiert – kein neuer Kauf nötig" : "");
+      // Verkauf: Schlüsse unter der Stopp-Linie – Zone unterhalb
+      const dx = Math.max(Math.abs(f.L - f.x) * 0.6, Math.abs(f.x) * 0.05);
+      band(
+        f.x,
+        f.x - dx,
+        "rgba(239,83,80,.12)",
+        "#ef5350",
+        `VERKAUF · ${spXN} ${unit} unter ${f.xl || "1,236"} (${fmt(f.x)})`,
+        inv ? "gilt für deine laufende Position" : "",
+      );
+    }
+    ctx.restore();
+  }
   function gpDraw(w) {
     GPD = [];
     if (!showGP) return;
@@ -13184,6 +13269,15 @@ canvas {
   }
   ["#htx", "#mwx"].forEach((q) => $(q).addEventListener("click", () => setTimeout(gpPos, 0)));
   addEventListener("resize", () => setTimeout(gpPos, 50));
+  $("#rzb").onclick = () => {
+    showRZ = !showRZ;
+    try {
+      localStorage.setItem("chartwerk:rz", showRZ ? "1" : "0");
+    } catch (e) {}
+    recalc();
+    ui();
+    draw();
+  };
   $("#gpb").onclick = () => {
     showGP = !showGP;
     try {
