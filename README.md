@@ -312,3 +312,4 @@ ob die neue Version läuft.
 - v92: Knopf „Nachfrage“ (auch unter „Weitere“): ETF-Flüsse der US-Bitcoin-ETFs (SoSoValue, eigener Schlüssel `chartwerk:soso`, Speicher `chartwerk:etf` wächst weiter) und Coinbase-Aufschlag aus Tageskerzen seit 2017; Tabelle der letzten 30 Tage und „Vorlauf prüfen“ (Woche für Woche: läuft die Spur dem Kurs voraus oder folgt sie?); CSV.
 - v93: Nachfrage: USDT-Kurs in Dollar (Coinbase USDT-USD) aus dem Coinbase-Aufschlag herausgerechnet, fehlerhafte Tage (über ±3 %) weggelassen; Schlüssel-Eingabe während eines Abrufs wird nachgeholt.
 - v94: Nachfrage: Knopf „Speichern“ neben dem SoSoValue-Schlüssel (am Handy löste das Verlassen des Feldes nicht zuverlässig aus).
+- v95: Nachfrage lädt einmalig die ganze ETF-Geschichte seit 11.01.2024 (TFTC data.json, direkt oder über den eigenen Cloudflare-Worker, Version 3) und ergänzt fehlende Tage.
