@@ -291,3 +291,4 @@ ob die neue Version läuft.
 
 ## ★ Fib: Tag gegen Woche, Stopp 1,236 gegen 1,618 (v74)
 - Knopf „Tag gegen Woche“ im Fib-Test-Fenster: ★ Fib mit den Einstellungen des Strategie-Knopfs (Zickzack, Zyklus, 3 Wochen, Nach Boden A) in vier Fassungen – Woche 1,236 (Grundlage), Woche 1,618, Tag 1,236, Tag 1,618 – an 54 Coins im gemeinsamen Zeitraum. Je Fassung: besser als Grundlage / Rückgang kleiner (Anzahl Coins), Trades, t Woche für Woche (über die Coins gemittelt) mit Hälften, BTC einzeln; dazu Tabelle je Coin. Zufallstest (Tag und Woche aus denselben Zufallskursen) ruhig.
+- v75: fünfte Fassung „Kauf Tag · Verkauf Woche (1,236)“ – Kaufsignale aus dem Tageschart, Verkaufssignale aus dem Wochenchart (am letzten Tag der Woche). Zufallstest ruhig.

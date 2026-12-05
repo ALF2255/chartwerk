@@ -2102,7 +2102,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 74,
+  const VERSION = 75,
     VDATE = "29.11.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -6205,7 +6205,7 @@ canvas {
       E50 = emaA(cl, 50),
       E200 = emaA(cl, 200),
       T = [],
-      FS = mode === 5 ? fibSig() : null;
+      FS = mode === 5 ? FSX || fibSig() : null;
     // Bewertung: Mayer-Multiple und sein Rang unter den Werten der letzten bis zu 4 Jahre (mind. 1 Jahr)
     const bpd = 24 / tf.h,
       nMA = Math.max(5, Math.round(200 * bpd)),
@@ -7367,7 +7367,7 @@ canvas {
   async function fdRun() {
     if (kxBusy || ssBusy || cmpBusy) return;
     kxBusy = true;
-    $("#kxh").textContent = "★ Fib: Tag gegen Woche, Stopp 1,236 gegen 1,618";
+    $("#kxh").textContent = "★ Fib: Tag gegen Woche, Stopp 1,236 gegen 1,618, Kauf Tag / Verkauf Woche";
     const el = $("#kxt"),
       sm = $("#kxs"),
       host = bnHost || "https://data-api.binance.vision",
@@ -7379,6 +7379,7 @@ canvas {
         { k: "W6", tf: "1W", sl: true, n: "Woche · 1,618" },
         { k: "D1", tf: "1D", sl: false, n: "Tag · 1,236" },
         { k: "D6", tf: "1D", sl: true, n: "Tag · 1,618" },
+        { k: "HY", tf: "1D", sl: false, hy: true, n: "Kauf Tag · Verkauf Woche (1,236)" },
       ],
       DIF = Object.fromEntries(V.map((v) => [v.k, new Map()])),
       AGG = Object.fromEntries(V.map((v) => [v.k, { better: 0, ddb: 0, tr: [] }])),
@@ -7417,8 +7418,23 @@ canvas {
         const R = {};
         try {
           V.forEach((v) => {
-            const d = v.tf === "1W" ? dw : dd,
-              o = fxOne(d, null, 5, false, v.tf, 1, v.sl);
+            const d = v.tf === "1W" ? dw : dd;
+            let fsx = null;
+            if (v.hy) {
+              // Käufe aus dem Tageschart, Verkäufe aus dem Wochenchart (am letzten Tag der Woche)
+              const FD = fxSig(dd, "1D", 1, false),
+                FW = fxSig(dw, "1W", 1, false),
+                sell = new Array(dd.length).fill(null),
+                pos = new Map();
+              dd.forEach((b, i) => pos.set(WK(b.t), i)); // letzter Tag je Kalenderwoche
+              FW.sell.forEach((x, j) => {
+                if (!x) return;
+                const i = pos.get(WK(dw[j].t));
+                if (i != null) sell[i] = x;
+              });
+              fsx = { buy: FD.buy, sell, F: FD.F, nW: FD.nW };
+            }
+            const o = fxOne(d, null, 5, false, v.tf, 1, v.sl, fsx);
             R[v.k] = { o, m: wkRet(d, o.inv) };
           });
         } catch (e) {
@@ -7490,7 +7506,7 @@ canvas {
         .join("") +
       `</table>`;
     $("#kxn").innerHTML =
-      `<p class="m" style="margin-top:8px">Tages- und Wochenkerzen von Binance (gegen USDT). Im Tageschart gelten dieselben Fib-Größen (Zyklus), die Fristen zählen Tage: Boden-Kauf schon bei einem Tagesschluss über Fib 1, bestätigt nach 28 Tagen über 0,65, Stopp nach 21 Tagen unter der Stopp-Linie. Ergebnis nach 0,1 % Gebühr je Kauf und Verkauf, nur Wochen, in denen alle vier Fassungen Daten haben. t: Unterschied der Wochenerträge zur Grundlage, je Woche über die Coins gemittelt (mind. 5 Coins), t über die Wochen; Urteil ab t ≥ ${tFmt(EDGE_T)} mit beiden Hälften in dieselbe Richtung. Vier Fassungen = mehrere Vergleiche, einzelne knappe Treffer mit Vorsicht lesen. Nur Rückblick – keine Anlageberatung.</p>`;
+      `<p class="m" style="margin-top:8px">Tages- und Wochenkerzen von Binance (gegen USDT). Im Tageschart gelten dieselben Fib-Größen (Zyklus), die Fristen zählen Tage: Boden-Kauf schon bei einem Tagesschluss über Fib 1, bestätigt nach 28 Tagen über 0,65, Stopp nach 21 Tagen unter der Stopp-Linie. Ergebnis nach 0,1 % Gebühr je Kauf und Verkauf, nur Wochen, in denen alle Fassungen Daten haben. „Kauf Tag · Verkauf Woche“: Kaufsignale aus dem Tageschart (z. B. erster Tagesschluss über Fib 1), Verkaufssignale aus dem Wochenchart (am letzten Tag der Woche). t: Unterschied der Wochenerträge zur Grundlage, je Woche über die Coins gemittelt (mind. 5 Coins), t über die Wochen; Urteil ab t ≥ ${tFmt(EDGE_T)} mit beiden Hälften in dieselbe Richtung. Mehrere Fassungen = mehrere Vergleiche, einzelne knappe Treffer mit Vorsicht lesen. Nur Rückblick – keine Anlageberatung.</p>`;
   }
   $("#fdb").onclick = () => {
     if (!$("#kxp").classList.contains("on")) openPanel("#kxp");
@@ -7507,7 +7523,29 @@ canvas {
     { m: 0.55, k: 0.7, sl: 1.3 },
     { m: 0.6, k: 0.75, sl: 1.38 },
   ];
-  function fxOne(d, fr, mode = 5, kx = false, tfId = "1W", nb = 0, sl = false) {
+  let FSX = null; // v75: vorgegebene Fib-Signale (Kauf Tag, Verkauf Woche) statt fibSig()
+  // Fib-Signale für Kerzen d mit den Einstellungen des Strategie-Knopfs (ohne Handel zu rechnen)
+  function fxSig(d, tfId, nb = 1, sl = false) {
+    const sv = { data, sym, tf, spQ, spZ, spSL, spXN, spNB, spF, spS, FR, spK };
+    data = d;
+    sym = Object.assign({}, SYMS[0], { id: "TEST", m: 0 });
+    tf = TFS.find((t) => t.id === tfId);
+    spQ = false;
+    spZ = false;
+    spSL = sl;
+    spXN = 3;
+    spNB = nb;
+    spF = false;
+    spS = 0;
+    FR = null;
+    spK = false;
+    try {
+      return fibSig();
+    } finally {
+      ({ data, sym, tf, spQ, spZ, spSL, spXN, spNB, spF, spS, FR, spK } = sv);
+    }
+  }
+  function fxOne(d, fr, mode = 5, kx = false, tfId = "1W", nb = 0, sl = false, fsx = null) {
     const sv = { data, sym, tf, spQ, spZ, spSL, spXN, spNB, spF, spS, FR, spK };
     data = d;
     sym = Object.assign({}, SYMS[0], { id: "TEST", m: 0 });
@@ -7521,9 +7559,11 @@ canvas {
     spS = 0;
     FR = fr;
     spK = kx;
+    FSX = fsx;
     try {
       return spCalc(mode);
     } finally {
+      FSX = null;
       ({ data, sym, tf, spQ, spZ, spSL, spXN, spNB, spF, spS, FR, spK } = sv);
     }
   }
