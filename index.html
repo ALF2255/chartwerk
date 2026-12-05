@@ -1980,7 +1980,7 @@ canvas {
   <details style="margin-top:8px"><summary class="m" style="cursor:pointer;font-size:12px">SoSoValue-Schlüssel (für die ETF-Flüsse)</summary>
    <input id="nfk" placeholder="API-Schlüssel von sosovalue.com" style="width:100%;margin-top:6px;box-sizing:border-box" autocomplete="off">
    <div class="m" style="font-size:12px;margin-top:4px">Bleibt nur in diesem Browser (wird nicht synchronisiert). Ohne Schlüssel läuft nur der Coinbase-Aufschlag.</div></details>
-  <div id="nfn" class="m" style="font-size:12px;margin-top:8px">Zwei Spuren der großen Käufer: <b>ETF-Flüsse</b> = Geld, das täglich in die US-Bitcoin-ETFs fließt oder abgezogen wird (SoSoValue, bis 300 Handelstage, danach wächst die Reihe in diesem Browser weiter). <b>Coinbase-Aufschlag</b> = um wie viel Bitcoin auf Coinbase (US-Anleger, Dollar) teurer ist als auf Binance (USDT), aus Tageskerzen seit 2017; kleine Abweichungen des USDT vom Dollar stecken mit drin. <b>Vorlauf prüfen</b>: Woche für Woche, ob der Wert dieser Woche den Bitcoin-Ertrag der <b>nächsten</b> Woche anzeigt (nur das wäre nützlich) oder dem Kurs nur folgt. Urteil „Vorlauf ✓“ erst ab |t| ≥ 2,5 mit gleicher Richtung in beiden Hälften. Nur Rückblick – keine Anlageberatung.</div>
+  <div id="nfn" class="m" style="font-size:12px;margin-top:8px">Zwei Spuren der großen Käufer: <b>ETF-Flüsse</b> = Geld, das täglich in die US-Bitcoin-ETFs fließt oder abgezogen wird (SoSoValue, bis 300 Handelstage, danach wächst die Reihe in diesem Browser weiter). <b>Coinbase-Aufschlag</b> = um wie viel Bitcoin auf Coinbase (US-Anleger, Dollar) teurer ist als auf Binance (USDT), aus Tageskerzen seit 2017; ab 2021 ist der USDT-Kurs in Dollar herausgerechnet, einzelne fehlerhafte Tage (über ±3 %) bleiben weg. <b>Vorlauf prüfen</b>: Woche für Woche, ob der Wert dieser Woche den Bitcoin-Ertrag der <b>nächsten</b> Woche anzeigt (nur das wäre nützlich) oder dem Kurs nur folgt. Urteil „Vorlauf ✓“ erst ab |t| ≥ 2,5 mit gleicher Richtung in beiden Hälften. Nur Rückblick – keine Anlageberatung.</div>
   <div class="prow"><button class="chip" id="nfre">Aktualisieren</button><button class="chip" id="nfte">Vorlauf prüfen</button><button class="chip csvb" data-p="nfp" title="Tabellen als CSV-Datei speichern">CSV</button><button class="chip pri" id="nfok">Fertig</button></div>
  </div>
  <div class="panel" id="kxp" role="dialog" aria-label="Kreuzungs-Test">
@@ -2115,7 +2115,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 92,
+  const VERSION = 93,
     VDATE = "29.11.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -10647,11 +10647,22 @@ canvas {
         s = j[j.length - 1][0] + D;
         if (j.length < 1000) break;
       }
+      // v93: USDT-Kurs in Dollar (Coinbase USDT-USD, ab 2021) herausrechnen – sonst steckt der USDT-Aufschlag mit drin
+      const ut = {};
+      for (let s = Date.UTC(2021, 3, 1); s < now; s += 300 * D) {
+        const e = Math.min(now, s + 299 * D);
+        try {
+          const j = await fetch(`https://api.exchange.coinbase.com/products/USDT-USD/candles?granularity=86400&start=${new Date(s).toISOString()}&end=${new Date(e).toISOString()}`, { cache: "no-store" }).then((r) => r.json());
+          if (Array.isArray(j)) j.forEach((k) => (ut[k[0] * 1000] = k[4]));
+        } catch (e2) {}
+        await new Promise((r) => setTimeout(r, 200));
+      }
       const T = Object.keys(bn)
         .map(Number)
         .filter((t) => cb[t] > 0)
         .sort((a, b) => a - b);
-      HIST = T.map((t) => ({ t, c: bn[t], p: (cb[t] / bn[t] - 1) * 100 }));
+      // Ausreißer (fehlerhafte Tageskerze, z. B. −6 % an einem Tag) weglassen
+      HIST = T.map((t) => ({ t, c: bn[t], p: (cb[t] / (bn[t] * (ut[t] > 0.9 && ut[t] < 1.1 ? ut[t] : 1)) - 1) * 100 })).filter((q) => Math.abs(q.p) < 3);
       return HIST;
     }
     function table() {
@@ -10678,8 +10689,12 @@ canvas {
         })
         .join("")}</table>`;
     }
+    let again = false;
     async function nfLoad(force) {
-      if (busy) return;
+      if (busy) {
+        again = true;
+        return;
+      }
       busy = true;
       $("#nfs").innerHTML = '<p class="m">Lade ETF-Flüsse und Tageskerzen von Coinbase und Binance …</p>';
       try {
@@ -10688,6 +10703,10 @@ canvas {
         busy = false;
       }
       table();
+      if (again) {
+        again = false;
+        nfLoad(false);
+      }
     }
     const corr = (A) => {
       const n = A.length;
