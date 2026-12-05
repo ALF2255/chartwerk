@@ -2103,7 +2103,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 80,
+  const VERSION = 81,
     VDATE = "29.11.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -13089,7 +13089,8 @@ canvas {
       ctx.moveTo(xa, Math.round(yb) + 0.5);
       ctx.lineTo(xe, Math.round(yb) + 0.5);
       ctx.stroke();
-      if (xe - xa > 70) {
+      // Beschriftung nur, wenn die Fib-Linien des Spot-Schalters (mit eigener „1,236 ↑“-Beschriftung) aus sind
+      if (xe - xa > 70 && !(showSP && IN.sp && IN.sp.fib)) {
         ctx.font = '10px "IBM Plex Sans",system-ui';
         ctx.textAlign = "left";
         ctx.textBaseline = "bottom";
