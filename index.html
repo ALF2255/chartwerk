@@ -1949,7 +1949,7 @@ canvas {
   <div class="cmpwipe">Tabelle seitlich wischen für weitere Spalten →</div>
   <div id="cmpt" style="overflow-x:auto"></div>
   <div id="cmpn"></div>
-  <div class="prow"><button class="chip" id="ssb" title="Alle Kombinationen aus Zeitrahmen, MACD-Zeitrahmen, Signalen und Ausstieg prüfen">Alle Strategien durchspielen</button><button class="chip" id="ssm" aria-pressed="false" title="Strategie-Suche nur mit Bitcoin, Ethereum, Solana und Zcash">Nur Krypto</button></div>
+  <div class="prow"><button class="chip" id="ssb" title="Alle Kombinationen aus Zeitrahmen, MACD-Zeitrahmen, Signalen und Ausstieg prüfen">Alle Strategien durchspielen</button><button class="chip" id="ssm" aria-pressed="false" title="Strategie-Suche nur mit Bitcoin, Ethereum, Solana und Zcash">Nur Krypto</button><button class="chip" id="mkb" title="MACD-Kaufregel (Tag · Nulllinie · Gegensignal, nur Käufe) an 54 Coins nachprüfen – je Woche über die Coins gemittelt">MACD-Kauf nachprüfen</button></div>
   <div class="prow"><button class="chip" id="cmpre">Neu rechnen</button><button class="chip csvb" data-p="cmpp" title="Ergebnis als CSV-Datei speichern (Excel, Numbers, Google Sheets)">CSV</button><button class="chip pri" id="cmpok">Fertig</button></div>
  </div>
  <div class="panel" id="pgtp" role="dialog" aria-label="Prognose-Test">
@@ -2092,7 +2092,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 71,
+  const VERSION = 72,
     VDATE = "29.11.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -7778,6 +7778,135 @@ canvas {
     );
   }
   $("#ssb").onclick = () => ssRun();
+  // ===== v72: MACD-Kauf sauber nachprüfen =====
+  // Regel wie gefunden: Tageschart, MACD 12/26 des Charts, Kauf wenn die MACD-Linie über 0 steigt, Verkauf wenn sie unter 0
+  // fällt (Gegensignal), 0,1 % Gebühr je Kauf und Verkauf, keine Notbremse. Statt alle Trades aller Coins zusammenzuzählen
+  // (zu hohes t, wenn die Coins gemeinsam laufen) wird je Kalenderwoche über die Coins gemittelt und t über die Wochen gerechnet.
+  const MK_4 = ["BTC", "ETH", "SOL", "ZEC"];
+  async function mkRun() {
+    if (ssBusy || cmpBusy) return;
+    ssBusy = true;
+    const el = $("#cmpt"),
+      note = $("#cmpn"),
+      T = TFS.find((t) => t.id === "1D");
+    $("#cmph").textContent = "MACD-Kauf nachgeprüft · Tag · je Woche gemittelt";
+    note.innerHTML = "";
+    const D = {};
+    try {
+      let k = 0;
+      for (const id of KX_COINS) {
+        k++;
+        el.innerHTML = `<p class="m">Lade Tageskurse … ${k} von ${KX_COINS.length} (${id})</p>`;
+        try {
+          const a = await cmpFetch({ id: "MK" + id, name: id, bn: id + "USDT" }, T);
+          if (a && a.length >= 300) D[id] = a;
+        } catch (e) {}
+      }
+    } finally {
+      ssBusy = false;
+    }
+    const ids = Object.keys(D);
+    if (ids.length < 3) {
+      el.innerHTML = '<p class="m">Zu wenige Kurse geladen – ist Chartwerk online?</p>';
+      return;
+    }
+    const WK = (t) => Math.floor((t + 3 * 864e5) / 6048e5), // Kalenderwoche ab Montag
+      per = {};
+    ids.forEach((id) => {
+      const d = D[id],
+        n = d.length,
+        cl = d.map((b) => b.c),
+        M = macdOf(cl),
+        P = new Array(n).fill(0),
+        tr = [];
+      let ps = 0,
+        e = null,
+        ei = 0;
+      for (let i = 1; i < n - 1; i++) {
+        const a = M.m[i - 1],
+          b = M.m[i];
+        if (a != null && b != null) {
+          if (!ps && a <= 0 && b > 0) {
+            ps = 1;
+            e = cl[i];
+            ei = i;
+          } else if (ps && a >= 0 && b < 0) {
+            ps = 0;
+            tr.push({ r: cl[i] / e - 1 - 2 * FEE, i: ei, t: d[ei].t });
+          }
+        }
+        P[i] = ps;
+      }
+      if (ps) tr.push({ r: cl[n - 2] / e - 1 - 2 * FEE, i: ei, t: d[ei].t, open: true });
+      let pm = 0,
+        pc = 0;
+      for (let i = 1; i < n - 2; i++) {
+        pm += P[i];
+        pc++;
+      }
+      pm = pc ? pm / pc : 0;
+      const W = new Map(); // je Woche: Strategie (log, nach Gebühren) und Timing gegenüber gleich viel Halten
+      for (let i = 1; i < n - 2; i++) {
+        const r = Math.log(cl[i + 1] / cl[i]);
+        if (!isFinite(r)) continue;
+        const fee = Math.abs(P[i] - P[i - 1]) * FEE,
+          k = WK(d[i + 1].t);
+        let w = W.get(k);
+        if (!w) W.set(k, (w = { s: 0, x: 0 }));
+        w.s += P[i] * r - fee;
+        w.x += (P[i] - pm) * r - fee;
+      }
+      per[id] = { W, tr, pm, n, yrs: (d[n - 1].t - d[0].t) / 31557600000 };
+    });
+    const tS = (A) => {
+        const m = A.reduce((x, y) => x + y, 0) / Math.max(1, A.length),
+          v = A.reduce((x, y) => x + (y - m) ** 2, 0) / Math.max(1, A.length - 1);
+        return { m, t: A.length > 2 && v > 0 ? m / Math.sqrt(v / A.length) : 0, n: A.length };
+      },
+      grp = (G, minN) => {
+        const ks = new Set();
+        G.forEach((id) => per[id] && per[id].W.forEach((_, k) => ks.add(k)));
+        const S = [],
+          X = [];
+        [...ks]
+          .sort((a, b) => a - b)
+          .forEach((k) => {
+            const ws = G.map((id) => per[id] && per[id].W.get(k)).filter(Boolean);
+            if (ws.length < minN) return;
+            S.push(ws.reduce((a, w) => a + w.s, 0) / ws.length);
+            X.push(ws.reduce((a, w) => a + w.x, 0) / ws.length);
+          });
+        const h = (A) => [tS(A.slice(0, A.length >> 1)).t, tS(A.slice(A.length >> 1)).t],
+          TR = [].concat(...G.filter((id) => per[id]).map((id) => per[id].tr.map((q) => q.r))),
+          E = edgeOf(TR),
+          yrs = G.filter((id) => per[id]).reduce((a, id) => a + per[id].yrs, 0);
+        return { c: G.filter((id) => per[id]).length, w: S.length, S: tS(S), Sh: h(S), X: tS(X), Xh: h(X), E, tpy: yrs ? TR.length / yrs : 0 };
+      },
+      others = ids.filter((id) => !MK_4.includes(id)),
+      rows = [
+        ["Nur BTC", grp(["BTC"], 1)],
+        ["BTC, ETH, SOL, ZEC (wo die Regel gefunden wurde)", grp(MK_4, 2)],
+        [`${others.length} andere Coins (Gegenprobe)`, grp(others, 5)],
+        [`Alle ${ids.length} Coins`, grp(ids, 5)],
+      ],
+      ft = (t) => tFmt(t),
+      pw = (lr) => {
+        const r = (Math.exp(lr) - 1) * 100;
+        return (r > 0 ? "+" : r < 0 ? "−" : "") + Math.abs(r).toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " %";
+      },
+      ok = (o, h) => (o.t >= EDGE_T && h[0] > 0 && h[1] > 0 ? (h[0] >= EDGE_T && h[1] >= EDGE_T ? "<b class='up'>robust ✓</b>" : "<b class='up'>✓</b>") : o.t <= -EDGE_T ? "<b class='dn'>negativ</b>" : "kein Beleg");
+    el.innerHTML =
+      `<table class="cmpt"><tr><th>Gruppe</th><th>Coins</th><th>Wochen</th><th>Ø je Woche</th><th>t (Wochen)</th><th>Hälften</th><th>Urteil</th><th>Timing gegen Halten: t</th><th>Hälften</th><th>Urteil</th><th>Trades</th><th>pro Coin und Jahr</th><th>alte Zählung: t (alle Trades)</th></tr>` +
+      rows
+        .map(
+          ([nm, o]) =>
+            `<tr><td>${nm}</td><td>${o.c}</td><td>${o.w}</td><td class="${o.S.m >= 0 ? "up" : "dn"}">${pw(o.S.m)}</td><td><b>${ft(o.S.t)}</b></td><td>${ft(o.Sh[0])} / ${ft(o.Sh[1])}</td><td>${ok(o.S, o.Sh)}</td><td><b>${ft(o.X.t)}</b></td><td>${ft(o.Xh[0])} / ${ft(o.Xh[1])}</td><td>${ok(o.X, o.Xh)}</td><td>${o.E.n}</td><td>${o.tpy.toLocaleString("de-DE", { maximumFractionDigits: 1 })}</td><td>${ft(o.E.t)}</td></tr>`,
+        )
+        .join("") +
+      `</table>`;
+    note.innerHTML = `<p class="m" style="margin-top:8px">Regel: Tageschart, MACD 12/26 · Kauf, wenn die MACD-Linie über 0 steigt, Verkauf, wenn sie unter 0 fällt · nur Käufe · 0,1 % Gebühr je Kauf und Verkauf · keine Notbremse (so wurde sie in der Strategie-Suche gefunden). Binance-Tageskerzen gegen USDT, bis 5000 Tage je Coin, die laufende Kerze zählt nicht.<br><b>t (Wochen)</b>: Ertrag der Regel je Kalenderwoche, zuerst über die Coins gemittelt, dann t über die Wochen – so zählt ein gemeinsamer Marktschub nur einmal. Das entspricht der Frage der alten Prüfung („bringen die Trades nach Gebühren Gewinn?“), aber ohne die zu hohen Werte.<br><b>Timing gegen Halten</b>: Ertrag gegenüber einem Coin, der dauernd mit demselben Anteil investiert ist (z. B. 45 % der Zeit) – zeigt, ob die Regel wirklich zur richtigen Zeit drin ist oder nur vom allgemeinen Anstieg lebt.<br><b>Alte Zählung</b>: alle Trades aller Coins zusammen wie bisher – nur zum Vergleich.<br>Belegt ab t ≥ ${tFmt(EDGE_T)} mit beiden Hälften positiv, robust wenn auch jede Hälfte ≥ ${tFmt(EDGE_T)}. An Zufallskursen mit gemeinsam laufenden Coins geprüft. Nur Rückblick – keine Anlageberatung.</p>`;
+  }
+  $("#mkb").onclick = () => mkRun();
   // Zeile antippen: Variante im Chart einstellen (über die normalen Knöpfe, damit alles gespeichert wird)
   $("#cmpt").addEventListener("click", (e) => {
     const tr = e.target.closest("tr[data-ss]");

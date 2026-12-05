@@ -282,3 +282,6 @@ ob die neue Version läuft.
 
 ## CSV-Export (v71)
 - Knopf „CSV“ in Fib-/Kreuzungs-Test, Prognose-Test, Spot-Check und Vergleich alle Märkte: Überschrift, alle Texte (eine Zeile je Absatz-Zeile) und alle Tabellen in Reihenfolge; Semikolon, UTF-8 mit BOM (Excel). Am Handy über „Teilen“, sonst Download.
+
+## MACD-Kauf nachprüfen (v72)
+- Knopf „MACD-Kauf nachprüfen“ im Fenster „Vergleich alle Märkte“ (neben „Alle Strategien durchspielen“): Regel wie gefunden (Tag, MACD 12/26, Kauf bei MACD-Linie über 0, Verkauf unter 0, nur Käufe, 0,1 % Gebühr, keine Notbremse) an 54 Coins. Ertrag je Kalenderwoche über die Coins gemittelt, t über die Wochen (Hälften); dazu „Timing gegen Halten“ (gegen gleich hohen Dauer-Anteil) und zum Vergleich die alte Zählung über alle Trades. Gruppen: nur BTC, BTC/ETH/SOL/ZEC, 50 andere, alle. Zufallstest mit gemeinsam laufenden Coins: Wochen-t ruhig, alte Zählung bis −6,5.
