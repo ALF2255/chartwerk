@@ -313,3 +313,4 @@ ob die neue Version läuft.
 - v93: Nachfrage: USDT-Kurs in Dollar (Coinbase USDT-USD) aus dem Coinbase-Aufschlag herausgerechnet, fehlerhafte Tage (über ±3 %) weggelassen; Schlüssel-Eingabe während eines Abrufs wird nachgeholt.
 - v94: Nachfrage: Knopf „Speichern“ neben dem SoSoValue-Schlüssel (am Handy löste das Verlassen des Feldes nicht zuverlässig aus).
 - v95: Nachfrage lädt einmalig die ganze ETF-Geschichte seit 11.01.2024 (TFTC data.json, direkt oder über den eigenen Cloudflare-Worker, Version 3) und ergänzt fehlende Tage.
+- v96: Nachfrage-Fenster: Knopf „Gold ↔ Bitcoin“ – Korrelation der Wochenerträge (gesamt, gleitend 52 Wochen, je Jahr) und Vorlauf in Blöcken von 1/4/12/26 Wochen in beide Richtungen (ohne Überlappung, t und Hälften).
