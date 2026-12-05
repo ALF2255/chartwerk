@@ -1826,7 +1826,7 @@ canvas {
   <button class="chip ic" id="hrb" aria-pressed="false" title="Hash Ribbons (nur Bitcoin): 30-Tage-Schnitt der Hashrate unter dem 60er = Miner-Kapitulation (orange Fläche); Kauf ▲, wenn sie vorbei ist und der Kurs dreht (10- über 20-Tage-Schnitt)">Hash Ribbons</button>
   <button class="chip ic" id="trb" aria-pressed="true">Trend</button>
   <button class="chip ic" id="znb" aria-pressed="true">Zonen</button>
-  <button class="chip ic" id="rzb" aria-pressed="false" title="Kauf- und Verkaufszonen deiner ★ Fib-Regel: grüner Hintergrund, solange die Regel investiert war; dazu die Preisbereiche, in denen jetzt gekauft oder verkauft würde">Regel-Zonen</button><button class="chip ic" id="swb" aria-pressed="false" title="Tage und Prozent der großen Bewegungen: vom Hoch bis zum Tief und vom Tief bis zum nächsten Hoch (Hochs und Tiefs der ★ Fib-Zyklen)">Tage H/T</button>
+  <button class="chip ic" id="rzb" aria-pressed="false" title="Kauf- und Verkaufszonen deiner ★ Fib-Regel: grüner Hintergrund, solange die Regel investiert war; dazu die Preisbereiche, in denen jetzt gekauft oder verkauft würde">Regel-Zonen</button><button class="chip ic" id="swb" aria-pressed="false" title="Tage und Prozent der großen Bewegungen: vom Hoch bis zum Tief und vom Tief bis zum nächsten Hoch (Hochs und Tiefs der ★ Fib-Zyklen)">Tage H/T</button><button class="chip" id="swf" title="Nur große Bewegungen für „Tage H/T“: alle → ab 30 % → ab 50 % (kleine Zwischenbewegungen werden zusammengefasst)">H/T: alle</button>
   <button class="chip ic" id="pgb" aria-pressed="true">Prognose</button>
   <button class="chip ic" id="pgtb" title="Rückblick-Test der Prognose für diesen Markt und Zeitrahmen: Stimmen Ziel-Rechner, Trichter und Höher/Tiefer? Nur mit Daten von davor gerechnet." style="padding:0 10px">Prognose-Test</button>
   <button class="chip ic" id="scb" aria-pressed="true">Szenarien</button>
@@ -2103,7 +2103,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 87,
+  const VERSION = 88,
     VDATE = "29.11.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -2753,9 +2753,11 @@ canvas {
   try {
     showRZ = localStorage.getItem("chartwerk:rz") === "1";
   } catch (e) {}
-  let showSW = false; // v86: Tage Hoch → Tief → Hoch
+  let showSW = false, // v86: Tage Hoch → Tief → Hoch
+    swMin = 0; // v88: nur Bewegungen ab 0 / 30 / 50 %
   try {
     showSW = localStorage.getItem("chartwerk:sw") === "1";
+    swMin = +localStorage.getItem("chartwerk:swmin") || 0;
   } catch (e) {}
   let showGP = false,
     gpMin = 1,
@@ -5695,6 +5697,9 @@ canvas {
     $("#znb").setAttribute("aria-pressed", showZN);
     $("#rzb").setAttribute("aria-pressed", showRZ);
     $("#swb").setAttribute("aria-pressed", showSW);
+    $("#swf").textContent = swMin ? `H/T: ab ${swMin} %` : "H/T: alle";
+    $("#swf").setAttribute("aria-pressed", swMin > 0);
+    $("#swf").style.display = showSW ? "" : "none";
     $("#trb").setAttribute("aria-pressed", showTR);
     $("#cyb").setAttribute("aria-pressed", showCY);
     $("#lqb").setAttribute("aria-pressed", showLQ);
@@ -8335,7 +8340,7 @@ canvas {
       M = T ? macdUp(T) : macdOf(data.map((b) => b.c)),
       MS = msSignals(T ? M.c : M, T),
       MC = T ? macdOf(data.map((b) => b.c)) : M;
-    IN = { rsi: R.r, rsig: R.s, m: M.m, g: M.g, h: M.h, T, ms: MS, dv: dvCalc(R.r, MC), sp: showSP ? spCalc(spM) : null, rz: showRZ ? spCalc(5) : null, sw: showSW ? swCalc() : null };
+    IN = { rsi: R.r, rsig: R.s, m: M.m, g: M.g, h: M.h, T, ms: MS, dv: dvCalc(R.r, MC), sp: showSP ? spCalc(spM) : null, rz: showRZ ? spCalc(5) : null, sw: showSW ? swFilt(swCalc(), swMin / 100) : null };
   }
   // empfohlene Einstellung der eigenen Fib-Methode (Spot-Check 29.11.: BTC, ETH, Gold, ZEC)
   const REC = [
@@ -13273,6 +13278,24 @@ canvas {
     });
     return P;
   }
+  // v88: nur große Bewegungen – Zickzack über die Wendepunkte: eine Bewegung zählt erst ab thr (gemessen als Rückgang,
+  // beim Anstieg vom Hoch aus gesehen); kleinere Zwischenbewegungen werden übersprungen, gleiche Wendepunkte zum extremeren zusammengefasst
+  function swFilt(P, thr) {
+    if (!P || !thr || P.length < 3) return P;
+    const R = [Object.assign({}, P[0])];
+    for (let j = 1; j < P.length; j++) {
+      const p = Object.assign({}, P[j]),
+        l = R[R.length - 1];
+      if (p.k === l.k) {
+        if ((p.k === "H" && p.p > l.p) || (p.k === "T" && p.p < l.p)) R[R.length - 1] = p;
+        continue;
+      }
+      const mv = p.k === "T" ? 1 - p.p / l.p : 1 - l.p / p.p;
+      if (mv >= thr) R.push(p);
+    }
+    R.forEach((q) => (q.open = q === R[R.length - 1] && !!P[P.length - 1].open && q.i === P[P.length - 1].i));
+    return R;
+  }
   function swDraw(w, i0, i1) {
     if (!showSW || !IN || !IN.sw || IN.sw.length < 2) return;
     const P = IN.sw,
@@ -13642,6 +13665,15 @@ canvas {
   }
   ["#htx", "#mwx"].forEach((q) => $(q).addEventListener("click", () => setTimeout(gpPos, 0)));
   addEventListener("resize", () => setTimeout(gpPos, 50));
+  $("#swf").onclick = () => {
+    swMin = swMin === 0 ? 30 : swMin === 30 ? 50 : 0;
+    try {
+      localStorage.setItem("chartwerk:swmin", swMin);
+    } catch (e) {}
+    recalc();
+    ui();
+    draw();
+  };
   $("#swb").onclick = () => {
     showSW = !showSW;
     try {
