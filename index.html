@@ -1978,7 +1978,7 @@ canvas {
   <div id="nft" style="overflow-x:auto"></div>
   <div id="nfr" style="overflow-x:auto;margin-top:8px"></div>
   <details style="margin-top:8px"><summary class="m" style="cursor:pointer;font-size:12px">SoSoValue-Schlüssel (für die ETF-Flüsse)</summary>
-   <input id="nfk" placeholder="API-Schlüssel von sosovalue.com" style="width:100%;margin-top:6px;box-sizing:border-box" autocomplete="off">
+   <div style="display:flex;gap:6px;margin-top:6px"><input id="nfk" placeholder="API-Schlüssel von sosovalue.com" style="flex:1;min-width:0;box-sizing:border-box" autocomplete="off"><button class="chip pri" id="nfks">Speichern</button></div>
    <div class="m" style="font-size:12px;margin-top:4px">Bleibt nur in diesem Browser (wird nicht synchronisiert). Ohne Schlüssel läuft nur der Coinbase-Aufschlag.</div></details>
   <div id="nfn" class="m" style="font-size:12px;margin-top:8px">Zwei Spuren der großen Käufer: <b>ETF-Flüsse</b> = Geld, das täglich in die US-Bitcoin-ETFs fließt oder abgezogen wird (SoSoValue, bis 300 Handelstage, danach wächst die Reihe in diesem Browser weiter). <b>Coinbase-Aufschlag</b> = um wie viel Bitcoin auf Coinbase (US-Anleger, Dollar) teurer ist als auf Binance (USDT), aus Tageskerzen seit 2017; ab 2021 ist der USDT-Kurs in Dollar herausgerechnet, einzelne fehlerhafte Tage (über ±3 %) bleiben weg. <b>Vorlauf prüfen</b>: Woche für Woche, ob der Wert dieser Woche den Bitcoin-Ertrag der <b>nächsten</b> Woche anzeigt (nur das wäre nützlich) oder dem Kurs nur folgt. Urteil „Vorlauf ✓“ erst ab |t| ≥ 2,5 mit gleicher Richtung in beiden Hälften. Nur Rückblick – keine Anlageberatung.</div>
   <div class="prow"><button class="chip" id="nfre">Aktualisieren</button><button class="chip" id="nfte">Vorlauf prüfen</button><button class="chip csvb" data-p="nfp" title="Tabellen als CSV-Datei speichern">CSV</button><button class="chip pri" id="nfok">Fertig</button></div>
@@ -2115,7 +2115,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 93,
+  const VERSION = 94,
     VDATE = "29.11.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -10589,10 +10589,15 @@ canvas {
       ud = (v) => (v == null ? "" : v >= 0 ? "up" : "dn"),
       f2 = (v) => (v == null ? "–" : v.toFixed(2).replace(".", ","));
     $("#nfk").value = key();
-    $("#nfk").onchange = () => {
-      LS("chartwerk:soso", $("#nfk").value.trim());
-      nfLoad(true);
+    const saveKey = () => {
+      const v = $("#nfk").value.trim();
+      if (v === key()) return;
+      LS("chartwerk:soso", v);
+      msg = v ? "Schlüssel gespeichert – lade ETF-Flüsse …" : "Schlüssel gelöscht.";
+      nfLoad(false);
     };
+    $("#nfk").onchange = saveKey;
+    $("#nfks").onclick = saveKey;
     async function etfPull() {
       const k = key();
       if (!k) {
