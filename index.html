@@ -2103,7 +2103,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 84,
+  const VERSION = 85,
     VDATE = "29.11.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -7600,7 +7600,8 @@ canvas {
       el.innerHTML = '<p class="m">Keine Kurse geladen – ist Chartwerk online?</p>';
       return;
     }
-    const wkRet = (d, inv) => {
+    const TAX = 0.3,
+      wkRet = (d, inv) => {
       const M = new Map();
       for (let i = 1; i < d.length - 2; i++) {
         const r = Math.log(d[i + 1].c / d[i].c);
@@ -7663,15 +7664,38 @@ canvas {
       const rows = V.map((v) => {
         const c = curve((k) => R[v.k].m.get(k)),
           T = R[v.k].o.T.filter((q) => R[v.k].d[q.i].t >= t0 || q.x == null || R[v.k].d[q.x].t >= t0);
-        return { v, c, T, d: R[v.k].d };
+        // v85: nach Steuer (Privatanleger DE): Gewinne aus Trades bis 1 Jahr Haltedauer mit TAX versteuert, Verluste daraus
+        // werden mit späteren kurzen Gewinnen verrechnet; nach über 1 Jahr steuerfrei; offene Trades ohne Steuer
+        let W = 1,
+          W0 = 1,
+          vl = 0,
+          nk = 0;
+        T.forEach((t) => {
+          const r = t.r ?? 0,
+            days = ((t.x != null ? R[v.k].d[t.x].t : Date.now()) - R[v.k].d[t.i].t) / 864e5;
+          W0 *= 1 + r;
+          if (t.x != null && days <= 365) {
+            nk++;
+            const g = W * r;
+            if (g > 0) {
+              const tx = Math.max(0, g - vl) * TAX;
+              vl = Math.max(0, vl - g);
+              W += g - tx;
+            } else {
+              vl -= g;
+              W += g;
+            }
+          } else W *= 1 + r;
+        });
+        return { v, c, T, d: R[v.k].d, pre: W0 - 1, post: W - 1, nk };
       });
-      sum += `<p><b>${s.name}</b> (${src || "Binance"}, ${dt(t0)} bis heute, ${ks.length} Wochen) · Halten ${p1(H.r)}, größter Rückgang ${p1(H.dd)}</p>`;
+      sum += `<p><b>${s.name}</b> (${src || "Binance"}, ${dt(t0)} bis heute, ${ks.length} Wochen) · Halten ${p1(H.r)} (über 1 Jahr gehalten: steuerfrei), größter Rückgang ${p1(H.dd)}</p>`;
       html +=
-        `<p class="m" style="margin-top:10px"><b>${s.name}</b></p><table class="cmpt"><tr><th>Fassung</th><th>Ergebnis</th><th>größter Rückgang</th><th>Trades</th><th>Trades (Kauf → Verkauf, Ergebnis, Grund)</th></tr>` +
+        `<p class="m" style="margin-top:10px"><b>${s.name}</b></p><table class="cmpt"><tr><th>Fassung</th><th>Ergebnis</th><th>größter Rückgang</th><th>Trades</th><th>aus Trades vor Steuer</th><th>nach Steuer (${Math.round(TAX * 100)} %)</th><th>davon unter 1 Jahr verkauft</th><th>Trades (Kauf → Verkauf, Ergebnis, Grund)</th></tr>` +
         rows
           .map(
             (q) =>
-              `<tr><td>${q.v.n}</td><td class="${q.v.k !== "W1" ? (q.c.r >= rows[0].c.r ? "up" : "dn") : ""}"><b>${p1(q.c.r)}</b></td><td>${p1(q.c.dd)}</td><td>${q.T.length}</td><td style="text-align:left;white-space:normal;min-width:320px">${q.T.map(
+              `<tr><td>${q.v.n}</td><td class="${q.v.k !== "W1" ? (q.c.r >= rows[0].c.r ? "up" : "dn") : ""}"><b>${p1(q.c.r)}</b></td><td>${p1(q.c.dd)}</td><td>${q.T.length}</td><td>${p1(q.pre)}</td><td class="${q.v.k !== "W1" ? (q.post >= rows[0].post ? "up" : "dn") : ""}"><b>${p1(q.post)}</b></td><td>${q.nk}</td><td style="text-align:left;white-space:normal;min-width:320px">${q.T.map(
                 (t) =>
                   `${q.d[t.i].t < t0 ? "(vor Zeitraum) " : ""}${dt(q.d[t.i].t)}${t.lb ? " (" + esc(t.lb) + ")" : ""} → ${t.x != null ? dt(q.d[t.x].t) + (t.why ? " (" + esc(t.why) + ")" : "") : "offen"} <b class="${(t.r ?? 0) >= 0 ? "up" : "dn"}">${p1(t.r)}</b>`,
               ).join(" · ")}</td></tr>`,
@@ -7682,7 +7706,7 @@ canvas {
     sm.innerHTML = sum + `<p class="m">Nur zwei Märkte und wenige Zyklen – zeigt, wie sich jede Fassung bei Wertspeichern verhält, ist aber kein statistischer Beleg.</p>`;
     el.innerHTML = html;
     $("#kxn").innerHTML =
-      `<p class="m" style="margin-top:8px">Gleiche Regeln wie „Varianten vergleichen“ (★ Fib: Zickzack, Zyklus, 3 Wochen, Nach Boden A; Gold mit 5 Handelstagen je Woche). Ergebnis und größter Rückgang aus den Wochenerträgen im gemeinsamen Zeitraum aller Fassungen, nach 0,1 % Gebühr je Kauf und Verkauf. Trades: alle, die im gemeinsamen Zeitraum offen waren („vor Zeitraum“ = schon vorher gekauft); Ergebnis je Trade nach Gebühren, „offen“ = zum letzten Kurs. Gold: mit Twelve-Data-Schlüssel XAU/USD (lange Geschichte), sonst PAXG von Binance (ab 2019). Nur Rückblick – keine Anlageberatung.</p>`;
+      `<p class="m" style="margin-top:8px">Gleiche Regeln wie „Varianten vergleichen“ (★ Fib: Zickzack, Zyklus, 3 Wochen, Nach Boden A; Gold mit 5 Handelstagen je Woche). Ergebnis und größter Rückgang aus den Wochenerträgen im gemeinsamen Zeitraum aller Fassungen, nach 0,1 % Gebühr je Kauf und Verkauf. Trades: alle, die im gemeinsamen Zeitraum offen waren („vor Zeitraum“ = schon vorher gekauft); Ergebnis je Trade nach Gebühren, „offen“ = zum letzten Kurs. Gold: mit Twelve-Data-Schlüssel XAU/USD (lange Geschichte), sonst PAXG von Binance (ab 2019). „Aus Trades“: alle gelisteten Trades hintereinander (inkl. „vor Zeitraum“, daher etwas anders als „Ergebnis“). „Nach Steuer“: Privatanleger in Deutschland, angenommener Steuersatz 30 % auf Gewinne aus Trades, die bis 1 Jahr gehalten wurden; Verluste daraus werden mit späteren solchen Gewinnen verrechnet; über 1 Jahr steuerfrei; offene Trades ohne Steuer; Freigrenze vereinfacht weggelassen. Keine Steuerberatung. Nur Rückblick – keine Anlageberatung.</p>`;
   }
   $("#fdw").onclick = () => {
     if (!$("#kxp").classList.contains("on")) openPanel("#kxp");
@@ -13293,7 +13317,17 @@ canvas {
         "rgba(239,83,80,.12)",
         "#ef5350",
         `VERKAUF · ${spXN} ${unit} unter ${f.xl || "1,236"} (${fmt(f.x)})`,
-        inv ? "gilt für deine laufende Position" : "",
+        (() => {
+          // v85: Zähler – abgeschlossene Schlüsse in Folge unter der Stopp-Linie (wie in fibSig gezählt), laufende Kerze extra
+          const bpw = (168 / tf.h) * (sym.m && tf.h < 168 ? 5 / 7 : 1),
+            need = Math.max(spXN, Math.round(spXN * (spZ ? 1 : bpw))),
+            live = data[n - 1].t + tf.h * 36e5 > Date.now(),
+            last = live ? n - 2 : n - 1;
+          let k = 0;
+          for (let i = last; i > f.li && data[i].c < f.x; i--) k++;
+          const lc = live && data[n - 1].c < f.x ? " · laufende Kerze darunter" : "";
+          return `Schlüsse darunter: ${Math.min(k, need)} von ${need}${k >= need ? " → Verkauf" : ""}${lc}${inv ? " · gilt für deine Position" : ""}`;
+        })(),
       );
     }
     ctx.restore();

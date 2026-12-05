@@ -302,3 +302,4 @@ ob die neue Version läuft.
 - v82: Knopf „Nur Wertspeicher“ im Fib-Test: dieselben Fassungen nur für Bitcoin und Gold (Gold mit Twelve Data als XAU/USD, sonst PAXG; Gold mit 5 Handelstagen), je Markt Ergebnis, größter Rückgang, Halten und alle Trades (Kauf → Verkauf, Ergebnis, Grund). Kein t (nur zwei Märkte).
 - v83: Wertspeicher-Test zeigt auch Trades, die vor dem gemeinsamen Zeitraum gekauft wurden (Gold 2008–2011 fehlte in der Liste, war aber im Ergebnis).
 - v84: Neue Fassungen im Variantenvergleich und bei „Nur Wertspeicher“: Kauf an der 1,236 (Tief berührt die Linie, einmal je Fib), Stopp an der 1,618 – im Wochen- und im Tageschart.
+- v85: Regel-Zonen: Zähler in der VERKAUF-Zone („Schlüsse darunter: n von 3“, laufende Kerze extra). Wertspeicher-Test: Spalten „aus Trades vor Steuer“, „nach Steuer (30 %)“ (Privatanleger DE, Gewinne bis 1 Jahr Haltedauer versteuert, Verlustverrechnung, danach steuerfrei) und Zahl der unter 1 Jahr verkauften Trades.
