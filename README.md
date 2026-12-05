@@ -301,3 +301,4 @@ ob die neue Version läuft.
 - v80: blaue Zone an der 1,236 ↑ auch für die früheren Fibs (über den Zeitraum, in dem der Fib galt) – zeigt das Muster über die Zyklen (2024: Seitwärts unter 77.577, dann Durchbruch; 2025: Seitwärts um 109.588–117.867, Durchbruch bis 126.200, Rückfall = Top).
 - v82: Knopf „Nur Wertspeicher“ im Fib-Test: dieselben Fassungen nur für Bitcoin und Gold (Gold mit Twelve Data als XAU/USD, sonst PAXG; Gold mit 5 Handelstagen), je Markt Ergebnis, größter Rückgang, Halten und alle Trades (Kauf → Verkauf, Ergebnis, Grund). Kein t (nur zwei Märkte).
 - v83: Wertspeicher-Test zeigt auch Trades, die vor dem gemeinsamen Zeitraum gekauft wurden (Gold 2008–2011 fehlte in der Liste, war aber im Ergebnis).
+- v84: Neue Fassungen im Variantenvergleich und bei „Nur Wertspeicher“: Kauf an der 1,236 (Tief berührt die Linie, einmal je Fib), Stopp an der 1,618 – im Wochen- und im Tageschart.

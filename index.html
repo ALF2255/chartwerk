@@ -2103,7 +2103,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 83,
+  const VERSION = 84,
     VDATE = "29.11.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -6107,6 +6107,11 @@ canvas {
       // A = nach einem Boden-Kauf wird der 0,5-Verkauf erst scharf, wenn ein Schluss über der 0,65 war
       if (c > (spNB === 1 && st.bod ? f.k : f.m)) st.a5 = true;
       if (c > f.k) st.bod = false;
+      // v84 Test „Kauf an der 1,236“: Stopp an der 1,618 (f.x), Kauf einmal je Fib, sobald ein Tief die 1,236 berührt (zum Schluss dieser Kerze)
+      if (spDB && !st.db && b.l <= f.H - 1.236 * (f.H - f.L) && !sell[i] && st.xb === 0) {
+        buy[i] = "an 1,236 gekauft";
+        st.db = true;
+      }
       if (spRB && st.sb && c > f.x && !sell[i]) {
         buy[i] = `zurück über ${slTxt()}`;
         st.sb = false;
@@ -7420,6 +7425,8 @@ canvas {
         { k: "RB", tf: "1W", sl: false, rb: true, n: "Woche · 1,236 + Wiederkauf über 1,236" },
         { k: "TA", tf: "1W", sl: false, tp: 1, n: "Woche + Top-Verkauf A (an 1,236 ↑ abgewiesen)" },
         { k: "TB", tf: "1W", sl: false, tp: 2, n: "Woche + Top-Verkauf B (auch Rückfall unter 1,236 ↑)" },
+        { k: "DB", tf: "1W", sl: true, db: true, n: "Woche · Kauf an der 1,236, Stopp 1,618" },
+        { k: "DD", tf: "1D", sl: true, db: true, n: "Tag · Kauf an der 1,236, Stopp 1,618" },
       ],
       DIF = Object.fromEntries(V.map((v) => [v.k, new Map()])),
       AGG = Object.fromEntries(V.map((v) => [v.k, { better: 0, ddb: 0, tr: [] }])),
@@ -7474,7 +7481,7 @@ canvas {
               });
               fsx = { buy: FD.buy, sell, F: FD.F, nW: FD.nW };
             }
-            const o = fxOne(d, null, 5, false, v.tf, 1, v.sl, fsx, !!v.rb, v.tp || 0);
+            const o = fxOne(d, null, 5, false, v.tf, 1, v.sl, fsx, !!v.rb, v.tp || 0, !!v.db);
             R[v.k] = { o, m: wkRet(d, o.inv) };
           });
         } catch (e) {
@@ -7567,6 +7574,8 @@ canvas {
         { k: "RB", tf: "1W", sl: false, rb: true, n: "Woche + Wiederkauf über 1,236" },
         { k: "TA", tf: "1W", sl: false, tp: 1, n: "Woche + Top-Verkauf A" },
         { k: "TB", tf: "1W", sl: false, tp: 2, n: "Woche + Top-Verkauf B" },
+        { k: "DB", tf: "1W", sl: true, db: true, n: "Woche · Kauf an 1,236, Stopp 1,618" },
+        { k: "DD", tf: "1D", sl: true, db: true, n: "Tag · Kauf an 1,236, Stopp 1,618" },
       ],
       A = [];
     sm.innerHTML = "";
@@ -7624,7 +7633,7 @@ canvas {
             });
             fsx = { buy: FD.buy, sell, F: FD.F, nW: FD.nW };
           }
-          const o = fxOne(d, null, 5, false, v.tf, 1, v.sl, fsx, !!v.rb, v.tp || 0);
+          const o = fxOne(d, null, 5, false, v.tf, 1, v.sl, fsx, !!v.rb, v.tp || 0, !!v.db);
           R[v.k] = { o, d, m: wkRet(d, o.inv) };
         });
       } finally {
@@ -7697,6 +7706,7 @@ canvas {
   let FSX = null, // v75: vorgegebene Fib-Signale (Kauf Tag, Verkauf Woche) statt fibSig()
     spRB = false, // v77 Test: Wiederkauf nach Stopp-Verkauf, sobald ein Schluss wieder über der Stopp-Linie liegt
     FX_M = 0, // v82: Markt-Art im Test (0 = rund um die Uhr, 1 = Börse mit 5 Handelstagen, z. B. Gold)
+    spDB = false, // v84 Test: Kauf an der 1,236, Stopp 1,618
     spTP = 0; // v78 Test: Ausstieg am Top an der 1,236 ↑ (0 aus, 1 = abgewiesen, 2 = auch Rückfall nach Durchbruch)
   // Fib-Signale für Kerzen d mit den Einstellungen des Strategie-Knopfs (ohne Handel zu rechnen)
   function fxSig(d, tfId, nb = 1, sl = false) {
@@ -7719,8 +7729,8 @@ canvas {
       ({ data, sym, tf, spQ, spZ, spSL, spXN, spNB, spF, spS, FR, spK } = sv);
     }
   }
-  function fxOne(d, fr, mode = 5, kx = false, tfId = "1W", nb = 0, sl = false, fsx = null, rb = false, tp = 0) {
-    const sv = { data, sym, tf, spQ, spZ, spSL, spXN, spNB, spF, spS, FR, spK, spRB, spTP };
+  function fxOne(d, fr, mode = 5, kx = false, tfId = "1W", nb = 0, sl = false, fsx = null, rb = false, tp = 0, db = false) {
+    const sv = { data, sym, tf, spQ, spZ, spSL, spXN, spNB, spF, spS, FR, spK, spRB, spTP, spDB };
     data = d;
     sym = Object.assign({}, SYMS[0], { id: "TEST", m: FX_M });
     tf = TFS.find((t) => t.id === tfId);
@@ -7736,11 +7746,12 @@ canvas {
     FSX = fsx;
     spRB = rb;
     spTP = tp;
+    spDB = db;
     try {
       return spCalc(mode);
     } finally {
       FSX = null;
-      ({ data, sym, tf, spQ, spZ, spSL, spXN, spNB, spF, spS, FR, spK, spRB, spTP } = sv);
+      ({ data, sym, tf, spQ, spZ, spSL, spXN, spNB, spF, spS, FR, spK, spRB, spTP, spDB } = sv);
     }
   }
   async function fxRun() {
