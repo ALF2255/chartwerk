@@ -2103,7 +2103,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 90,
+  const VERSION = 91,
     VDATE = "29.11.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -6067,6 +6067,7 @@ canvas {
     };
     const buy = new Array(n).fill(null),
       sell = new Array(n).fill(null),
+      half = new Array(n).fill(null), // v91 Test: Hälfte an der 1,236 ↑ verkaufen (Preis der Linie)
       F = [];
     // ein Bärenmarkt-Fib Kerze für Kerze: Verkauf bei gescheiterter erster Erholung oder Bruch der 1,236, Kauf bei Rückeroberung
     // des ersten Tiefs (Boden) oder 4 Schlüssen über der 0,65 (bestätigt). Liefert true, wenn bestätigt (Fib endet).
@@ -6077,6 +6078,13 @@ canvas {
       // v78 Test „Ausstieg am Top“ an der 1,236 ↑ (Fib 0 + gleiche Ausdehnung wie die Stopp-Linie nach unten):
       // A = Hoch darüber, Wochenschluss darunter, solange die Linie nicht per Schluss durchbrochen ist → Verkauf;
       // B = zusätzlich Verkauf, wenn der Kurs nach einem Durchbruch wieder darunter schließt
+      if (spHT && !st.ht) {
+        const up = f.H + (f.L - f.x);
+        if (b.h >= up) {
+          half[i] = up;
+          st.ht = true;
+        }
+      }
       if (spTP === 3) {
         // v90 Test „Top C“ (Idee des Nutzers, Doppel-Top 2021): Hoch über das alte Hoch (Fib 0 = 100 %), dann Wochenschluss
         // wieder darunter → Verkauf
@@ -6187,7 +6195,7 @@ canvas {
         for (let i = Math.max(1, f.li + 1); i < Math.min(n, to); i++) bearStep(f, st, i);
       });
       kxCross100(cl, buy);
-      return { buy, sell, F, nW };
+      return { buy, sell, F, nW, half };
     }
     let ph = 0,
       H = -Infinity,
@@ -6238,7 +6246,7 @@ canvas {
       if (f && ph !== 2) bearStep(f, fst, i);
     }
     kxCross100(cl, buy);
-    return { buy, sell, F, nW };
+    return { buy, sell, F, nW, half };
   }
   // v70: Gleitende Durchschnitte 100/200 Tage auf beliebigen Schlusskursen (Länge wie „MA 100 T“/„MA 200 T“ umgerechnet)
   function maTage(cl, tage) {
@@ -6394,6 +6402,17 @@ canvas {
       q.part = q.fills.length / parts;
       const px = q.x != null ? (q.xp != null ? q.xp : cl[q.x]) : cl[n - 1];
       q.r = px / q.avg - 1 - 2 * FEE; // Ergebnis auf den eingesetzten Betrag
+      // v91 Test: erste Berührung der 1,236 ↑ während des Trades → Hälfte zum Linienpreis (bzw. Eröffnung, falls darüber)
+      if (FS && FS.half) {
+        const end = q.x != null ? q.x : n - 1;
+        for (let j = q.i + 1; j <= end; j++)
+          if (FS.half[j] != null) {
+            q.hx = j;
+            q.hp = Math.max(FS.half[j], data[j].o);
+            q.r = 0.5 * (q.hp / q.avg) + 0.5 * (px / q.avg) - 1 - 2 * FEE;
+            break;
+          }
+      }
     });
     // Kapitalverlauf mit Bargeld und Stück: beim Signal wird das Budget in 1 bzw. 3 gleiche Teile geteilt.
     // Vergleich: ab derselben Kerze einfach halten.
@@ -6410,9 +6429,11 @@ canvas {
       inv = new Array(n).fill(0), // v70: investiert am Ende der Kerze (für den Wochenvergleich)
       evBuy = {},
       evSell = {};
+    const evHalf = {};
     T.forEach((q) => {
       q.fills.forEach((f, k) => (evBuy[f.i] = (evBuy[f.i] || []).concat([{ q, f, first: k === 0 }])));
       if (q.x != null) evSell[q.x] = q;
+      if (q.hx != null) evHalf[q.hx] = q;
     });
     for (let i = st; i < n; i++) {
       (evBuy[i] || []).forEach(({ f, first }) => {
@@ -6421,6 +6442,10 @@ canvas {
         units += (amt * (1 - FEE)) / f.p;
         cash -= amt;
       });
+      if (evHalf[i] && units > 0 && !evSell[i]) {
+        cash += (units / 2) * evHalf[i].hp * (1 - FEE);
+        units /= 2;
+      }
       if (evSell[i]) {
         cash += units * (evSell[i].xp != null ? evSell[i].xp : cl[i]) * (1 - FEE);
         units = 0;
@@ -7446,6 +7471,7 @@ canvas {
         { k: "TA", tf: "1W", sl: false, tp: 1, n: "Woche + Top-Verkauf A (an 1,236 ↑ abgewiesen)" },
         { k: "TB", tf: "1W", sl: false, tp: 2, n: "Woche + Top-Verkauf B (auch Rückfall unter 1,236 ↑)" },
         { k: "TC", tf: "1W", sl: false, tp: 3, n: "Woche + Top C (über altes Hoch, Schluss wieder darunter)" },
+        { k: "TH", tf: "1W", sl: false, ht: true, n: "Woche + Hälfte an der 1,236 ↑ verkaufen, Rest nach Regel" },
         { k: "DB", tf: "1W", sl: true, db: true, n: "Woche · Kauf an der 1,236, Stopp 1,618" },
         { k: "DD", tf: "1D", sl: true, db: true, n: "Tag · Kauf an der 1,236, Stopp 1,618" },
       ],
@@ -7502,7 +7528,7 @@ canvas {
               });
               fsx = { buy: FD.buy, sell, F: FD.F, nW: FD.nW };
             }
-            const o = fxOne(d, null, 5, false, v.tf, 1, v.sl, fsx, !!v.rb, v.tp || 0, !!v.db);
+            const o = fxOne(d, null, 5, false, v.tf, 1, v.sl, fsx, !!v.rb, v.tp || 0, !!v.db, !!v.ht);
             R[v.k] = { o, m: wkRet(d, o.inv) };
           });
         } catch (e) {
@@ -7596,6 +7622,7 @@ canvas {
         { k: "TA", tf: "1W", sl: false, tp: 1, n: "Woche + Top-Verkauf A" },
         { k: "TB", tf: "1W", sl: false, tp: 2, n: "Woche + Top-Verkauf B" },
         { k: "TC", tf: "1W", sl: false, tp: 3, n: "Woche + Top C (Fib 0)" },
+        { k: "TH", tf: "1W", sl: false, ht: true, n: "Woche + Hälfte an 1,236 ↑" },
         { k: "DB", tf: "1W", sl: true, db: true, n: "Woche · Kauf an 1,236, Stopp 1,618" },
         { k: "DD", tf: "1D", sl: true, db: true, n: "Tag · Kauf an 1,236, Stopp 1,618" },
       ],
@@ -7656,7 +7683,7 @@ canvas {
             });
             fsx = { buy: FD.buy, sell, F: FD.F, nW: FD.nW };
           }
-          const o = fxOne(d, null, 5, false, v.tf, 1, v.sl, fsx, !!v.rb, v.tp || 0, !!v.db);
+          const o = fxOne(d, null, 5, false, v.tf, 1, v.sl, fsx, !!v.rb, v.tp || 0, !!v.db, !!v.ht);
           R[v.k] = { o, d, m: wkRet(d, o.inv) };
         });
       } finally {
@@ -7719,7 +7746,7 @@ canvas {
             (q) =>
               `<tr><td>${q.v.n}</td><td class="${q.v.k !== "W1" ? (q.c.r >= rows[0].c.r ? "up" : "dn") : ""}"><b>${p1(q.c.r)}</b></td><td>${p1(q.c.dd)}</td><td>${q.T.length}</td><td>${p1(q.pre)}</td><td class="${q.v.k !== "W1" ? (q.post >= rows[0].post ? "up" : "dn") : ""}"><b>${p1(q.post)}</b></td><td>${q.nk}</td><td style="text-align:left;white-space:normal;min-width:320px">${q.T.map(
                 (t) =>
-                  `${q.d[t.i].t < t0 ? "(vor Zeitraum) " : ""}${dt(q.d[t.i].t)}${t.lb ? " (" + esc(t.lb) + ")" : ""} → ${t.x != null ? dt(q.d[t.x].t) + (t.why ? " (" + esc(t.why) + ")" : "") : "offen"} <b class="${(t.r ?? 0) >= 0 ? "up" : "dn"}">${p1(t.r)}</b>`,
+                  `${q.d[t.i].t < t0 ? "(vor Zeitraum) " : ""}${dt(q.d[t.i].t)}${t.lb ? " (" + esc(t.lb) + ")" : ""} → ${t.x != null ? dt(q.d[t.x].t) + (t.why ? " (" + esc(t.why) + ")" : "") : "offen"} ${t.hx != null ? ` (Hälfte ${dt(q.d[t.hx].t)} bei ${fmt(t.hp)})` : ""} <b class="${(t.r ?? 0) >= 0 ? "up" : "dn"}">${p1(t.r)}</b>`,
               ).join(" · ")}</td></tr>`,
           )
           .join("") +
@@ -7752,6 +7779,7 @@ canvas {
   let FSX = null, // v75: vorgegebene Fib-Signale (Kauf Tag, Verkauf Woche) statt fibSig()
     spRB = false, // v77 Test: Wiederkauf nach Stopp-Verkauf, sobald ein Schluss wieder über der Stopp-Linie liegt
     FX_M = 0, // v82: Markt-Art im Test (0 = rund um die Uhr, 1 = Börse mit 5 Handelstagen, z. B. Gold)
+    spHT = false, // v91 Test: Hälfte an der 1,236 ↑
     spDB = false, // v84 Test: Kauf an der 1,236, Stopp 1,618
     spTP = 0; // v78 Test: Ausstieg am Top an der 1,236 ↑ (0 aus, 1 = abgewiesen, 2 = auch Rückfall nach Durchbruch)
   // Fib-Signale für Kerzen d mit den Einstellungen des Strategie-Knopfs (ohne Handel zu rechnen)
@@ -7775,8 +7803,8 @@ canvas {
       ({ data, sym, tf, spQ, spZ, spSL, spXN, spNB, spF, spS, FR, spK } = sv);
     }
   }
-  function fxOne(d, fr, mode = 5, kx = false, tfId = "1W", nb = 0, sl = false, fsx = null, rb = false, tp = 0, db = false) {
-    const sv = { data, sym, tf, spQ, spZ, spSL, spXN, spNB, spF, spS, FR, spK, spRB, spTP, spDB };
+  function fxOne(d, fr, mode = 5, kx = false, tfId = "1W", nb = 0, sl = false, fsx = null, rb = false, tp = 0, db = false, ht = false) {
+    const sv = { data, sym, tf, spQ, spZ, spSL, spXN, spNB, spF, spS, FR, spK, spRB, spTP, spDB, spHT };
     data = d;
     sym = Object.assign({}, SYMS[0], { id: "TEST", m: FX_M });
     tf = TFS.find((t) => t.id === tfId);
@@ -7793,11 +7821,12 @@ canvas {
     spRB = rb;
     spTP = tp;
     spDB = db;
+    spHT = ht;
     try {
       return spCalc(mode);
     } finally {
       FSX = null;
-      ({ data, sym, tf, spQ, spZ, spSL, spXN, spNB, spF, spS, FR, spK, spRB, spTP, spDB } = sv);
+      ({ data, sym, tf, spQ, spZ, spSL, spXN, spNB, spF, spS, FR, spK, spRB, spTP, spDB, spHT } = sv);
     }
   }
   async function fxRun() {
