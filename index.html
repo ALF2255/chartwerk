@@ -2103,7 +2103,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 82,
+  const VERSION = 83,
     VDATE = "29.11.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -7653,7 +7653,7 @@ canvas {
         H = curve((k) => hold.get(k));
       const rows = V.map((v) => {
         const c = curve((k) => R[v.k].m.get(k)),
-          T = R[v.k].o.T.filter((q) => R[v.k].d[q.i].t >= t0);
+          T = R[v.k].o.T.filter((q) => R[v.k].d[q.i].t >= t0 || q.x == null || R[v.k].d[q.x].t >= t0);
         return { v, c, T, d: R[v.k].d };
       });
       sum += `<p><b>${s.name}</b> (${src || "Binance"}, ${dt(t0)} bis heute, ${ks.length} Wochen) · Halten ${p1(H.r)}, größter Rückgang ${p1(H.dd)}</p>`;
@@ -7664,7 +7664,7 @@ canvas {
             (q) =>
               `<tr><td>${q.v.n}</td><td class="${q.v.k !== "W1" ? (q.c.r >= rows[0].c.r ? "up" : "dn") : ""}"><b>${p1(q.c.r)}</b></td><td>${p1(q.c.dd)}</td><td>${q.T.length}</td><td style="text-align:left;white-space:normal;min-width:320px">${q.T.map(
                 (t) =>
-                  `${dt(q.d[t.i].t)}${t.lb ? " (" + esc(t.lb) + ")" : ""} → ${t.x != null ? dt(q.d[t.x].t) + (t.why ? " (" + esc(t.why) + ")" : "") : "offen"} <b class="${(t.r ?? 0) >= 0 ? "up" : "dn"}">${p1(t.r)}</b>`,
+                  `${q.d[t.i].t < t0 ? "(vor Zeitraum) " : ""}${dt(q.d[t.i].t)}${t.lb ? " (" + esc(t.lb) + ")" : ""} → ${t.x != null ? dt(q.d[t.x].t) + (t.why ? " (" + esc(t.why) + ")" : "") : "offen"} <b class="${(t.r ?? 0) >= 0 ? "up" : "dn"}">${p1(t.r)}</b>`,
               ).join(" · ")}</td></tr>`,
           )
           .join("") +
@@ -7673,7 +7673,7 @@ canvas {
     sm.innerHTML = sum + `<p class="m">Nur zwei Märkte und wenige Zyklen – zeigt, wie sich jede Fassung bei Wertspeichern verhält, ist aber kein statistischer Beleg.</p>`;
     el.innerHTML = html;
     $("#kxn").innerHTML =
-      `<p class="m" style="margin-top:8px">Gleiche Regeln wie „Varianten vergleichen“ (★ Fib: Zickzack, Zyklus, 3 Wochen, Nach Boden A; Gold mit 5 Handelstagen je Woche). Ergebnis und größter Rückgang aus den Wochenerträgen im gemeinsamen Zeitraum aller Fassungen, nach 0,1 % Gebühr je Kauf und Verkauf. Trades: nur die, die im gemeinsamen Zeitraum beginnen; Ergebnis je Trade nach Gebühren, „offen“ = zum letzten Kurs. Gold: mit Twelve-Data-Schlüssel XAU/USD (lange Geschichte), sonst PAXG von Binance (ab 2019). Nur Rückblick – keine Anlageberatung.</p>`;
+      `<p class="m" style="margin-top:8px">Gleiche Regeln wie „Varianten vergleichen“ (★ Fib: Zickzack, Zyklus, 3 Wochen, Nach Boden A; Gold mit 5 Handelstagen je Woche). Ergebnis und größter Rückgang aus den Wochenerträgen im gemeinsamen Zeitraum aller Fassungen, nach 0,1 % Gebühr je Kauf und Verkauf. Trades: alle, die im gemeinsamen Zeitraum offen waren („vor Zeitraum“ = schon vorher gekauft); Ergebnis je Trade nach Gebühren, „offen“ = zum letzten Kurs. Gold: mit Twelve-Data-Schlüssel XAU/USD (lange Geschichte), sonst PAXG von Binance (ab 2019). Nur Rückblick – keine Anlageberatung.</p>`;
   }
   $("#fdw").onclick = () => {
     if (!$("#kxp").classList.contains("on")) openPanel("#kxp");
