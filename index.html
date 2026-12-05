@@ -1551,6 +1551,15 @@ canvas {
   min-width: 0;
   text-transform: uppercase;
 }
+/* v73: selten genutzte Anzeigen und Tests stecken unter „Weitere ▾“ */
+.bar:not(.more) .ic.mv {
+  display: none !important;
+}
+#moreb b {
+  font-weight: 600;
+  color: var(--acc);
+  margin-left: 4px;
+}
 /* v57: Anordnung wie TradingView am Handy – Stift unten, Favoriten-Leiste rechts am Chart, Werkzeug-Menü mit Reitern */
 .tb.mob,
 #favbar {
@@ -1843,6 +1852,7 @@ canvas {
   <button class="chip ic" id="dvs" title="Divergenzen aus RSI oder MACD" style="padding:0 10px">Div: RSI</button>
   <button class="chip ic" id="cmpb" title="Aktuelle Einstellung (MACD-Signale, Divergenzen) für alle Märkte durchrechnen" style="padding:0 10px">Vergleich alle Märkte</button>
   <button class="chip ic" id="gpb" aria-pressed="false" title="Kurslücken übers Wochenende (wie an der Börse): offene Lücken als Zonen und wie oft sie geschlossen werden">Gaps</button>
+  <button class="chip" id="moreb" aria-expanded="false" title="Selten genutzte Anzeigen und Tests ein- oder ausblenden">Weitere ▾</button>
   <button class="chip" id="fit" title="Ansicht zurücksetzen (Taste R)">↺ Ansicht</button></div>
  </div>
  <nav class="tools" aria-label="Zeichenwerkzeuge">
@@ -2092,7 +2102,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 72,
+  const VERSION = 73,
     VDATE = "29.11.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -9277,9 +9287,12 @@ canvas {
   // darunter eingerückt die zugehörigen Einstellungs-Knöpfe (Signale, Ausstieg, TF, Zahnrad, Vergleich …)
   function indMenu() {
     const names = Object.fromEntries(IND);
-    return [...document.querySelectorAll(".bar .ic")]
+    const more = $(".bar").classList.contains("more");
+    return (
+      [...document.querySelectorAll(".bar .ic")]
       .map((c) => {
         if (c.style.display === "none") return "";
+        if (!more && c.classList.contains("mv")) return "";
         const id = c.id;
         if (names[id]) {
           const on = c.getAttribute("aria-pressed") === "true";
@@ -9288,11 +9301,17 @@ canvas {
         const t = c.textContent.trim() || c.getAttribute("aria-label") || c.title;
         return `<button class="sub" data-ind="${id}">${esc(t)}</button>`;
       })
-      .join("");
+      .join("") + `<button data-more="1"><u></u>${esc($("#moreb").textContent)}</button>`
+    );
   }
   $("#pkm").addEventListener("click", (e) => {
     const b = e.target.closest("button");
     if (!b) return;
+    if (b.dataset.more) {
+      $("#moreb").click();
+      $("#pkm").innerHTML = indMenu();
+      return;
+    }
     if (b.dataset.ind) {
       const c = $("#" + b.dataset.ind),
         open0 = document.querySelectorAll(".panel.on").length;
@@ -11392,6 +11411,39 @@ canvas {
     const b = e.target.closest(".csvb");
     if (b) panelCSV(b.dataset.p);
   });
+  // v73: Aufräumen – Anzeigen ohne belegten Nutzen und die Tests stecken unter „Weitere ▾“ (Wunsch des Nutzers 05.12.).
+  // Nur ausgeblendet, nicht gelöscht; eingeschaltete versteckte Anzeigen werden am Knopf mitgezählt.
+  (function moreMenu() {
+    const MV = ["ma", "emb", "ems", "rsib", "dvb", "dvs", "pib", "hrb", "mwb", "kxb", "fxb", "spc", "pgtb", "cmpb"],
+      bar = $(".bar"),
+      btn = $("#moreb");
+    MV.forEach((id) => {
+      const c = $("#" + id);
+      if (c) c.classList.add("mv");
+    });
+    let on = false;
+    try {
+      on = localStorage.getItem("chartwerk:more") === "1";
+    } catch (e) {}
+    const upd = () => {
+      bar.classList.toggle("more", on);
+      btn.setAttribute("aria-expanded", on);
+      const n = MV.filter((id) => {
+        const c = $("#" + id);
+        return c && c.style.display !== "none" && c.getAttribute("aria-pressed") === "true";
+      }).length;
+      btn.innerHTML = on ? "Weniger ▴" : "Weitere ▾" + (n ? `<b>${n} an</b>` : "");
+    };
+    btn.onclick = () => {
+      on = !on;
+      try {
+        localStorage.setItem("chartwerk:more", on ? "1" : "0");
+      } catch (e) {}
+      upd();
+    };
+    new MutationObserver(upd).observe(bar, { subtree: true, attributes: true, attributeFilter: ["aria-pressed", "style"] });
+    upd();
+  })();
   $("#swatches").onclick = (e) => {
     if (e.target.closest("#colbtn,#lsbtn")) {
       if (openPanel("#colp")) penUI();

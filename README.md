@@ -285,3 +285,6 @@ ob die neue Version läuft.
 
 ## MACD-Kauf nachprüfen (v72)
 - Knopf „MACD-Kauf nachprüfen“ im Fenster „Vergleich alle Märkte“ (neben „Alle Strategien durchspielen“): Regel wie gefunden (Tag, MACD 12/26, Kauf bei MACD-Linie über 0, Verkauf unter 0, nur Käufe, 0,1 % Gebühr, keine Notbremse) an 54 Coins. Ertrag je Kalenderwoche über die Coins gemittelt, t über die Wochen (Hälften); dazu „Timing gegen Halten“ (gegen gleich hohen Dauer-Anteil) und zum Vergleich die alte Zählung über alle Trades. Gruppen: nur BTC, BTC/ETH/SOL/ZEC, 50 andere, alle. Zufallstest mit gemeinsam laufenden Coins: Wochen-t ruhig, alte Zählung bis −6,5.
+
+## Aufgeräumt: „Weitere ▾“ (v73)
+- Unter „Weitere ▾“ (aufklappbar, gemerkt in `chartwerk:more`, am Handy unten im Menü „Indikatoren“): MA 20/50, EMA 12 (+ Einstellungen), RSI, Divergenzen (+ Div-Quelle), Pi Cycle, Hash Ribbons, Marktwetten und alle Tests (Kreuzungs-, Fib-, Prognose-Test, Spot-Check, Vergleich alle Märkte). Vorne bleiben u. a. ★ Fib, MACD-Kauf, MA 100/200 T, Zickzack, MACD, Prognose, Trend, Zonen, Szenarien, Gaps, Liquidationen, Zyklus, Hoch/Tief-Wetten, Spot. Am Knopf steht, wie viele versteckte Anzeigen noch eingeschaltet sind.
