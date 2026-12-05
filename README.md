@@ -288,3 +288,6 @@ ob die neue Version läuft.
 
 ## Aufgeräumt: „Weitere ▾“ (v73)
 - Unter „Weitere ▾“ (aufklappbar, gemerkt in `chartwerk:more`, am Handy unten im Menü „Indikatoren“): MA 20/50, EMA 12 (+ Einstellungen), RSI, Divergenzen (+ Div-Quelle), Pi Cycle, Hash Ribbons, Marktwetten und alle Tests (Kreuzungs-, Fib-, Prognose-Test, Spot-Check, Vergleich alle Märkte). Vorne bleiben u. a. ★ Fib, MACD-Kauf, MA 100/200 T, Zickzack, MACD, Prognose, Trend, Zonen, Szenarien, Gaps, Liquidationen, Zyklus, Hoch/Tief-Wetten, Spot. Am Knopf steht, wie viele versteckte Anzeigen noch eingeschaltet sind.
+
+## ★ Fib: Tag gegen Woche, Stopp 1,236 gegen 1,618 (v74)
+- Knopf „Tag gegen Woche“ im Fib-Test-Fenster: ★ Fib mit den Einstellungen des Strategie-Knopfs (Zickzack, Zyklus, 3 Wochen, Nach Boden A) in vier Fassungen – Woche 1,236 (Grundlage), Woche 1,618, Tag 1,236, Tag 1,618 – an 54 Coins im gemeinsamen Zeitraum. Je Fassung: besser als Grundlage / Rückgang kleiner (Anzahl Coins), Trades, t Woche für Woche (über die Coins gemittelt) mit Hälften, BTC einzeln; dazu Tabelle je Coin. Zufallstest (Tag und Woche aus denselben Zufallskursen) ruhig.

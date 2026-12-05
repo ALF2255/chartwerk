@@ -1976,7 +1976,7 @@ canvas {
   <div class="cmpwipe">Tabelle seitlich wischen für weitere Spalten →</div>
   <div id="kxt" style="overflow-x:auto"></div>
   <div id="kxn" class="m" style="font-size:12px;margin-top:8px"></div>
-  <div class="prow"><button class="chip" id="kxre">Neu rechnen</button><button class="chip csvb" data-p="kxp" title="Ergebnis als CSV-Datei speichern (Excel, Numbers, Google Sheets)">CSV</button><button class="chip pri" id="kxok">Fertig</button></div>
+  <div class="prow"><button class="chip" id="kxre">Neu rechnen</button><button class="chip" id="fdb" title="★ Fib im Tageschart gegen Wochenchart, 54 Coins, Woche für Woche verglichen">Tag gegen Woche</button><button class="chip csvb" data-p="kxp" title="Ergebnis als CSV-Datei speichern (Excel, Numbers, Google Sheets)">CSV</button><button class="chip pri" id="kxok">Fertig</button></div>
  </div>
  <div class="panel" id="spp" role="dialog" aria-label="Spot-Check">
   <h2 id="sph">Spot-Check</h2>
@@ -2102,7 +2102,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 73,
+  const VERSION = 74,
     VDATE = "29.11.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -7360,6 +7360,142 @@ canvas {
     if (openPanel("#kxp")) kxRun();
   };
   $("#kxok").onclick = () => $("#kxp").classList.remove("on");
+  // ===== v74: ★ Fib im Tageschart gegen Wochenchart =====
+  // Gleiche Einstellungen wie der Strategie-Knopf ★ Fib (Zickzack, Zyklus, Stopp 1,236, 3 Wochen, Nach Boden A), einmal auf
+  // Wochen-, einmal auf Tageskerzen. Vergleich je Kalenderwoche: Ertrag Tag minus Ertrag Woche (log, nach Gebühren), über die
+  // Coins gemittelt, t über die Wochen. Nur Wochen, in denen beide Fassungen Daten haben.
+  async function fdRun() {
+    if (kxBusy || ssBusy || cmpBusy) return;
+    kxBusy = true;
+    $("#kxh").textContent = "★ Fib: Tag gegen Woche, Stopp 1,236 gegen 1,618";
+    const el = $("#kxt"),
+      sm = $("#kxs"),
+      host = bnHost || "https://data-api.binance.vision",
+      WK = (t) => Math.floor((t + 3 * 864e5) / 6048e5),
+      p1 = (v) => (v == null ? "–" : (v >= 0 ? "+" : "") + Math.round(v * 100).toLocaleString("de-DE") + " %"),
+      // Fassungen: Zeitrahmen + Stopp-Linie; Grundlage = Woche 1,236 (so getestet)
+      V = [
+        { k: "W1", tf: "1W", sl: false, n: "Woche · 1,236 (bisher)" },
+        { k: "W6", tf: "1W", sl: true, n: "Woche · 1,618" },
+        { k: "D1", tf: "1D", sl: false, n: "Tag · 1,236" },
+        { k: "D6", tf: "1D", sl: true, n: "Tag · 1,618" },
+      ],
+      DIF = Object.fromEntries(V.map((v) => [v.k, new Map()])),
+      AGG = Object.fromEntries(V.map((v) => [v.k, { better: 0, ddb: 0, tr: [] }])),
+      rows = [];
+    sm.innerHTML = "";
+    $("#kxn").innerHTML = "";
+    const wkRet = (d, inv) => {
+      const M = new Map();
+      for (let i = 1; i < d.length - 2; i++) {
+        const r = Math.log(d[i + 1].c / d[i].c);
+        if (!isFinite(r)) continue;
+        const k = WK(d[i + 1].t);
+        M.set(k, (M.get(k) || 0) + inv[i] * r - Math.abs(inv[i] - inv[i - 1]) * FEE);
+      }
+      return M;
+    };
+    try {
+      let k = 0;
+      for (const id of KX_COINS) {
+        k++;
+        el.innerHTML = `<p class="m">Lade und rechne … ${k} von ${KX_COINS.length} (${id})</p>`;
+        await new Promise((r) => setTimeout(r, 0));
+        let dw = kxD[id],
+          dd = null;
+        if (!dw)
+          try {
+            const a = await getJSON(`${host}/api/v3/klines?symbol=${id}USDT&interval=1w&limit=1000`, 12000);
+            dw = kxD[id] = Array.isArray(a) ? a.map(kBar) : [];
+          } catch (e) {
+            dw = [];
+          }
+        try {
+          dd = await cmpFetch({ id: "MK" + id, name: id, bn: id + "USDT" }, TFS.find((t) => t.id === "1D"));
+        } catch (e) {}
+        if (!dw || dw.length < 60 || !dd || dd.length < 400) continue;
+        const R = {};
+        try {
+          V.forEach((v) => {
+            const d = v.tf === "1W" ? dw : dd,
+              o = fxOne(d, null, 5, false, v.tf, 1, v.sl);
+            R[v.k] = { o, m: wkRet(d, o.inv) };
+          });
+        } catch (e) {
+          continue;
+        }
+        // gemeinsame Wochen aller Fassungen
+        const ks = [...R.W1.m.keys()].filter((wk) => V.every((v) => R[v.k].m.has(wk)));
+        if (!ks.length) continue;
+        const row = { id, nW: ks.length };
+        V.forEach((v) => {
+          const tot = ks.reduce((a, wk) => a + R[v.k].m.get(wk), 0);
+          row[v.k] = { r: Math.exp(tot) - 1, dd: R[v.k].o.dd, n: R[v.k].o.T.length };
+          ks.forEach((wk) => (DIF[v.k].get(wk) || DIF[v.k].set(wk, []).get(wk)).push({ id, x: R[v.k].m.get(wk) - R.W1.m.get(wk) }));
+        });
+        V.forEach((v) => {
+          if (row[v.k].r > row.W1.r + 1e-9) AGG[v.k].better++;
+          if (row[v.k].dd > row.W1.dd + 1e-9) AGG[v.k].ddb++;
+          AGG[v.k].tr.push(row[v.k].n);
+        });
+        rows.push(row);
+      }
+    } finally {
+      kxBusy = false;
+    }
+    if (rows.length < 3) {
+      el.innerHTML = '<p class="m">Zu wenige Kurse geladen – ist Chartwerk online?</p>';
+      return;
+    }
+    const tS = (A) => {
+        const m = A.reduce((x, y) => x + y, 0) / Math.max(1, A.length),
+          v = A.reduce((x, y) => x + (y - m) ** 2, 0) / Math.max(1, A.length - 1);
+        return { m, t: A.length > 2 && v > 0 ? m / Math.sqrt(v / A.length) : 0 };
+      },
+      ser = (k2, filt, min) =>
+        [...DIF[k2].keys()]
+          .sort((a, b) => a - b)
+          .map((wk) => DIF[k2].get(wk).filter((q) => filt(q.id)))
+          .filter((a) => a.length >= min)
+          .map((a) => a.reduce((x, q) => x + q.x, 0) / a.length),
+      stat = (A) => ({ T: tS(A), H: [tS(A.slice(0, A.length >> 1)).t, tS(A.slice(A.length >> 1)).t], n: A.length }),
+      med = (A) => {
+        const b = A.slice().sort((x, y) => x - y);
+        return b.length ? b[Math.floor(b.length / 2)] : 0;
+      },
+      urt = (o) =>
+        o.T.t >= EDGE_T && o.H[0] > 0 && o.H[1] > 0
+          ? "<b class='up'>besser ✓</b>"
+          : o.T.t <= -EDGE_T && o.H[0] < 0 && o.H[1] < 0
+            ? "<b class='dn'>schlechter ✓</b>"
+            : "kein sicherer Unterschied",
+      B = rows.find((r) => r.id === "BTC"),
+      N = rows.length;
+    sm.innerHTML =
+      `<p><b>${N} Coins</b>, ★ Fib mit deinen Einstellungen (Zickzack, Zyklus, 3 Wochen, Nach Boden A), gleicher Zeitraum je Coin. Verglichen wird jede Fassung mit „Woche · 1,236“ (so getestet), Woche für Woche über die Coins gemittelt.</p>` +
+      `<table class="cmpt"><tr><th>Fassung</th><th>besser als bisher</th><th>Rückgang kleiner</th><th>Trades je Coin (Median)</th><th>t alle Coins</th><th>Hälften</th><th>Urteil</th><th>t nur BTC</th><th>BTC Ergebnis</th><th>BTC Rückgang</th><th>BTC Trades</th></tr>` +
+      V.map((v) => {
+        const A = v.k === "W1" ? null : stat(ser(v.k, () => true, 5)),
+          Bt = v.k === "W1" ? null : stat(ser(v.k, (id) => id === "BTC", 1));
+        return `<tr><td>${v.n}</td><td>${v.k === "W1" ? "–" : AGG[v.k].better + " von " + N}</td><td>${v.k === "W1" ? "–" : AGG[v.k].ddb + " von " + N}</td><td>${med(AGG[v.k].tr)}</td><td>${A ? "<b>" + tFmt(A.T.t) + "</b>" : "–"}</td><td>${A ? tFmt(A.H[0]) + " / " + tFmt(A.H[1]) : "–"}</td><td>${A ? urt(A) : "Grundlage"}</td><td>${Bt ? tFmt(Bt.T.t) + " (" + tFmt(Bt.H[0]) + " / " + tFmt(Bt.H[1]) + ")" : "–"}</td><td>${B ? p1(B[v.k].r) : "–"}</td><td>${B ? p1(B[v.k].dd) : "–"}</td><td>${B ? B[v.k].n : "–"}</td></tr>`;
+      }).join("") +
+      `</table>`;
+    el.innerHTML =
+      `<p class="m" style="margin-top:10px"><b>Je Coin</b> (Ergebnis im gemeinsamen Zeitraum · größter Rückgang)</p><table class="cmpt"><tr><th>Coin</th><th>Wochen</th>${V.map((v) => `<th>${v.n}</th>`).join("")}</tr>` +
+      rows
+        .map(
+          (r) =>
+            `<tr><td>${r.id}</td><td>${r.nW}</td>${V.map((v) => `<td class="${v.k !== "W1" ? (r[v.k].r >= r.W1.r ? "up" : "dn") : ""}">${p1(r[v.k].r)} · ${p1(r[v.k].dd)}</td>`).join("")}</tr>`,
+        )
+        .join("") +
+      `</table>`;
+    $("#kxn").innerHTML =
+      `<p class="m" style="margin-top:8px">Tages- und Wochenkerzen von Binance (gegen USDT). Im Tageschart gelten dieselben Fib-Größen (Zyklus), die Fristen zählen Tage: Boden-Kauf schon bei einem Tagesschluss über Fib 1, bestätigt nach 28 Tagen über 0,65, Stopp nach 21 Tagen unter der Stopp-Linie. Ergebnis nach 0,1 % Gebühr je Kauf und Verkauf, nur Wochen, in denen alle vier Fassungen Daten haben. t: Unterschied der Wochenerträge zur Grundlage, je Woche über die Coins gemittelt (mind. 5 Coins), t über die Wochen; Urteil ab t ≥ ${tFmt(EDGE_T)} mit beiden Hälften in dieselbe Richtung. Vier Fassungen = mehrere Vergleiche, einzelne knappe Treffer mit Vorsicht lesen. Nur Rückblick – keine Anlageberatung.</p>`;
+  }
+  $("#fdb").onclick = () => {
+    if (!$("#kxp").classList.contains("on")) openPanel("#kxp");
+    fdRun();
+  };
 
   // ===== Fib-Test: die eingebaute ★-Fib-Regel mit den festen Einstellungen des Nutzers über viele Coins =====
   // Woche · Fibs vom Zickzack · Fib-Größe Zyklus · Stopp-Linie 1,236 · 3 Wochenschlüsse · ohne 200 T · Nach Boden wie bisher.
@@ -7371,16 +7507,16 @@ canvas {
     { m: 0.55, k: 0.7, sl: 1.3 },
     { m: 0.6, k: 0.75, sl: 1.38 },
   ];
-  function fxOne(d, fr, mode = 5, kx = false) {
+  function fxOne(d, fr, mode = 5, kx = false, tfId = "1W", nb = 0, sl = false) {
     const sv = { data, sym, tf, spQ, spZ, spSL, spXN, spNB, spF, spS, FR, spK };
     data = d;
     sym = Object.assign({}, SYMS[0], { id: "TEST", m: 0 });
-    tf = TFS.find((t) => t.id === "1W");
+    tf = TFS.find((t) => t.id === tfId);
     spQ = false;
     spZ = false;
-    spSL = false;
+    spSL = sl;
     spXN = 3;
-    spNB = 0;
+    spNB = nb;
     spF = false;
     spS = 0;
     FR = fr;
