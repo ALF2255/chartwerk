@@ -304,3 +304,4 @@ ob die neue Version läuft.
 - v84: Neue Fassungen im Variantenvergleich und bei „Nur Wertspeicher“: Kauf an der 1,236 (Tief berührt die Linie, einmal je Fib), Stopp an der 1,618 – im Wochen- und im Tageschart.
 - v85: Regel-Zonen: Zähler in der VERKAUF-Zone („Schlüsse darunter: n von 3“, laufende Kerze extra). Wertspeicher-Test: Spalten „aus Trades vor Steuer“, „nach Steuer (30 %)“ (Privatanleger DE, Gewinne bis 1 Jahr Haltedauer versteuert, Verlustverrechnung, danach steuerfrei) und Zahl der unter 1 Jahr verkauften Trades.
 - v86: Schalter „Tage H/T“ (auch im Indikator-Menü): gestrichelte Linien Hoch → Tief (rot) und Tief → Hoch (grün) mit Tagen und Prozent, aus den ★ Fib-Zyklen (Hoch = Fib-Hoch, Tief = tiefstes Tief bis zum nächsten Fib); unten rechts Ø Tage beider Richtungen und Tage seit dem letzten Wendepunkt.
+- v87: „Tage H/T“ zeigt beim letzten Fib auch ein neues Hoch, das noch keinen eigenen Fib hat (z. B. ZEC 1.698), und das bisherige Tief danach.
