@@ -2103,7 +2103,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 88,
+  const VERSION = 89,
     VDATE = "29.11.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -8340,7 +8340,7 @@ canvas {
       M = T ? macdUp(T) : macdOf(data.map((b) => b.c)),
       MS = msSignals(T ? M.c : M, T),
       MC = T ? macdOf(data.map((b) => b.c)) : M;
-    IN = { rsi: R.r, rsig: R.s, m: M.m, g: M.g, h: M.h, T, ms: MS, dv: dvCalc(R.r, MC), sp: showSP ? spCalc(spM) : null, rz: showRZ ? spCalc(5) : null, sw: showSW ? swFilt(swCalc(), swMin / 100) : null };
+    IN = { rsi: R.r, rsig: R.s, m: M.m, g: M.g, h: M.h, T, ms: MS, dv: dvCalc(R.r, MC), sp: showSP ? spCalc(spM) : null, rz: showRZ ? spCalc(5) : null, ...(showSW ? (() => { const P = swCalc(); return { sw: swFilt(P, swMin / 100), swA: P }; })() : { sw: null, swA: null }) };
   }
   // empfohlene Einstellung der eigenen Fib-Methode (Spot-Check 29.11.: BTC, ETH, Gold, ZEC)
   const REC = [
@@ -13313,7 +13313,73 @@ canvas {
         pc = Math.round((b.p / a.p - 1) * 100),
         isDn = a.k === "H",
         last = j === P.length - 1;
-      (isDn ? down : up).push({ d, pc, last });
+      // v89: Abschnitte innerhalb der großen Bewegung (aus allen Wendepunkten): Zahl der Abstiege bzw. Anstiege
+      let legs = null;
+      if (swMin > 0 && b.i > a.i) {
+        // feiner Zickzack innerhalb der Bewegung: Wende ab halber Filterschwelle (ab 30 % → 15 %, ab 50 % → 25 %)
+        const th = swMin / 200,
+          A = [a];
+        let dn = isDn,
+          ex = a.i;
+        for (let i = a.i + 1; i <= b.i; i++) {
+          const q = data[i];
+          if (dn) {
+            if (q.l < data[ex].l) ex = i;
+            else if (q.h >= data[ex].l * (1 + th) && ex !== A[A.length - 1].i) {
+              A.push({ k: "T", i: ex, p: data[ex].l, t: data[ex].t });
+              dn = false;
+              ex = i;
+            }
+          } else {
+            if (q.h > data[ex].h) ex = i;
+            else if (q.l <= data[ex].h * (1 - th) && ex !== A[A.length - 1].i) {
+              A.push({ k: "H", i: ex, p: data[ex].h, t: data[ex].t });
+              dn = true;
+              ex = i;
+            }
+          }
+        }
+        const z = A[A.length - 1];
+        if (z.k === b.k) A[A.length - 1] = b;
+        else A.push(b);
+        legs = [];
+        for (let k = 1; k < A.length; k++) if ((A[k - 1].k === "H") === isDn && A[k].k !== A[k - 1].k) legs.push([A[k - 1], A[k]]);
+      }
+      (isDn ? down : up).push({ d, pc, last, n: legs ? legs.length : null });
+      if (legs && legs.length > 1 && legs.length <= 6 && !(b.i < i0 || a.i > i1)) {
+        ctx.save();
+        ctx.font = '10px "IBM Plex Sans",system-ui';
+        ctx.textBaseline = "middle";
+        legs.forEach(([u, v], k) => {
+          const xu = x(u.i) + view.bw / 2,
+            xv = x(v.i) + view.bw / 2,
+            yu = y(u.p),
+            yv = y(v.p),
+            c2 = isDn ? "#ef9a9a" : "#80cbc4";
+          ctx.strokeStyle = c2;
+          ctx.lineWidth = 1;
+          ctx.globalAlpha = 0.9;
+          ctx.setLineDash([2, 3]);
+          ctx.beginPath();
+          ctx.moveTo(xu, yu);
+          ctx.lineTo(xv, yv);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.globalAlpha = 1;
+          const lt = `${isDn ? "Abstieg" : "Anstieg"} ${k + 1} · ${Math.round((v.p / u.p - 1) * 100)} % · ${days(u, v)} T`,
+            lw = ctx.measureText(lt).width + 8,
+            lx = Math.min(w - lw - 4, Math.max(4, xv + 6)),
+            ly = Math.max(TOP + 10, Math.min(bot - 30, yv + (isDn ? 12 : -12)));
+          ctx.fillStyle = "rgba(19,23,34,.85)";
+          ctx.fillRect(lx, ly - 8, lw, 16);
+          ctx.fillStyle = c2;
+          ctx.textAlign = "left";
+          ctx.fillText(lt, lx + 4, ly);
+        });
+        ctx.restore();
+        ctx.font = '600 11px "IBM Plex Sans",system-ui';
+        ctx.textAlign = "center";
+      }
       if (b.i < i0 || a.i > i1) continue;
       const xa = x(a.i) + view.bw / 2,
         xb = x(b.i) + view.bw / 2,
@@ -13333,7 +13399,8 @@ canvas {
       const tx = (xa + xb) / 2,
         ty = Math.max(TOP + 14, Math.min(bot - 20, (ya + yb) / 2)),
         t1 = `${d.toLocaleString("de-DE")} Tage`,
-        t2 = `${pc > 0 ? "+" : ""}${pc.toLocaleString("de-DE")} %${last && b.open ? " · bisher" : ""}`,
+        nL = (isDn ? down : up)[(isDn ? down : up).length - 1].n,
+        t2 = `${pc > 0 ? "+" : ""}${pc.toLocaleString("de-DE")} %${nL ? ` · ${nL} ${isDn ? (nL === 1 ? "Abstieg" : "Abstiege") : nL === 1 ? "Anstieg" : "Anstiege"}` : ""}${last && b.open ? " · bisher" : ""}`,
         tw = Math.max(ctx.measureText(t1).width, ctx.measureText(t2).width) + 10;
       ctx.fillStyle = "rgba(19,23,34,.85)";
       ctx.fillRect(tx - tw / 2, ty - 13, tw, 28);
@@ -13349,9 +13416,14 @@ canvas {
       const B = A.filter((q) => !q.last);
       return B.length ? Math.round(B.reduce((s2, q) => s2 + q.d, 0) / B.length) : null;
     };
-    const ad = avg(down),
+    const legTxt = (A, wd) => {
+        const B = A.filter((q) => q.n != null);
+        if (!B.length) return "";
+        return ` · ${wd}: ${B.map((q) => q.n + (q.last && L.open ? "?" : "")).join(", ")}`;
+      },
+      ad = avg(down),
       au = avg(up),
-      txt = `Ø Hoch → Tief ${ad != null ? ad.toLocaleString("de-DE") + " Tage" : "–"} (${down.filter((q) => !q.last).length}×) · Ø Tief → Hoch ${au != null ? au.toLocaleString("de-DE") + " Tage" : "–"} (${up.filter((q) => !q.last).length}×) · letztes ${L.k === "H" ? "Hoch" : "Tief"} vor ${since.toLocaleString("de-DE")} Tagen`;
+      txt = `Ø Hoch → Tief ${ad != null ? ad.toLocaleString("de-DE") + " Tage" : "–"} (${down.filter((q) => !q.last).length}×) · Ø Tief → Hoch ${au != null ? au.toLocaleString("de-DE") + " Tage" : "–"} (${up.filter((q) => !q.last).length}×) · letztes ${L.k === "H" ? "Hoch" : "Tief"} vor ${since.toLocaleString("de-DE")} Tagen${legTxt(down, "Abstiege je Fall")}${legTxt(up, "Anstiege je Lauf")}`;
     ctx.font = '600 11px "IBM Plex Sans",system-ui';
     ctx.textAlign = "right";
     ctx.textBaseline = "bottom";

@@ -306,3 +306,4 @@ ob die neue Version läuft.
 - v86: Schalter „Tage H/T“ (auch im Indikator-Menü): gestrichelte Linien Hoch → Tief (rot) und Tief → Hoch (grün) mit Tagen und Prozent, aus den ★ Fib-Zyklen (Hoch = Fib-Hoch, Tief = tiefstes Tief bis zum nächsten Fib); unten rechts Ø Tage beider Richtungen und Tage seit dem letzten Wendepunkt.
 - v87: „Tage H/T“ zeigt beim letzten Fib auch ein neues Hoch, das noch keinen eigenen Fib hat (z. B. ZEC 1.698), und das bisherige Tief danach.
 - v88: Zusatzschalter „H/T: alle / ab 30 % / ab 50 %“ (nur sichtbar mit „Tage H/T“): fasst kleine Zwischenbewegungen zusammen, Durchschnitte dann nur über große Bewegungen.
+- v89: „Tage H/T“ mit Filter ab 30/50 %: Abschnitte innerhalb jeder großen Bewegung (feiner Zickzack ab halber Schwelle), z. B. „Abstieg 2 · −27 % · 95 T“; Zahl der Abstiege/Anstiege je großer Bewegung in der Beschriftung und unten rechts.
