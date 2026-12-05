@@ -1977,7 +1977,7 @@ canvas {
   <div class="cmpwipe">Tabelle seitlich wischen für weitere Spalten →</div>
   <div id="kxt" style="overflow-x:auto"></div>
   <div id="kxn" class="m" style="font-size:12px;margin-top:8px"></div>
-  <div class="prow"><button class="chip" id="kxre">Neu rechnen</button><button class="chip" id="fdb" title="★ Fib im Tageschart gegen Wochenchart, 54 Coins, Woche für Woche verglichen">Varianten vergleichen</button><button class="chip csvb" data-p="kxp" title="Ergebnis als CSV-Datei speichern (Excel, Numbers, Google Sheets)">CSV</button><button class="chip pri" id="kxok">Fertig</button></div>
+  <div class="prow"><button class="chip" id="kxre">Neu rechnen</button><button class="chip" id="fdb" title="★ Fib im Tageschart gegen Wochenchart, 54 Coins, Woche für Woche verglichen">Varianten vergleichen</button><button class="chip" id="fdw" title="Dieselben Fassungen nur für die Wertspeicher Bitcoin und Gold, mit allen Trades je Fassung">Nur Wertspeicher</button><button class="chip csvb" data-p="kxp" title="Ergebnis als CSV-Datei speichern (Excel, Numbers, Google Sheets)">CSV</button><button class="chip pri" id="kxok">Fertig</button></div>
  </div>
  <div class="panel" id="spp" role="dialog" aria-label="Spot-Check">
   <h2 id="sph">Spot-Check</h2>
@@ -2103,7 +2103,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 81,
+  const VERSION = 82,
     VDATE = "29.11.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -7548,6 +7548,137 @@ canvas {
     $("#kxn").innerHTML =
       `<p class="m" style="margin-top:8px">Tages- und Wochenkerzen von Binance (gegen USDT). Im Tageschart gelten dieselben Fib-Größen (Zyklus), die Fristen zählen Tage: Boden-Kauf schon bei einem Tagesschluss über Fib 1, bestätigt nach 28 Tagen über 0,65, Stopp nach 21 Tagen unter der Stopp-Linie. Ergebnis nach 0,1 % Gebühr je Kauf und Verkauf, nur Wochen, in denen alle Fassungen Daten haben. „Kauf Tag · Verkauf Woche“: Kaufsignale aus dem Tageschart (z. B. erster Tagesschluss über Fib 1), Verkaufssignale aus dem Wochenchart (am letzten Tag der Woche). „Wiederkauf über 1,236“: nach einem Stopp-Verkauf wieder kaufen, sobald ein Wochenschluss zurück über der Stopp-Linie liegt. „Top-Verkauf“ an der 1,236 ↑ (Fib 0 + 0,236 × Spanne): A = Wochenhoch darüber, Schluss darunter (abgewiesen), solange noch kein Wochenschluss darüber war – nach einem Durchbruch wird gehalten; B = zusätzlich Verkauf, wenn der Kurs nach dem Durchbruch wieder darunter schließt. Nach einem Top-Verkauf kein Rückkauf über „bestätigt“, erst wieder mit einem Boden-Kauf oder neuen Fib. t: Unterschied der Wochenerträge zur Grundlage, je Woche über die Coins gemittelt (mind. 5 Coins), t über die Wochen; Urteil ab t ≥ ${tFmt(EDGE_T)} mit beiden Hälften in dieselbe Richtung. Mehrere Fassungen = mehrere Vergleiche, einzelne knappe Treffer mit Vorsicht lesen. Nur Rückblick – keine Anlageberatung.</p>`;
   }
+  // ===== v82: Varianten nur für die Wertspeicher Bitcoin und Gold (Gold mit Twelve-Data-Schlüssel als XAU/USD, sonst PAXG) =====
+  // Kein t über die Märkte (nur zwei) – stattdessen je Markt Ergebnis, Rückgang und alle Trades je Fassung, damit jeder Zyklus sichtbar ist.
+  async function fdWert() {
+    if (kxBusy || ssBusy || cmpBusy) return;
+    kxBusy = true;
+    $("#kxh").textContent = "★ Fib: Varianten nur für Wertspeicher (Bitcoin, Gold)";
+    const el = $("#kxt"),
+      sm = $("#kxs"),
+      WK = (t) => Math.floor((t + 3 * 864e5) / 6048e5),
+      p1 = (v) => (v == null ? "–" : (v >= 0 ? "+" : "") + Math.round(v * 100).toLocaleString("de-DE") + " %"),
+      dt = (t) => new Date(t).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "2-digit" }),
+      V = [
+        { k: "W1", tf: "1W", sl: false, n: "Woche · 1,236 (bisher)" },
+        { k: "W6", tf: "1W", sl: true, n: "Woche · 1,618" },
+        { k: "D1", tf: "1D", sl: false, n: "Tag · 1,236" },
+        { k: "HY", tf: "1D", sl: false, hy: true, n: "Kauf Tag · Verkauf Woche" },
+        { k: "RB", tf: "1W", sl: false, rb: true, n: "Woche + Wiederkauf über 1,236" },
+        { k: "TA", tf: "1W", sl: false, tp: 1, n: "Woche + Top-Verkauf A" },
+        { k: "TB", tf: "1W", sl: false, tp: 2, n: "Woche + Top-Verkauf B" },
+      ],
+      A = [];
+    sm.innerHTML = "";
+    $("#kxn").innerHTML = "";
+    try {
+      for (const s of SYMS.filter((q) => q.id === "BTC" || q.id === "XAU")) {
+        el.innerHTML = `<p class="m">Lade ${s.name} (Woche und Tag) …</p>`;
+        let dw = null,
+          dd = null;
+        try {
+          dw = await cmpFetch(s, TFS.find((t) => t.id === "1W"));
+        } catch (e) {}
+        try {
+          dd = await cmpFetch(s, TFS.find((t) => t.id === "1D"));
+        } catch (e) {}
+        if (dw && dw.length >= 60 && dd && dd.length >= 300) A.push({ s, dw, dd, src: cmpSrc[s.id + "1W"] || "" });
+      }
+    } finally {
+      kxBusy = false;
+    }
+    if (!A.length) {
+      el.innerHTML = '<p class="m">Keine Kurse geladen – ist Chartwerk online?</p>';
+      return;
+    }
+    const wkRet = (d, inv) => {
+      const M = new Map();
+      for (let i = 1; i < d.length - 2; i++) {
+        const r = Math.log(d[i + 1].c / d[i].c);
+        if (!isFinite(r)) continue;
+        const k = WK(d[i + 1].t);
+        M.set(k, (M.get(k) || 0) + inv[i] * r - Math.abs(inv[i] - inv[i - 1]) * FEE);
+      }
+      return M;
+    };
+    let html = "",
+      sum = "";
+    A.forEach(({ s, dw, dd, src }) => {
+      const keep = FX_M;
+      FX_M = s.m ? 1 : 0;
+      const R = {};
+      try {
+        V.forEach((v) => {
+          const d = v.tf === "1W" ? dw : dd;
+          let fsx = null;
+          if (v.hy) {
+            const FD = fxSig(dd, "1D", 1, false),
+              FW = fxSig(dw, "1W", 1, false),
+              sell = new Array(dd.length).fill(null),
+              pos = new Map();
+            dd.forEach((b, i) => pos.set(WK(b.t), i));
+            FW.sell.forEach((x2, j) => {
+              if (!x2) return;
+              const i = pos.get(WK(dw[j].t));
+              if (i != null) sell[i] = x2;
+            });
+            fsx = { buy: FD.buy, sell, F: FD.F, nW: FD.nW };
+          }
+          const o = fxOne(d, null, 5, false, v.tf, 1, v.sl, fsx, !!v.rb, v.tp || 0);
+          R[v.k] = { o, d, m: wkRet(d, o.inv) };
+        });
+      } finally {
+        FX_M = keep;
+      }
+      // gemeinsamer Zeitraum aller Fassungen, dazu Halten über denselben Zeitraum
+      const ks = [...R.W1.m.keys()].filter((wk) => V.every((v) => R[v.k].m.has(wk))).sort((a, b) => a - b);
+      if (!ks.length) return;
+      const hold = new Map();
+      for (let i = 1; i < dw.length - 1; i++) {
+        const k = WK(dw[i].t);
+        hold.set(k, (hold.get(k) || 0) + Math.log(dw[i].c / dw[i - 1].c));
+      }
+      const curve = (get) => {
+          let c = 0,
+            pk = 0,
+            dd2 = 0;
+          ks.forEach((k) => {
+            c += get(k) || 0;
+            pk = Math.max(pk, c);
+            dd2 = Math.min(dd2, c - pk);
+          });
+          return { r: Math.exp(c) - 1, dd: Math.exp(dd2) - 1 };
+        },
+        t0 = ks[0] * 6048e5 - 3 * 864e5,
+        H = curve((k) => hold.get(k));
+      const rows = V.map((v) => {
+        const c = curve((k) => R[v.k].m.get(k)),
+          T = R[v.k].o.T.filter((q) => R[v.k].d[q.i].t >= t0);
+        return { v, c, T, d: R[v.k].d };
+      });
+      sum += `<p><b>${s.name}</b> (${src || "Binance"}, ${dt(t0)} bis heute, ${ks.length} Wochen) · Halten ${p1(H.r)}, größter Rückgang ${p1(H.dd)}</p>`;
+      html +=
+        `<p class="m" style="margin-top:10px"><b>${s.name}</b></p><table class="cmpt"><tr><th>Fassung</th><th>Ergebnis</th><th>größter Rückgang</th><th>Trades</th><th>Trades (Kauf → Verkauf, Ergebnis, Grund)</th></tr>` +
+        rows
+          .map(
+            (q) =>
+              `<tr><td>${q.v.n}</td><td class="${q.v.k !== "W1" ? (q.c.r >= rows[0].c.r ? "up" : "dn") : ""}"><b>${p1(q.c.r)}</b></td><td>${p1(q.c.dd)}</td><td>${q.T.length}</td><td style="text-align:left;white-space:normal;min-width:320px">${q.T.map(
+                (t) =>
+                  `${dt(q.d[t.i].t)}${t.lb ? " (" + esc(t.lb) + ")" : ""} → ${t.x != null ? dt(q.d[t.x].t) + (t.why ? " (" + esc(t.why) + ")" : "") : "offen"} <b class="${(t.r ?? 0) >= 0 ? "up" : "dn"}">${p1(t.r)}</b>`,
+              ).join(" · ")}</td></tr>`,
+          )
+          .join("") +
+        `</table>`;
+    });
+    sm.innerHTML = sum + `<p class="m">Nur zwei Märkte und wenige Zyklen – zeigt, wie sich jede Fassung bei Wertspeichern verhält, ist aber kein statistischer Beleg.</p>`;
+    el.innerHTML = html;
+    $("#kxn").innerHTML =
+      `<p class="m" style="margin-top:8px">Gleiche Regeln wie „Varianten vergleichen“ (★ Fib: Zickzack, Zyklus, 3 Wochen, Nach Boden A; Gold mit 5 Handelstagen je Woche). Ergebnis und größter Rückgang aus den Wochenerträgen im gemeinsamen Zeitraum aller Fassungen, nach 0,1 % Gebühr je Kauf und Verkauf. Trades: nur die, die im gemeinsamen Zeitraum beginnen; Ergebnis je Trade nach Gebühren, „offen“ = zum letzten Kurs. Gold: mit Twelve-Data-Schlüssel XAU/USD (lange Geschichte), sonst PAXG von Binance (ab 2019). Nur Rückblick – keine Anlageberatung.</p>`;
+  }
+  $("#fdw").onclick = () => {
+    if (!$("#kxp").classList.contains("on")) openPanel("#kxp");
+    fdWert();
+  };
   $("#fdb").onclick = () => {
     if (!$("#kxp").classList.contains("on")) openPanel("#kxp");
     fdRun();
@@ -7565,12 +7696,13 @@ canvas {
   ];
   let FSX = null, // v75: vorgegebene Fib-Signale (Kauf Tag, Verkauf Woche) statt fibSig()
     spRB = false, // v77 Test: Wiederkauf nach Stopp-Verkauf, sobald ein Schluss wieder über der Stopp-Linie liegt
+    FX_M = 0, // v82: Markt-Art im Test (0 = rund um die Uhr, 1 = Börse mit 5 Handelstagen, z. B. Gold)
     spTP = 0; // v78 Test: Ausstieg am Top an der 1,236 ↑ (0 aus, 1 = abgewiesen, 2 = auch Rückfall nach Durchbruch)
   // Fib-Signale für Kerzen d mit den Einstellungen des Strategie-Knopfs (ohne Handel zu rechnen)
   function fxSig(d, tfId, nb = 1, sl = false) {
     const sv = { data, sym, tf, spQ, spZ, spSL, spXN, spNB, spF, spS, FR, spK };
     data = d;
-    sym = Object.assign({}, SYMS[0], { id: "TEST", m: 0 });
+    sym = Object.assign({}, SYMS[0], { id: "TEST", m: FX_M });
     tf = TFS.find((t) => t.id === tfId);
     spQ = false;
     spZ = false;
@@ -7590,7 +7722,7 @@ canvas {
   function fxOne(d, fr, mode = 5, kx = false, tfId = "1W", nb = 0, sl = false, fsx = null, rb = false, tp = 0) {
     const sv = { data, sym, tf, spQ, spZ, spSL, spXN, spNB, spF, spS, FR, spK, spRB, spTP };
     data = d;
-    sym = Object.assign({}, SYMS[0], { id: "TEST", m: 0 });
+    sym = Object.assign({}, SYMS[0], { id: "TEST", m: FX_M });
     tf = TFS.find((t) => t.id === tfId);
     spQ = false;
     spZ = false;
