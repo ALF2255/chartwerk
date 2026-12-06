@@ -1814,6 +1814,7 @@ canvas {
   <div class="row"><button class="chip src" id="src"><i></i><span>Prüfe Verbindung…</span></button><button class="chip" id="curb" title="Währung umschalten: Dollar / Euro">$ Dollar</button><div class="row" id="tfs"></div>
   <button class="chip pst" id="pfib" style="--c:#26d07c" title="Deine Fib-Strategie mit einem Tipp einstellen: Woche · Spot ★ Fib · Zickzack · Zyklus · Stopp 1,236 · 3 Wochen · Nach Boden A · ohne 200 T · ohne Staffel. LED grün = alles steht so."><span class="led"></span>★ Fib</button>
   <button class="chip pst" id="pmacd" style="--c:#3d8bff" title="MACD-Kaufregel mit einem Tipp einstellen: Tag · Spot Trendfolge (Kauf, wenn der MACD über null steigt; Verkauf darunter oder Notbremse 2 × ATR) · MACD-Fenster an · ohne Staffel. Getestet: nur Käufe t 3,4 (BTC/ETH/SOL/ZEC), Gegenprobe 16 Kryptos t 3,1. LED blau = alles steht so."><span class="led"></span>MACD-Kauf</button>
+  <button class="chip pst" id="pnk" style="--c:#f2c94c" title="Regel für neues Kapital mit einem Tipp einstellen (Kauf-Test 06.12.2026): Woche · Kerzen: Glatt · Kerzen-Regel · Kauf-Stufen (Bitcoin −70/−77/−81 %, Gold −33/−39/−45 % unter dem Rekordhoch, Rest bei grüner Glatt-Kerze). Die ★ Fib-Regel für den Bestand bleibt unverändert. LED gelb = alles steht so."><span class="led"></span>Neues Kapital</button>
   <button class="chip ic" id="ma" aria-pressed="true">MA 20/50</button>
   <button class="chip ic" id="ma1b" aria-pressed="false" title="Durchschnitt der letzten 100 Tage (Gold: 100 Handelstage), passend zum Zeitrahmen umgerechnet">MA 100 T</button>
   <button class="chip ic" id="ma2b" aria-pressed="true" title="Durchschnitt der letzten 200 Tage (Gold: 200 Handelstage), passend zum Zeitrahmen umgerechnet">MA 200 T</button>
@@ -1827,7 +1828,7 @@ canvas {
   <button class="chip ic" id="kxb" title="Test über viele Coins: Drehen Kurse an Kreuzungen von Zickzack und roter Pi-Cycle-Linie häufiger als an anderen Preisen?" style="padding:0 10px">Kreuzungs-Test</button>
   <button class="chip ic" id="hrb" aria-pressed="false" title="Hash Ribbons (nur Bitcoin): 30-Tage-Schnitt der Hashrate unter dem 60er = Miner-Kapitulation (orange Fläche); Kauf ▲, wenn sie vorbei ist und der Kurs dreht (10- über 20-Tage-Schnitt)">Hash Ribbons</button>
   <button class="chip ic" id="hab" aria-pressed="false" title="Kerzen-Darstellung: normal → Heikin Ashi → Glatt (eigene Variante: Heikin Ashi aus geglätteten Kursen). Nur Anzeige, Marken ▲▼ beim Farbwechsel">Kerzen: normal</button>
-  <button class="chip ic" id="krb" aria-pressed="false" title="Kerzen-Regel (eigene Regel für neues Kapital, getrennt von ★ Fib): grüne Heikin-Ashi- bzw. glatte Kerze = drinnen, rote = draußen. Zeigt Kauf-/Verkaufszonen und die Schwelle für den nächsten Wochenschluss. Welche Kerzen: Knopf „Kerzen“ (normal = Glatt)">Kerzen-Regel</button>
+  <button class="chip ic" id="krb" aria-pressed="false" title="Kerzen-Regel (eigene Regel für neues Kapital, getrennt von ★ Fib): grüne Heikin-Ashi- bzw. glatte Kerze = drinnen, rote = draußen. Zeigt Kauf-/Verkaufszonen und die Schwelle für den nächsten Wochenschluss. Welche Kerzen: Knopf „Kerzen“ (normal = Glatt)">Kerzen-Regel</button><button class="chip ic" id="ksb" aria-pressed="false" title="Kauf-Stufen für neues Kapital (getestet 06.12.: Bitcoin und Gold): 3 Stufen unter dem Rekordhoch je ¼ (Bitcoin −70/−77/−81 %, Gold −33/−39/−45 %), Rest und nicht erreichte Stufen bei der ersten grünen Glatt-Kerze, nachdem Stufe 1 erreicht ist">Kauf-Stufen</button>
   <button class="chip ic" id="bgb" aria-pressed="true" title="Farbige Hintergründe von Regel-Zonen (investiert) und Kerzen-Regel (drinnen/draußen) ein- und ausblenden">Hintergrund</button>
   <button class="chip ic" id="trb" aria-pressed="true">Trend</button>
   <button class="chip ic" id="znb" aria-pressed="true">Zonen</button>
@@ -2120,7 +2121,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 116,
+  const VERSION = 118,
     VDATE = "29.11.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -2794,6 +2795,10 @@ canvas {
   let showBG = true; // v110: farbige Hintergründe von Regel-Zonen und Kerzen-Regel ein/aus
   try {
     showBG = localStorage.getItem("chartwerk:bg") !== "0";
+  } catch (e) {}
+  let showKS = false; // v117: Kauf-Stufen für neues Kapital (Staffel + Rest bei grüner Glatt-Kerze)
+  try {
+    showKS = localStorage.getItem("chartwerk:ks") === "1";
   } catch (e) {}
   let showKR = false; // v107: Kerzen-Regel (eigene Regel, getrennt von ★ Fib)
   try {
@@ -4962,6 +4967,7 @@ canvas {
       ctx.fillRect(xx - cw / 2, Math.min(yo, yc), cw, Math.max(1, Math.abs(yc - yo)));
     }
     if (showKR && data.length > 3) krDraw(w, i0, i1, bot);
+    if (showKS && data.length > 3) ksDraw(w, i0, i1, bot);
     if (HA && !showKR) {
       // Marken beim Farbwechsel (erste grüne nach roter bzw. erste rote nach grüner Kerze)
       ctx.save();
@@ -5767,6 +5773,7 @@ canvas {
     $("#hab").textContent = "Kerzen: " + ["normal", "Heikin Ashi", "Glatt"][showHA];
     $("#hab").setAttribute("aria-pressed", showHA > 0);
     $("#krb").setAttribute("aria-pressed", showKR);
+    $("#ksb").setAttribute("aria-pressed", showKS);
     $("#bgb").setAttribute("aria-pressed", showBG);
     $("#swf").textContent = swMin ? `H/T: ab ${swMin} %` : "H/T: alle";
     $("#swf").setAttribute("aria-pressed", swMin > 0);
@@ -8473,13 +8480,16 @@ canvas {
   ];
   // Strategie-Knöpfe ★ Fib (grün) und MACD-Kauf (blau): stellen alles mit einem Tipp ein, LED zeigt, ob alles so steht
   const pstOn = (k) =>
-    k === "fib"
+    k === "nk"
+      ? showKS && showKR && showHA === 2 && tf.id === "1W"
+      : k === "fib"
       ? showSP && spM === SPOWN && tf.id === "1W" && spS === 0 && !spQ && !spZ && !spSL && spXN === 3 && spNB === 1 && !spF
       : showSP && spM === 1 && tf.id === "1D" && spS === 0;
   function pstUI() {
     [
       ["#pfib", "fib"],
       ["#pmacd", "macd"],
+      ["#pnk", "nk"],
     ].forEach(([q, k]) => {
       const b = $(q);
       if (b) {
@@ -8489,6 +8499,23 @@ canvas {
     });
   }
   function pstSet(k) {
+    if (k === "nk") {
+      showKS = showKR = true;
+      showHA = 2;
+      try {
+        localStorage.setItem("chartwerk:ks", "1");
+        localStorage.setItem("chartwerk:kr", "1");
+        localStorage.setItem("chartwerk:ha", "2");
+      } catch (e) {}
+      if (tf.id !== "1W") $('#tfs .chip[data-id="1W"]').click();
+      else {
+        clampView();
+        ui();
+        draw();
+      }
+      toast("Neues Kapital: Woche · Glatte Kerzen · Kerzen-Regel · Kauf-Stufen");
+      return;
+    }
     showSP = true;
     spS = 0;
     showMS = false; // MACD-Signale (mit Shorts) aus – sonst zwei Schilder-Sorten im Chart
@@ -8601,6 +8628,7 @@ canvas {
   $("#spb").onclick = () => indTog("sp");
   $("#pfib").onclick = () => pstSet("fib");
   $("#pmacd").onclick = () => pstSet("macd");
+  $("#pnk").onclick = () => pstSet("nk");
   $("#spm").onclick = () => indTog("spm");
   $("#sps").onclick = () => {
     indTog("sps");
@@ -14593,6 +14621,102 @@ canvas {
     });
     return x;
   }
+  // v117: Kauf-Stufen (Ergebnis Kauf-Test 06.12.2026): je Bärenmarkt 3 Stufen unter dem Rekordhoch (Schlusskurse), je ¼;
+  // ist Stufe 1 erreicht, kaufen Rest und nicht erreichte Stufen bei der ersten grünen Glatt-Kerze
+  function ksCalc() {
+    const n = data.length,
+      LV = sym.m ? [-0.33, -0.39, -0.45] : [-0.7, -0.77, -0.81],
+      H = haCalc(data, 2),
+      g = (i) => H[i].c >= H[i].o,
+      done = data[n - 1].t + tf.h * 36e5 <= Date.now(),
+      last = done ? n - 1 : n - 2,
+      P = [];
+    let a = 0;
+    for (let i = 1; i <= n; i++) {
+      if (i < n && data[i].c <= data[a].c) continue;
+      // Abschnitt a .. i-1 unter dem Rekordhoch
+      const e = i - 1,
+        top = data[a].c,
+        lvl = LV.map((x) => top * (1 + x)),
+        fill = [null, null, null];
+      let arm = null,
+        conf = null;
+      for (let k = a + 1; k <= e; k++) {
+        lvl.forEach((L, q) => fill[q] == null && conf == null && data[k].l <= L && (fill[q] = { i: k, p: Math.min(L, data[k].o) }));
+        if (arm == null && fill[0]) arm = k;
+        if (arm != null && conf == null && k >= arm && k <= last && k > 0 && g(k) && !g(k - 1)) conf = k;
+      }
+      P.push({ a, e, top, lvl, fill, arm, conf, open: i === n });
+      if (i < n) a = i;
+    }
+    return { P, LV, last };
+  }
+  function ksDraw(w, i0, i1, bot) {
+    const K = ksCalc(),
+      n = data.length,
+      cur = K.P[K.P.length - 1];
+    ctx.save();
+    ctx.font = "600 10px system-ui";
+    ctx.textAlign = "center";
+    // Marken in allen Bärenmärkten, in denen Stufe 1 erreicht wurde
+    K.P.forEach((q) => {
+      q.fill.forEach((f, k) => {
+        if (!f || f.i < i0 || f.i > i1) return;
+        ctx.fillStyle = "#f2c94c";
+        ctx.fillText(`Stufe ${k + 1}`, x(f.i), y(data[f.i].l) + 26 + k * 0);
+      });
+      if (q.conf != null && q.conf >= i0 && q.conf <= i1) {
+        ctx.fillStyle = "#f2c94c";
+        ctx.fillText("REST ▲", x(q.conf), y(data[q.conf].l) + 38);
+      }
+    });
+    // Linien des laufenden Abschnitts
+    const xr = freeR(w, TOP + 20);
+    ctx.textAlign = "right";
+    cur.lvl.forEach((L, k) => {
+      const yy = y(L);
+      if (yy < TOP || yy > bot) return;
+      const hit = cur.fill[k];
+      ctx.strokeStyle = hit ? "rgba(242,201,76,.9)" : "rgba(242,201,76,.55)";
+      ctx.setLineDash(hit ? [] : [5, 5]);
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(Math.max(0, x(Math.max(i0, cur.a))), yy);
+      ctx.lineTo(w, yy);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      const t = `Kauf-Stufe ${k + 1} · ${fmt(L)} (${Math.round(K.LV[k] * 100)} %)${hit ? " ✓" : ""}`;
+      const xx = Math.min(freeR(w, yy - 4), xr) - 10;
+      ctx.fillStyle = "rgba(19,23,34,.8)";
+      ctx.fillRect(xx - ctx.measureText(t).width - 6, yy - 15, ctx.measureText(t).width + 12, 14);
+      ctx.fillStyle = "#f2c94c";
+      ctx.fillText(t, xx, yy - 4);
+    });
+    // Statuszeile
+    const nf = cur.fill.filter(Boolean).length,
+      dd = data[n - 1].c / cur.top - 1,
+      st =
+        cur.conf != null
+          ? `Rest gekauft am ${new Date(data[cur.conf].t).toLocaleDateString("de-DE")} (grüne Glatt-Kerze) – vollständig investiert`
+          : cur.arm != null
+            ? `${nf} von 3 Stufen erreicht · Rest wartet auf die erste grüne Glatt-Kerze`
+            : `Stufe 1 noch nicht erreicht (${fmt(cur.lvl[0])}) – noch kein Kauf`,
+      txt = `Kauf-Stufen${sym.m ? "" : ""} (neues Kapital${tf.id === "1W" ? "" : " · getestet im Wochenchart"}): Hoch ${fmt(cur.top)}, jetzt ${Math.round(dd * 100)} % · ${st}`;
+    ctx.font = '600 11px "IBM Plex Sans",system-ui';
+    const ty = bot - (showKR ? 88 : 44),
+      xq = Math.min(freeR(w, ty - 24), freeR(w, ty)),
+      room = xq - 18,
+      L2 = ctx.measureText(txt).width + 12 <= room ? [txt] : [txt.slice(0, txt.length - st.length - 3), st];
+    L2.forEach((t, k) => {
+      const yy = ty - (L2.length - 1 - k) * 20,
+        tw = Math.min(ctx.measureText(t).width + 12, room + 12);
+      ctx.fillStyle = "rgba(19,23,34,.88)";
+      ctx.fillRect(xq - 6 - tw, yy - 13, tw, 18);
+      ctx.fillStyle = "#f2c94c";
+      ctx.fillText(t, xq - 12, yy, room);
+    });
+    ctx.restore();
+  }
   function krDraw(w, i0, i1, bot) {
     const mode = showHA || 2,
       H = haCalc(data, mode),
@@ -15021,6 +15145,14 @@ canvas {
     showBG = !showBG;
     try {
       localStorage.setItem("chartwerk:bg", showBG ? "1" : "0");
+    } catch (e) {}
+    ui();
+    draw();
+  };
+  $("#ksb").onclick = () => {
+    showKS = !showKS;
+    try {
+      localStorage.setItem("chartwerk:ks", showKS ? "1" : "0");
     } catch (e) {}
     ui();
     draw();

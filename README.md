@@ -334,3 +334,5 @@ ob die neue Version läuft.
 - v114: Bärenmärkte – Marktwahl direkt im Ergebnis (Bitcoin, Gold, Silber, Ethereum), ohne oben den Markt zu wechseln
 - v115: Bärenmärkte – Sonderfälle über 10 Jahre (Gold 1980–99) bleiben in der Liste, zählen aber nicht zum Maßstab
 - v116: Bärenmärkte – Kauf-Test für neues Kapital: 3 Stufen unter dem Hoch (BTC −70/−77/−81 %, Gold −33/−39/−45 %) plus Rest bei Bestätigung (★ Fib-Kauf bzw. Kerzen-Regel, erst nachdem Stufe 1 erreicht ist) gegen „alles bei Bestätigung“; Ø-Einstand über dem Tief und Ergebnis nach 2 Jahren
+- v117: Schalter „Kauf-Stufen“ – 3 Stufen unter dem Rekordhoch (BTC −70/−77/−81 %, Gold −33/−39/−45 %) als Linien mit ✓, Marken „Stufe n“ und „REST ▲“ (erste grüne Glatt-Kerze nach Stufe 1) in allen Bärenmärkten, Statuszeile
+- v118: Strategie-Knopf „Neues Kapital“ (gelbe LED) stellt mit einem Tipp Woche · Kerzen: Glatt · Kerzen-Regel · Kauf-Stufen ein
