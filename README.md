@@ -319,3 +319,4 @@ ob die neue Version läuft.
 - v99: Nachfrage: „Vorlauf prüfen“, „Gold ↔ Bitcoin“ und „Dollar-Index“ warten, bis ein laufender Abruf fertig ist (vorher taten sie dann still nichts).
 - v100: Nachfrage: Testergebnisse stehen oben (unter der Statuszeile, vor der Tagestabelle), das Fenster scrollt beim Tippen dorthin.
 - v101: Nachfrage: Testergebnisse direkt über den Knöpfen (dort, wo man getippt hat).
+- v102: Nachfrage: Knopf „Rückenwind“ – vorher festgelegte Kombination Dollar fällt + ETF-Zufluss (Rückenwind) bzw. Dollar steigt + ETF-Abfluss (Gegenwind), Bitcoin-Ertrag der nächsten 1 und 4 Wochen gegen alle übrigen Wochen (Welch-t, Hälften, 4 Wochen mit n/4).
