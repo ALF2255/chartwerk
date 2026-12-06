@@ -2120,7 +2120,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 115,
+  const VERSION = 116,
     VDATE = "29.11.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -11468,7 +11468,7 @@ canvas {
             let lo = a;
             for (let j = a; j < i; j++) if (C[j] < C[lo]) lo = j;
             const dd = C[lo] / C[a] - 1;
-            if ((!isB || C[a] >= 10) && ((i < n && dd <= -thr) || (i === n && dd <= -thr * 0.55))) B.push({ a, lo, open: i === n });
+            if ((!isB || C[a] >= 10) && ((i < n && dd <= -thr) || (i === n && dd <= -thr * 0.55))) B.push({ a, lo, open: i === n, end: Math.min(i, n - 1) });
             if (i < n) a = i;
           }
         }
@@ -11530,6 +11530,101 @@ canvas {
           if (ddR) h += `<p style="margin:3px 0">• Gesamtfall ${P(ddR[1])} bis ${P(ddR[0])} → Tief bei <b>${fp(top * (1 + ddR[1]))} bis ${fp(top * (1 + ddR[0]))}</b>${now < top * (1 + ddR[1]) ? " (der flachste frühere Fall ist schon übertroffen)" : ""}</p>`;
           if (efR && lastHi != null) h += `<p style="margin:3px 0">• Endfall vom letzten Erholungshoch ${P(efR[1])} bis ${P(efR[0])}, von ${fp(C[lastHi])} aus → <b>${fp(C[lastHi] * (1 + efR[1]))} bis ${fp(C[lastHi] * (1 + efR[0]))}</b></p>`;
           if (wkR) h += `<p style="margin:3px 0">• Dauer Hoch → Tief ${wkR[0]} bis ${wkR[1]} Wochen → Tief zwischen <b>${dt(wkR[0])} und ${dt(wkR[1])}</b> (jetzt Woche ${Wk(cur.a, n - 1)}${Wk(cur.a, n - 1) > wkR[1] ? " – schon länger als jeder frühere Bärenmarkt" : ""})</p>`;
+        }
+        // Kauf-Test für neues Kapital: Staffel (3 Stufen + Rest bei Bestätigung) gegen „alles bei Bestätigung“
+        try {
+          let Wb;
+          if (isB) {
+            // Wochenkerzen aus Tagesschlüssen (Montag bis Sonntag)
+            const M = new Map();
+            for (let i = 0; i < n; i++) {
+              const k = Math.floor((T[i] + 3 * 864e5) / 6048e5);
+              let w = M.get(k);
+              if (!w) M.set(k, (w = { t: k * 6048e5 - 3 * 864e5, o: i ? C[i - 1] : C[i], h: C[i], l: C[i], c: C[i] }));
+              w.h = Math.max(w.h, C[i]);
+              w.l = Math.min(w.l, C[i]);
+              w.c = C[i];
+            }
+            Wb = [...M.values()];
+          } else Wb = (await cmpFetch(S, TFS.find((q) => q.id === "1W"))).map((b) => ({ ...b }));
+          const wi = (t) => {
+              let k = 0;
+              while (k + 1 < Wb.length && Wb[k + 1].t <= t) k++;
+              return k;
+            },
+            Wn = Wb.length,
+            LV = S.m ? [-0.33, -0.39, -0.45] : [-0.7, -0.77, -0.81],
+            keep = FX_M;
+          let fib = null;
+          FX_M = S.m ? 1 : 0;
+          try {
+            fib = fxOne(Wb.slice(0, -1), null, 5, false, "1W", 1, false, null, false, 0, false, false).inv;
+          } finally {
+            FX_M = keep;
+          }
+          const HA = haCalc(Wb, 2),
+            green = (i) => HA[i] && HA[i].c >= HA[i].o,
+            // erstes Kaufsignal ab Woche i0 bis i1
+            conf = {
+              F: (i0, i1) => {
+                for (let i = Math.max(1, i0); i <= Math.min(i1, Wn - 2); i++) if (fib && fib[i] && !fib[i - 1]) return i;
+                return null;
+              },
+              K: (i0, i1) => {
+                for (let i = Math.max(1, i0); i <= Math.min(i1, Wn - 2); i++) if (green(i) && !green(i - 1)) return i;
+                return null;
+              },
+            },
+            rows = B.filter((b) => !b.sec && (!isB || T[b.a] >= Date.UTC(2013, 0, 1))).map((b) => {
+              const a = wi(T[b.a]),
+                lo = wi(T[b.lo]),
+                top = C[b.a],
+                low = C[b.lo],
+                lvl = LV.map((x) => top * (1 + x)),
+                hz = Math.min(Wn - 1, lo + 104),
+                eW = b.open ? Wn - 1 : wi(T[b.end]),
+                r = { b, low, lvl, hz };
+              // „scharf“ erst, wenn die erste Stufe erreicht ist – danach auf die Bestätigung warten
+              let arm = null;
+              for (let i = a + 1; i <= eW; i++)
+                if (Wb[i].l <= lvl[0]) {
+                  arm = i;
+                  break;
+                }
+              ["F", "K"].forEach((ck) => {
+                let ci = arm == null ? null : conf[ck](arm, eW),
+                  late = false;
+                // keine Bestätigung bis zum neuen Rekordhoch: Rest dort kaufen
+                if (ci == null && arm != null && !b.open) (ci = eW), (late = true);
+                const fill = [null, null, null];
+                const stop = ci != null ? ci : Wn - 1;
+                for (let i = a + 1; i <= stop; i++) lvl.forEach((L, k) => fill[k] == null && Wb[i].l <= L && (fill[k] = { i, p: Math.min(L, Wb[i].o) }));
+                const cp = ci != null ? Wb[ci].c : null,
+                  parts = fill.map((f) => (f ? f.p : cp)).concat([cp]),
+                  ok = parts.every((x) => x != null),
+                  avgA = ok ? 4 / parts.reduce((x, y) => x + 1 / y, 0) : null;
+                r[ck] = { ci, cp, late, arm, nf: fill.filter(Boolean).length, avgA, avgB: cp };
+              });
+              return r;
+            });
+          const Q = (x, low) => (x == null ? "–" : `${fp(x)} <span class="m">(${P(x / low - 1)} über Tief)</span>`),
+            G = (x, r) => (x == null || r.b.open ? "" : ` · nach 2 J. ${P(Wb[r.hz].c / x - 1)}`);
+          h +=
+            `<p style="margin-top:10px"><b>Kauf-Test neues Kapital</b>: je Bärenmarkt ab dem Hoch 3 Kauf-Stufen bei ${LV.map((x) => P(x)).join(" / ")} unter dem Hoch (je ¼, sobald eine Wochenkerze sie berührt), das letzte ¼ und alle nicht erreichten Stufen bei der ersten Bestätigung, nachdem die erste Stufe erreicht war. Dagegen: alles bei dieser Bestätigung. Bestätigung = erster Kauf der ★ Fib-Regel bzw. erste grüne Glatt-Kerze (Kerzen-Regel).</p>` +
+            rows
+              .map((r) => {
+                const one = (ck, nm) => {
+                  const z = r[ck];
+                  if (z.arm == null) return `<br><span style="font-size:12px">${nm}: erste Stufe ${r.b.open ? "noch nicht" : "nie"} erreicht – ${r.b.open ? "noch kein Kauf" : "kein Kauf"}</span>`;
+                  if (z.ci == null) return `<br><span style="font-size:12px">${nm}: noch keine Bestätigung · Stufen erreicht ${z.nf} von 3</span>`;
+                  return `<br><span style="font-size:12px">${z.late ? nm + ": keine Bestätigung, Rest beim neuen Rekordhoch" : nm} am ${new Date(Wb[z.ci].t).toLocaleDateString("de-DE")} bei ${fp(z.cp)} · Stufen erreicht ${z.nf} von 3<br>&nbsp;&nbsp;Staffel Ø ${Q(z.avgA, r.low)}${G(z.avgA, r)}<br>&nbsp;&nbsp;alles bei Bestätigung ${Q(z.avgB, r.low)}${G(z.avgB, r)}</span>`;
+                };
+                return `<p style="margin:6px 0 0"><b>${D(r.b.a)} → ${D(r.b.lo)}${r.b.open ? " (bisher)" : ""}</b>: Tief ${fp(r.low)}, Stufen ${r.lvl.map(fp).join(" / ")}${one("F", "★ Fib-Kauf")}${one("K", "Kerzen-Regel")}</p>`;
+              })
+              .join("") +
+            `<p class="m" style="font-size:12px">„über Tief“: wie weit der Ø-Einstand über dem tiefsten Wochenschluss lag. „nach 2 J.“: Wert 104 Wochen nach dem Tief gegen den Einstand. ${isB ? "Wochenkerzen für Bitcoin aus Tagesschlüssen gebaut, daher weichen die Signale leicht vom Chart ab. " : ""}Die Stufen stammen aus genau diesen Bärenmärkten – im Rückblick passen sie daher besser, als man es vorher hätte wissen können. Keine Anlageberatung.</p>`;
+        } catch (e) {
+          h += `<p class="m">Kauf-Test: ${esc(e.message)}</p>`;
         }
         if (!done.length) h += `<p class="m">Kein abgeschlossener Bärenmarkt in den geladenen Daten (ab ${D(0)}) – nichts zum Übertragen.</p>`;
         h += `<p class="m" style="font-size:12px">Nur ${done.length} abgeschlossene Bärenmärkte${isB ? ` (davon ${done.filter((b) => T[b.a] < Date.UTC(2013, 0, 1)).length} aus der Frühzeit vor 2013, nicht im Maßstab)` : ` (Daten ab ${D(0)}${done.some((b) => b.sec) ? ", davon " + done.filter((b) => b.sec).length + " Sonderfall nicht im Maßstab" : ""})`} – das ist kein statistischer Beleg, nur eine Größenordnung. Quelle: ${isB ? "blockchain.info, ab 2017 Binance" : esc(cmpSrc[S.id + "1W"] || "?")}. Gilt für den oben gewählten Markt. Nur Rückblick, keine Anlageberatung.</p>`;

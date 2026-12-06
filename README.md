@@ -333,3 +333,4 @@ ob die neue Version läuft.
 - v113: „Bärenmärkte“ gilt für den gewählten Markt – Bitcoin mit Tagesschlüssen seit 2010 (Schwelle 75 %), Gold/Silber/Öl/EUR mit Wochenschlüssen (Schwelle 25 %, Schwünge ab 10 %), andere Coins 75 %
 - v114: Bärenmärkte – Marktwahl direkt im Ergebnis (Bitcoin, Gold, Silber, Ethereum), ohne oben den Markt zu wechseln
 - v115: Bärenmärkte – Sonderfälle über 10 Jahre (Gold 1980–99) bleiben in der Liste, zählen aber nicht zum Maßstab
+- v116: Bärenmärkte – Kauf-Test für neues Kapital: 3 Stufen unter dem Hoch (BTC −70/−77/−81 %, Gold −33/−39/−45 %) plus Rest bei Bestätigung (★ Fib-Kauf bzw. Kerzen-Regel, erst nachdem Stufe 1 erreicht ist) gegen „alles bei Bestätigung“; Ø-Einstand über dem Tief und Ergebnis nach 2 Jahren
