@@ -320,3 +320,4 @@ ob die neue Version läuft.
 - v100: Nachfrage: Testergebnisse stehen oben (unter der Statuszeile, vor der Tagestabelle), das Fenster scrollt beim Tippen dorthin.
 - v101: Nachfrage: Testergebnisse direkt über den Knöpfen (dort, wo man getippt hat).
 - v102: Nachfrage: Knopf „Rückenwind“ – vorher festgelegte Kombination Dollar fällt + ETF-Zufluss (Rückenwind) bzw. Dollar steigt + ETF-Abfluss (Gegenwind), Bitcoin-Ertrag der nächsten 1 und 4 Wochen gegen alle übrigen Wochen (Welch-t, Hälften, 4 Wochen mit n/4).
+- v103: Richtungs-Ampel (Knopf „Richtung“ und im Nachfrage-Fenster): Chance, dass Bitcoin in 4 Wochen höher steht, aus fünf vorher festgelegten Hinweisen (MACD über Signal, Ausbruch über 20-Wochen-Hoch, Momentum 4 W, Dollar 4 W, ETF-Flüsse 4 W) per logistischer Regression; Rückprüfung nur mit Daten von davor (Brier gegen Grundrate, Hälften, Trefferkurve).

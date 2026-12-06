@@ -1830,7 +1830,7 @@ canvas {
   <button class="chip ic" id="znb" aria-pressed="true">Zonen</button>
   <button class="chip ic" id="rzb" aria-pressed="false" title="Kauf- und Verkaufszonen deiner ★ Fib-Regel: grüner Hintergrund, solange die Regel investiert war; dazu die Preisbereiche, in denen jetzt gekauft oder verkauft würde">Regel-Zonen</button><button class="chip ic" id="swb" aria-pressed="false" title="Tage und Prozent der großen Bewegungen: vom Hoch bis zum Tief und vom Tief bis zum nächsten Hoch (Hochs und Tiefs der ★ Fib-Zyklen)">Tage H/T</button><button class="chip" id="swf" title="Nur große Bewegungen für „Tage H/T“: alle → ab 30 % → ab 50 % (kleine Zwischenbewegungen werden zusammengefasst)">H/T: alle</button>
   <button class="chip ic" id="pgb" aria-pressed="true">Prognose</button>
-  <button class="chip ic" id="pgtb" title="Rückblick-Test der Prognose für diesen Markt und Zeitrahmen: Stimmen Ziel-Rechner, Trichter und Höher/Tiefer? Nur mit Daten von davor gerechnet." style="padding:0 10px">Prognose-Test</button><button class="chip ic" id="nfb" title="Wer kauft Bitcoin? ETF-Flüsse (SoSoValue) und Coinbase-Aufschlag, mit Vorlauf-Test" style="padding:0 10px">Nachfrage</button>
+  <button class="chip ic" id="pgtb" title="Rückblick-Test der Prognose für diesen Markt und Zeitrahmen: Stimmen Ziel-Rechner, Trichter und Höher/Tiefer? Nur mit Daten von davor gerechnet." style="padding:0 10px">Prognose-Test</button><button class="chip ic" id="nfb" title="Wer kauft Bitcoin? ETF-Flüsse (SoSoValue) und Coinbase-Aufschlag, mit Vorlauf-Test" style="padding:0 10px">Nachfrage</button><button class="chip ic" id="amb" title="Richtungs-Ampel für Bitcoin: Chance höher in 4 Wochen (öffnet das Nachfrage-Fenster)" style="padding:0 10px">Richtung</button>
   <button class="chip ic" id="scb" aria-pressed="true">Szenarien</button>
   <button class="chip ic" id="mwb" aria-pressed="false" title="Kalshi/Polymarket: was der Markt für feste Termine einpreist">Marktwetten</button>
   <button class="chip ic" id="htb" aria-pressed="false" title="Kalshi/Polymarket: Welche Hochs und Tiefs werden bis zum Termin erreicht?">Hoch/Tief-Wetten</button>
@@ -1983,7 +1983,7 @@ canvas {
    <div class="m" style="font-size:12px;margin-top:4px">Bleibt nur in diesem Browser (wird nicht synchronisiert). Ohne Schlüssel läuft nur der Coinbase-Aufschlag.</div></details>
   <div id="nfn" class="m" style="font-size:12px;margin-top:8px">Zwei Spuren der großen Käufer: <b>ETF-Flüsse</b> = Geld, das täglich in die US-Bitcoin-ETFs fließt oder abgezogen wird (aktuell von SoSoValue, die ganze Geschichte seit Januar 2024 einmalig von TFTC über deinen Cloudflare-Worker; die Reihe wächst in diesem Browser weiter). <b>Coinbase-Aufschlag</b> = um wie viel Bitcoin auf Coinbase (US-Anleger, Dollar) teurer ist als auf Binance (USDT), aus Tageskerzen seit 2017; ab 2021 ist der USDT-Kurs in Dollar herausgerechnet, einzelne fehlerhafte Tage (über ±3 %) bleiben weg. <b>Vorlauf prüfen</b>: Woche für Woche, ob der Wert dieser Woche den Bitcoin-Ertrag der <b>nächsten</b> Woche anzeigt (nur das wäre nützlich) oder dem Kurs nur folgt. Urteil „Vorlauf ✓“ erst ab |t| ≥ 2,5 mit gleicher Richtung in beiden Hälften. Nur Rückblick – keine Anlageberatung.</div>
   <div id="nfr" style="overflow-x:auto;margin:8px 0"></div>
-  <div class="prow"><button class="chip" id="nfre">Aktualisieren</button><button class="chip" id="nfte">Vorlauf prüfen</button><button class="chip" id="nfgb" title="Wie eng laufen Gold und Bitcoin zusammen, und läuft einer dem anderen voraus?">Gold ↔ Bitcoin</button><button class="chip" id="nfdx" title="US-Dollar-Index gegen Bitcoin und Gold: Korrelation und Vorlauf">Dollar-Index</button><button class="chip" id="nfrw" title="Kombination: Dollar fällt und ETF-Zuflüsse (Rückenwind) bzw. Dollar steigt und ETF-Abflüsse (Gegenwind) – was macht Bitcoin danach?">Rückenwind</button><button class="chip csvb" data-p="nfp" title="Tabellen als CSV-Datei speichern">CSV</button><button class="chip pri" id="nfok">Fertig</button></div>
+  <div class="prow"><button class="chip" id="nfre">Aktualisieren</button><button class="chip" id="nfte">Vorlauf prüfen</button><button class="chip" id="nfgb" title="Wie eng laufen Gold und Bitcoin zusammen, und läuft einer dem anderen voraus?">Gold ↔ Bitcoin</button><button class="chip" id="nfdx" title="US-Dollar-Index gegen Bitcoin und Gold: Korrelation und Vorlauf">Dollar-Index</button><button class="chip" id="nfam" title="Richtungs-Ampel: Chance, dass Bitcoin in 4 Wochen höher steht – aus den geprüften Hinweisen, mit ehrlicher Rückprüfung">Richtungs-Ampel</button><button class="chip" id="nfrw" title="Kombination: Dollar fällt und ETF-Zuflüsse (Rückenwind) bzw. Dollar steigt und ETF-Abflüsse (Gegenwind) – was macht Bitcoin danach?">Rückenwind</button><button class="chip csvb" data-p="nfp" title="Tabellen als CSV-Datei speichern">CSV</button><button class="chip pri" id="nfok">Fertig</button></div>
  </div>
  <div class="panel" id="kxp" role="dialog" aria-label="Kreuzungs-Test">
   <h2 id="kxh">Kreuzungs-Test (Zickzack × rote Pi-Linie)</h2>
@@ -2117,7 +2117,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 102,
+  const VERSION = 103,
     VDATE = "29.11.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -11005,6 +11005,138 @@ canvas {
         busy = false;
       }
     }
+    // v103: Richtungs-Ampel (Bitcoin, Woche): Chance „in 4 Wochen höher“ aus fünf vorher festgelegten Hinweisen per logistischer Regression.
+    // Rückprüfung ehrlich: jede Woche nur mit Daten von davor geschätzt (alle 4 Wochen neu angepasst), dann Trefferkurve und Brier gegen die Grundrate.
+    async function ampel() {
+      await waitIdle($("#nfr"));
+      busy = true;
+      try {
+        const W1 = TFS.find((t) => t.id === "1W"),
+          [dbw, de] = await Promise.all([cmpFetch(SYMS.find((q) => q.id === "BTC"), W1), cmpFetch(SYMS.find((q) => q.id === "EUR"), W1)]),
+          d = dbw.slice(0, -1),
+          n = d.length,
+          dx = new Map();
+        de.forEach((b) => dx.set(WKn(b.t), 1 / b.c));
+        const F = new Map();
+        Object.keys(ETF).forEach((dd) => {
+          const k = WKn(Date.parse(dd + "T12:00:00Z"));
+          F.set(k, (F.get(k) || 0) + ETF[dd]);
+        });
+        const c = d.map((b) => b.c),
+          ema = (A, p) => {
+            const k = 2 / (p + 1),
+              O = [];
+            A.forEach((v, i) => O.push(i ? v * k + O[i - 1] * (1 - k) : v));
+            return O;
+          },
+          e12 = ema(c, 12),
+          e26 = ema(c, 26),
+          mac = c.map((_, i) => e12[i] - e26[i]),
+          sig = ema(mac, 9);
+        const NM = ["MACD über Signal", "Ausbruch über 20-Wochen-Hoch (letzte 4 W)", "Momentum: höher als vor 4 Wochen", "Dollar fiel in 4 Wochen", "ETF-Flüsse 4 Wochen (+ Zu- / − Abfluss)"];
+        const X = [],
+          Y = [];
+        for (let i = 0; i < n; i++) {
+          if (i < 30) {
+            X.push(null);
+            Y.push(null);
+            continue;
+          }
+          let bo = 0;
+          for (let j = i - 3; j <= i; j++) if (c[j] > Math.max(...c.slice(Math.max(0, j - 20), j))) bo = 1;
+          const k = WKn(d[i].t),
+            dxa = dx.get(k),
+            dxb = dx.get(k - 4);
+          let ef = 0;
+          if (F.has(k) || F.has(k - 1)) {
+            const sm = [0, 1, 2, 3].reduce((a, q) => a + (F.get(k - q) || 0), 0);
+            ef = sm > 0 ? 1 : sm < 0 ? -1 : 0;
+          }
+          X.push([1, mac[i] > sig[i] ? 1 : 0, bo, c[i] > c[i - 4] ? 1 : 0, dxa && dxb ? (dxa < dxb ? 1 : 0) : 0.5, ef]);
+          Y.push(i + 4 < n ? (c[i + 4] > c[i] ? 1 : 0) : null);
+        }
+        const fit = (rows) => {
+          let w = [0, 0, 0, 0, 0, 0];
+          const lam = 2;
+          for (let it = 0; it < 250; it++) {
+            const g = [0, 0, 0, 0, 0, 0];
+            rows.forEach(([x, y]) => {
+              const p = 1 / (1 + Math.exp(-x.reduce((a, v, q) => a + v * w[q], 0)));
+              x.forEach((v, q) => (g[q] += (p - y) * v));
+            });
+            w = w.map((v, q) => v - (0.6 * (g[q] + (q ? lam * v : 0))) / rows.length);
+          }
+          return w;
+        };
+        const prob = (w, x) => 1 / (1 + Math.exp(-x.reduce((a, v, q) => a + v * w[q], 0)));
+        // Rückprüfung: ab 2 Jahren Daten, alle 4 Wochen neu angepasst, nur mit Zielen, die zum Zeitpunkt schon bekannt waren
+        const OOS = [];
+        let w = null;
+        for (let i = 134; i < n - 4; i++) {
+          if (!w || i % 4 === 0) {
+            const tr = [];
+            for (let j = 30; j + 4 <= i; j++) if (X[j] && Y[j] != null) tr.push([X[j], Y[j]]);
+            w = fit(tr);
+          }
+          const base = (() => {
+            let s1 = 0,
+              s0 = 0;
+            for (let j = 30; j + 4 <= i; j++) if (Y[j] != null) (s1 += Y[j]), s0++;
+            return s1 / s0;
+          })();
+          OOS.push({ p: prob(w, X[i]), b: base, y: Y[i] });
+        }
+        const brier = (k) => OOS.reduce((a, o) => a + (o[k] - o.y) ** 2, 0) / OOS.length,
+          bm = brier("p"),
+          bb = brier("b"),
+          skill = 1 - bm / bb,
+          h = Math.floor(OOS.length / 2),
+          sk2 = (A) => 1 - A.reduce((a, o) => a + (o.p - o.y) ** 2, 0) / A.reduce((a, o) => a + (o.b - o.y) ** 2, 0),
+          s1 = sk2(OOS.slice(0, h)),
+          s2 = sk2(OOS.slice(h));
+        const bins = [
+          [0, 0.45],
+          [0.45, 0.55],
+          [0.55, 0.65],
+          [0.65, 1.01],
+        ].map(([a, b]) => {
+          const A = OOS.filter((o) => o.p >= a && o.p < b);
+          return { a, b, n: A.length, pm: A.length ? A.reduce((s3, o) => s3 + o.p, 0) / A.length : null, ym: A.length ? A.reduce((s3, o) => s3 + o.y, 0) / A.length : null };
+        });
+        // aktuelle Chance mit allen bekannten Zielen
+        const all = [];
+        for (let j = 30; j < n; j++) if (X[j] && Y[j] != null) all.push([X[j], Y[j]]);
+        const wa = fit(all),
+          xn = X[n - 1],
+          pn = prob(wa, xn),
+          base = all.reduce((a, r) => a + r[1], 0) / all.length,
+          pc0 = (v) => (v == null ? "–" : Math.round(v * 100) + " %"),
+          col = pn >= 0.6 ? "up" : pn <= 0.45 ? "dn" : "",
+          rate = (q, val) => {
+            const A = all.filter((r) => r[0][q] === val);
+            return A.length ? pc0(A.reduce((a, r) => a + r[1], 0) / A.length) + ` (${A.length})` : "–";
+          },
+          ok = skill > 0 && s1 > 0 && s2 > 0;
+        $("#nfr").innerHTML =
+          `<p><b>Richtungs-Ampel Bitcoin</b> (Woche, Stand ${new Date(d[n - 1].t).toLocaleDateString("de-DE")}): Chance, in 4 Wochen höher zu stehen: <b class="${col}" style="font-size:16px">${pc0(pn)}</b> · Grundrate aller Wochen ${pc0(base)}.</p>` +
+          `<p>${ok ? "Rückprüfung: Die Ampel war im Rückblick etwas besser als die Grundrate." : "<b>Rückprüfung: Die Ampel war im Rückblick nicht besser als die Grundrate</b> – die Zahl ist nur eine Orientierung, keine Prognose."} Brier-Vorteil ${f2(skill * 100)} % (Hälften ${f2(s1 * 100)} / ${f2(s2 * 100)} %), ${OOS.length} Wochen.</p>` +
+          `<table class="cmpt"><tr><th>Hinweis</th><th>jetzt</th><th>höher nach 4 W, wenn an</th><th>wenn aus</th></tr>${NM.map((nm, q) => `<tr><td>${nm}</td><td>${q === 4 ? (xn[5] > 0 ? "Zufluss" : xn[5] < 0 ? "Abfluss" : "–") : q === 3 && xn[4] === 0.5 ? "–" : xn[q + 1] ? "an" : "aus"}</td><td>${q === 4 ? rate(5, 1) : rate(q + 1, 1)}</td><td>${q === 4 ? rate(5, -1) : rate(q + 1, 0)}</td></tr>`).join("")}</table>` +
+          `<table class="cmpt" style="margin-top:6px"><tr><th>Ampel sagte (Rückblick)</th><th>Wochen</th><th>Ø vorhergesagt</th><th>tatsächlich höher</th></tr>${bins.map((b) => `<tr><td>${Math.round(b.a * 100)}–${Math.min(100, Math.round(b.b * 100))} %</td><td>${b.n}</td><td>${pc0(b.pm)}</td><td><b>${pc0(b.ym)}</b></td></tr>`).join("")}</table>` +
+          `<p class="m" style="font-size:12px">Fünf Hinweise, vorher festgelegt (keine Suche nach den besten): MACD-Linie über Signallinie, Ausbruch über das Hoch der vorigen 20 Wochenschlüsse in den letzten 4 Wochen, Momentum 4 Wochen, Dollar (Kehrwert EUR/USD) 4 Wochen gefallen, ETF-Flüsse 4 Wochen (nur ab 2024, davor neutral). Zusammengefasst per logistischer Regression mit Dämpfung. Rückprüfung: jede Woche nur mit Daten von davor (alle 4 Wochen neu angepasst); „Brier-Vorteil“ = um wie viel die Ampel genauer war als einfach die bisherige Grundrate (über 0 = besser). Die Trefferkurve zeigt, ob z. B. „60 %“ auch etwa 60 % der Fälle traf. 4-Wochen-Zeiträume überlappen, die Wochen sind also nicht unabhängig. Nur Rückblick – keine Anlageberatung.</p>`;
+      } catch (e) {
+        $("#nfr").innerHTML = '<p class="m">Richtungs-Ampel: ' + esc(e.message) + "</p>";
+      } finally {
+        busy = false;
+      }
+    }
+    $("#nfam").onclick = () => ampel();
+    $("#amb").onclick = () => {
+      if (!$("#nfp").classList.contains("on")) {
+        openPanel("#nfp");
+        nfLoad(false);
+      }
+      ampel();
+    };
     $("#nfrw").onclick = () => windTest();
     $("#nfdx").onclick = () => dxyTest();
     $("#nfgb").onclick = () => goldBtc();
@@ -12323,7 +12455,7 @@ canvas {
   // v73: Aufräumen – Anzeigen ohne belegten Nutzen und die Tests stecken unter „Weitere ▾“ (Wunsch des Nutzers 05.12.).
   // Nur ausgeblendet, nicht gelöscht; eingeschaltete versteckte Anzeigen werden am Knopf mitgezählt.
   (function moreMenu() {
-    const MV = ["ma", "emb", "ems", "rsib", "dvb", "dvs", "pib", "hrb", "mwb", "kxb", "fxb", "spc", "pgtb", "nfb", "cmpb"],
+    const MV = ["ma", "emb", "ems", "rsib", "dvb", "dvs", "pib", "hrb", "mwb", "kxb", "fxb", "spc", "pgtb", "nfb", "amb", "cmpb"],
       bar = $(".bar"),
       btn = $("#moreb");
     MV.forEach((id) => {
