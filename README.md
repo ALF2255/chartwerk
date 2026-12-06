@@ -337,3 +337,4 @@ ob die neue Version läuft.
 - v117: Schalter „Kauf-Stufen“ – 3 Stufen unter dem Rekordhoch (BTC −70/−77/−81 %, Gold −33/−39/−45 %) als Linien mit ✓, Marken „Stufe n“ und „REST ▲“ (erste grüne Glatt-Kerze nach Stufe 1) in allen Bärenmärkten, Statuszeile
 - v118: Strategie-Knopf „Neues Kapital“ (gelbe LED) stellt mit einem Tipp Woche · Kerzen: Glatt · Kerzen-Regel · Kauf-Stufen ein
 - v119: Kerzen-Regel – KAUF/VERKAUF mit echtem Schlusskurs (Punkt + Zahl), weil die geglätteten Kerzen deutlich vom echten Kurs abweichen
+- v120: Strategie-Knöpfe ★ Fib, MACD-Kauf, Neues Kapital – zweiter Tipp schaltet die Regel aus

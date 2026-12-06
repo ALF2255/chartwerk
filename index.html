@@ -1812,9 +1812,9 @@ canvas {
  <div class="bar">
   <div class="quote"><span id="pair">BTC/USD</span><b id="last">–</b><em id="chg"></em></div>
   <div class="row"><button class="chip src" id="src"><i></i><span>Prüfe Verbindung…</span></button><button class="chip" id="curb" title="Währung umschalten: Dollar / Euro">$ Dollar</button><div class="row" id="tfs"></div>
-  <button class="chip pst" id="pfib" style="--c:#26d07c" title="Deine Fib-Strategie mit einem Tipp einstellen: Woche · Spot ★ Fib · Zickzack · Zyklus · Stopp 1,236 · 3 Wochen · Nach Boden A · ohne 200 T · ohne Staffel. LED grün = alles steht so."><span class="led"></span>★ Fib</button>
-  <button class="chip pst" id="pmacd" style="--c:#3d8bff" title="MACD-Kaufregel mit einem Tipp einstellen: Tag · Spot Trendfolge (Kauf, wenn der MACD über null steigt; Verkauf darunter oder Notbremse 2 × ATR) · MACD-Fenster an · ohne Staffel. Getestet: nur Käufe t 3,4 (BTC/ETH/SOL/ZEC), Gegenprobe 16 Kryptos t 3,1. LED blau = alles steht so."><span class="led"></span>MACD-Kauf</button>
-  <button class="chip pst" id="pnk" style="--c:#f2c94c" title="Regel für neues Kapital mit einem Tipp einstellen (Kauf-Test 06.12.2026): Woche · Kerzen: Glatt · Kerzen-Regel · Kauf-Stufen (Bitcoin −70/−77/−81 %, Gold −33/−39/−45 % unter dem Rekordhoch, Rest bei grüner Glatt-Kerze). Die ★ Fib-Regel für den Bestand bleibt unverändert. LED gelb = alles steht so."><span class="led"></span>Neues Kapital</button>
+  <button class="chip pst" id="pfib" style="--c:#26d07c" title="Deine Fib-Strategie mit einem Tipp einstellen: Woche · Spot ★ Fib · Zickzack · Zyklus · Stopp 1,236 · 3 Wochen · Nach Boden A · ohne 200 T · ohne Staffel. LED grün = alles steht so. Nochmal tippen schaltet die Regel aus."><span class="led"></span>★ Fib</button>
+  <button class="chip pst" id="pmacd" style="--c:#3d8bff" title="MACD-Kaufregel mit einem Tipp einstellen: Tag · Spot Trendfolge (Kauf, wenn der MACD über null steigt; Verkauf darunter oder Notbremse 2 × ATR) · MACD-Fenster an · ohne Staffel. Getestet: nur Käufe t 3,4 (BTC/ETH/SOL/ZEC), Gegenprobe 16 Kryptos t 3,1. LED blau = alles steht so. Nochmal tippen schaltet die Regel aus."><span class="led"></span>MACD-Kauf</button>
+  <button class="chip pst" id="pnk" style="--c:#f2c94c" title="Regel für neues Kapital mit einem Tipp einstellen (Kauf-Test 06.12.2026): Woche · Kerzen: Glatt · Kerzen-Regel · Kauf-Stufen (Bitcoin −70/−77/−81 %, Gold −33/−39/−45 % unter dem Rekordhoch, Rest bei grüner Glatt-Kerze). Die ★ Fib-Regel für den Bestand bleibt unverändert. LED gelb = alles steht so. Nochmal tippen schaltet die Regel aus."><span class="led"></span>Neues Kapital</button>
   <button class="chip ic" id="ma" aria-pressed="true">MA 20/50</button>
   <button class="chip ic" id="ma1b" aria-pressed="false" title="Durchschnitt der letzten 100 Tage (Gold: 100 Handelstage), passend zum Zeitrahmen umgerechnet">MA 100 T</button>
   <button class="chip ic" id="ma2b" aria-pressed="true" title="Durchschnitt der letzten 200 Tage (Gold: 200 Handelstage), passend zum Zeitrahmen umgerechnet">MA 200 T</button>
@@ -2121,7 +2121,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 119,
+  const VERSION = 120,
     VDATE = "29.11.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -8499,6 +8499,27 @@ canvas {
     });
   }
   function pstSet(k) {
+    // v120: steht die Regel schon, schaltet ein zweiter Tipp sie aus
+    if (pstOn(k)) {
+      if (k === "nk") {
+        showKS = showKR = false;
+        showHA = 0;
+        try {
+          localStorage.setItem("chartwerk:ks", "0");
+          localStorage.setItem("chartwerk:kr", "0");
+          localStorage.setItem("chartwerk:ha", "0");
+        } catch (e) {}
+      } else {
+        showSP = false;
+        indSave();
+        indCalc();
+      }
+      clampView();
+      ui();
+      draw();
+      toast((k === "nk" ? "Neues Kapital" : k === "fib" ? "★ Fib" : "MACD-Kauf") + " ausgeschaltet");
+      return;
+    }
     if (k === "nk") {
       showKS = showKR = true;
       showHA = 2;
