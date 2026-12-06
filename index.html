@@ -2121,7 +2121,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 118,
+  const VERSION = 119,
     VDATE = "29.11.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -14742,19 +14742,28 @@ canvas {
     }
     ctx.font = "600 10px system-ui";
     ctx.textAlign = "center";
+    // v119: echter Schlusskurs als Punkt und Zahl – die geglätteten Kerzen liegen oft deutlich daneben
+    const dot = (i, col) => {
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.arc(x(i), y(data[i].c), 3.5, 0, 7);
+      ctx.fill();
+    };
     T.forEach((q) => {
       if (q.a >= i0 && q.a <= i1) {
-        ctx.fillStyle = UP;
-        ctx.fillText("KAUF", x(q.a), y(data[q.a].l) + 14);
+        dot(q.a, UP);
+        ctx.fillText(`KAUF ${fmt(data[q.a].c)}`, x(q.a), y(Math.min(data[q.a].l, H[q.a].l)) + 14);
       }
       if (q.b >= i0 && q.b <= i1) {
         ctx.fillStyle = q.r >= 0 ? UP : DN;
-        ctx.fillText(`VERKAUF ${q.r >= 0 ? "+" : ""}${Math.round(q.r * 100)}%`, x(q.b), y(data[q.b].h) - 6);
+        dot(q.b, ctx.fillStyle);
+        ctx.fillText(`VERKAUF ${fmt(data[q.b].c)} · ${q.r >= 0 ? "+" : ""}${Math.round(q.r * 100)}%`, x(q.b), y(Math.max(data[q.b].h, H[q.b].h)) - 6);
       }
     });
     if (ent != null && ent >= i0 && ent <= i1) {
+      dot(ent, UP);
       ctx.fillStyle = UP;
-      ctx.fillText("KAUF", x(ent), y(data[ent].l) + 14);
+      ctx.fillText(`KAUF ${fmt(data[ent].c)}`, x(ent), y(Math.min(data[ent].l, H[ent].l)) + 14);
     }
     // Schwelle für den Schluss der laufenden Kerze
     const b = data[n - 1],

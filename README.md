@@ -336,3 +336,4 @@ ob die neue Version läuft.
 - v116: Bärenmärkte – Kauf-Test für neues Kapital: 3 Stufen unter dem Hoch (BTC −70/−77/−81 %, Gold −33/−39/−45 %) plus Rest bei Bestätigung (★ Fib-Kauf bzw. Kerzen-Regel, erst nachdem Stufe 1 erreicht ist) gegen „alles bei Bestätigung“; Ø-Einstand über dem Tief und Ergebnis nach 2 Jahren
 - v117: Schalter „Kauf-Stufen“ – 3 Stufen unter dem Rekordhoch (BTC −70/−77/−81 %, Gold −33/−39/−45 %) als Linien mit ✓, Marken „Stufe n“ und „REST ▲“ (erste grüne Glatt-Kerze nach Stufe 1) in allen Bärenmärkten, Statuszeile
 - v118: Strategie-Knopf „Neues Kapital“ (gelbe LED) stellt mit einem Tipp Woche · Kerzen: Glatt · Kerzen-Regel · Kauf-Stufen ein
+- v119: Kerzen-Regel – KAUF/VERKAUF mit echtem Schlusskurs (Punkt + Zahl), weil die geglätteten Kerzen deutlich vom echten Kurs abweichen
