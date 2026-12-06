@@ -2120,7 +2120,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 110,
+  const VERSION = 111,
     VDATE = "29.11.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -14371,6 +14371,18 @@ canvas {
   }
   // v107: Kerzen-Regel – drinnen ab dem Schluss der ersten grünen Kerze, draußen ab dem Schluss der ersten roten.
   // Zonen: grün hinterlegt = investiert, rot = draußen. Schwelle: welcher Schluss der laufenden Kerze die Farbe wechseln würde.
+  // rechter Rand, der auf Höhe y nicht von der Werkzeugleiste verdeckt ist
+  function freeR(w, y) {
+    const c = ctx.canvas.getBoundingClientRect();
+    let x = w;
+    document.querySelectorAll("#favbar, .tools").forEach((t) => {
+      if (!t.getClientRects().length) return;
+      const a = t.getBoundingClientRect(),
+        left = a.left - c.left;
+      if (y > a.top - c.top - 6 && y < a.bottom - c.top + 6 && left < w && left > w * 0.4) x = Math.min(x, left - 6);
+    });
+    return x;
+  }
   function krDraw(w, i0, i1, bot) {
     const mode = showHA || 2,
       H = haCalc(data, mode),
@@ -14459,12 +14471,19 @@ canvas {
       txt = `Kerzen-Regel (${mode === 1 ? "Heikin Ashi" : "Glatt"}${tf.id === "1W" ? "" : " · getestet nur im Wochenchart"}): ${inv ? "investiert" : "draußen"}${sinceI != null ? " seit " + new Date(data[sinceI].t).toLocaleDateString("de-DE") : ""}${cur != null ? ` (${cur >= 0 ? "+" : ""}${(cur * 100).toFixed(1).replace(".", ",")} %)` : ""}${lab ? " · " + lab : ""}`;
     ctx.font = '600 11px "IBM Plex Sans",system-ui';
     ctx.textAlign = "right";
-    const tw = ctx.measureText(txt).width + 12,
-      ty = bot - 44;
-    ctx.fillStyle = "rgba(19,23,34,.88)";
-    ctx.fillRect(w - 6 - tw, ty - 13, tw, 18);
-    ctx.fillStyle = inv ? UP : DN;
-    ctx.fillText(txt, w - 12, ty);
+    // nicht unter die Werkzeugleiste schreiben; bei zu wenig Platz zweizeilig
+    const ty = bot - 44,
+      xr = Math.min(freeR(w, ty - 22), freeR(w, ty)),
+      room = xr - 18,
+      lines = ctx.measureText(txt).width + 12 <= room || !lab ? [txt] : [txt.slice(0, txt.length - lab.length - 3), lab];
+    lines.forEach((t, k) => {
+      const yy = ty - (lines.length - 1 - k) * 20,
+        tw = Math.min(ctx.measureText(t).width + 12, room + 12);
+      ctx.fillStyle = "rgba(19,23,34,.88)";
+      ctx.fillRect(xr - 6 - tw, yy - 13, tw, 18);
+      ctx.fillStyle = inv ? UP : DN;
+      ctx.fillText(t, xr - 12, yy, room);
+    });
     ctx.restore();
   }
   function rzDraw(w, i0, i1) {

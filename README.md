@@ -328,3 +328,4 @@ ob die neue Version läuft.
 - v108: Kerzen-Regel: Schwelle für den laufenden Schluss korrekt gesucht (ein Schluss über dem Hoch hebt das Hoch mit an); ist sie unrealistisch weit weg (über ±35 %), steht „Kauf/Verkauf in dieser Kerze unwahrscheinlich“ statt einer Linie.
 - v109: Aufgeräumt – vorne nur noch ★ Fib, MACD-Kauf, MA 200 T, Zickzack, Liquidationen, Zyklus, Kerzen, Kerzen-Regel, Trend, Zonen, Regel-Zonen, Tage H/T, Nachfrage, Szenarien, Hoch/Tief-Wetten, Spot, Gaps; alles andere (MA 20/50, MA 100 T, EMA, Prognose, RSI, MACD, MACD-Signale, Divergenzen, Pi Cycle, Hash Ribbons, Marktwetten, Tests, Richtung, Spot-Einstellungen) unter „Weitere ▾“. Nichts gelöscht.
 - v110: Schalter „Hintergrund“: farbige Hintergründe von Regel-Zonen (investiert) und Kerzen-Regel (drinnen/draußen) ein- und ausblenden; Linien, Marken und Texte bleiben.
+- v111: Statuszeile der Kerzen-Regel weicht der rechten Werkzeugleiste aus und bricht bei Platzmangel in zwei Zeilen um
