@@ -1828,6 +1828,7 @@ canvas {
   <button class="chip ic" id="hrb" aria-pressed="false" title="Hash Ribbons (nur Bitcoin): 30-Tage-Schnitt der Hashrate unter dem 60er = Miner-Kapitulation (orange Fläche); Kauf ▲, wenn sie vorbei ist und der Kurs dreht (10- über 20-Tage-Schnitt)">Hash Ribbons</button>
   <button class="chip ic" id="hab" aria-pressed="false" title="Kerzen-Darstellung: normal → Heikin Ashi → Glatt (eigene Variante: Heikin Ashi aus geglätteten Kursen). Nur Anzeige, Marken ▲▼ beim Farbwechsel">Kerzen: normal</button>
   <button class="chip ic" id="krb" aria-pressed="false" title="Kerzen-Regel (eigene Regel für neues Kapital, getrennt von ★ Fib): grüne Heikin-Ashi- bzw. glatte Kerze = drinnen, rote = draußen. Zeigt Kauf-/Verkaufszonen und die Schwelle für den nächsten Wochenschluss. Welche Kerzen: Knopf „Kerzen“ (normal = Glatt)">Kerzen-Regel</button>
+  <button class="chip ic" id="bgb" aria-pressed="true" title="Farbige Hintergründe von Regel-Zonen (investiert) und Kerzen-Regel (drinnen/draußen) ein- und ausblenden">Hintergrund</button>
   <button class="chip ic" id="trb" aria-pressed="true">Trend</button>
   <button class="chip ic" id="znb" aria-pressed="true">Zonen</button>
   <button class="chip ic" id="rzb" aria-pressed="false" title="Kauf- und Verkaufszonen deiner ★ Fib-Regel: grüner Hintergrund, solange die Regel investiert war; dazu die Preisbereiche, in denen jetzt gekauft oder verkauft würde">Regel-Zonen</button><button class="chip ic" id="swb" aria-pressed="false" title="Tage und Prozent der großen Bewegungen: vom Hoch bis zum Tief und vom Tief bis zum nächsten Hoch (Hochs und Tiefs der ★ Fib-Zyklen)">Tage H/T</button><button class="chip" id="swf" title="Nur große Bewegungen für „Tage H/T“: alle → ab 30 % → ab 50 % (kleine Zwischenbewegungen werden zusammengefasst)">H/T: alle</button>
@@ -2119,7 +2120,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 109,
+  const VERSION = 110,
     VDATE = "29.11.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -2790,6 +2791,10 @@ canvas {
     });
     return O;
   }
+  let showBG = true; // v110: farbige Hintergründe von Regel-Zonen und Kerzen-Regel ein/aus
+  try {
+    showBG = localStorage.getItem("chartwerk:bg") !== "0";
+  } catch (e) {}
   let showKR = false; // v107: Kerzen-Regel (eigene Regel, getrennt von ★ Fib)
   try {
     showKR = localStorage.getItem("chartwerk:kr") === "1";
@@ -5762,6 +5767,7 @@ canvas {
     $("#hab").textContent = "Kerzen: " + ["normal", "Heikin Ashi", "Glatt"][showHA];
     $("#hab").setAttribute("aria-pressed", showHA > 0);
     $("#krb").setAttribute("aria-pressed", showKR);
+    $("#bgb").setAttribute("aria-pressed", showBG);
     $("#swf").textContent = swMin ? `H/T: ab ${swMin} %` : "H/T: alle";
     $("#swf").setAttribute("aria-pressed", swMin > 0);
     $("#swf").style.display = showSW ? "" : "none";
@@ -14383,7 +14389,7 @@ canvas {
         ent = null;
       }
     }
-    for (let i = Math.max(1, i0); i <= Math.min(i1, n - 1); i++) {
+    for (let i = Math.max(1, i0); showBG && i <= Math.min(i1, n - 1); i++) {
       const on = g(Math.min(i - 1, last));
       ctx.fillStyle = on ? "rgba(38,166,154,.08)" : "rgba(239,83,80,.06)";
       ctx.fillRect(x(i) - view.bw / 2, TOP, view.bw + 0.5, bot - TOP);
@@ -14468,7 +14474,7 @@ canvas {
       bot = TOP + ph();
     ctx.save();
     ctx.fillStyle = "rgba(38,208,124,.075)";
-    R.T.forEach((q) => {
+    if (showBG) R.T.forEach((q) => {
       const a = q.i,
         e = q.x != null ? q.x : n - 1;
       if (e < i0 || a > i1) return;
@@ -14779,6 +14785,14 @@ canvas {
       localStorage.setItem("chartwerk:sw", showSW ? "1" : "0");
     } catch (e) {}
     recalc();
+    ui();
+    draw();
+  };
+  $("#bgb").onclick = () => {
+    showBG = !showBG;
+    try {
+      localStorage.setItem("chartwerk:bg", showBG ? "1" : "0");
+    } catch (e) {}
     ui();
     draw();
   };
