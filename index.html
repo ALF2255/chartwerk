@@ -544,11 +544,13 @@ canvas {
 }
 .prow {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin-top: 10px;
 }
 .prow .chip {
-  flex: 1;
+  flex: 1 1 auto;
+  white-space: nowrap;
 }
 .chip.pri {
   background: var(--acc);
@@ -2115,7 +2117,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 97,
+  const VERSION = 98,
     VDATE = "29.11.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
