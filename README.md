@@ -338,3 +338,4 @@ ob die neue Version läuft.
 - v118: Strategie-Knopf „Neues Kapital“ (gelbe LED) stellt mit einem Tipp Woche · Kerzen: Glatt · Kerzen-Regel · Kauf-Stufen ein
 - v119: Kerzen-Regel – KAUF/VERKAUF mit echtem Schlusskurs (Punkt + Zahl), weil die geglätteten Kerzen deutlich vom echten Kurs abweichen
 - v120: Strategie-Knöpfe ★ Fib, MACD-Kauf, Neues Kapital – zweiter Tipp schaltet die Regel aus
+- v121: Nachfrage → „Kerzen-Ausstieg“: Test früherer Ausstiege der Kerzen-Regel (rote Heikin-Ashi-Kerze, Schluss unter Vorwochen-Tief, Nachlauf-Stopp) gegen die rote Glatt-Kerze, 55 Märkte
