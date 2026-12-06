@@ -2119,7 +2119,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 108,
+  const VERSION = 109,
     VDATE = "29.11.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -12743,7 +12743,9 @@ canvas {
   // v73: Aufräumen – Anzeigen ohne belegten Nutzen und die Tests stecken unter „Weitere ▾“ (Wunsch des Nutzers 05.12.).
   // Nur ausgeblendet, nicht gelöscht; eingeschaltete versteckte Anzeigen werden am Knopf mitgezählt.
   (function moreMenu() {
-    const MV = ["ma", "emb", "ems", "rsib", "dvb", "dvs", "pib", "hrb", "mwb", "kxb", "fxb", "spc", "pgtb", "nfb", "amb", "cmpb"],
+    // v109 aufgeräumt: vorne bleiben ★ Fib, MACD-Kauf, MA 200 T, Zickzack, Liquidationen, Zyklus, Kerzen, Kerzen-Regel, Trend, Zonen,
+    // Regel-Zonen, Tage H/T, Nachfrage, Szenarien, Hoch/Tief-Wetten, Spot, Gaps – alles andere unter „Weitere“ (nichts gelöscht)
+    const MV = ["ma", "ma1b", "emb", "ems", "pgb", "pgtb", "rsib", "mcb", "mcf", "msb", "msf", "msx", "dvb", "dvs", "pib", "hrb", "mwb", "kxb", "fxb", "spc", "amb", "cmpb", "spm", "sps", "spq", "spz", "spsl", "spx", "spnb", "spf"],
       bar = $(".bar"),
       btn = $("#moreb");
     MV.forEach((id) => {
