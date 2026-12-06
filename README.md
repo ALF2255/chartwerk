@@ -314,3 +314,4 @@ ob die neue Version läuft.
 - v94: Nachfrage: Knopf „Speichern“ neben dem SoSoValue-Schlüssel (am Handy löste das Verlassen des Feldes nicht zuverlässig aus).
 - v95: Nachfrage lädt einmalig die ganze ETF-Geschichte seit 11.01.2024 (TFTC data.json, direkt oder über den eigenen Cloudflare-Worker, Version 3) und ergänzt fehlende Tage.
 - v96: Nachfrage-Fenster: Knopf „Gold ↔ Bitcoin“ – Korrelation der Wochenerträge (gesamt, gleitend 52 Wochen, je Jahr) und Vorlauf in Blöcken von 1/4/12/26 Wochen in beide Richtungen (ohne Überlappung, t und Hälften).
+- v97: Nachfrage-Fenster: Knopf „Dollar-Index“ – US-Dollar-Index (Twelve Data DXY, sonst Kehrwert von EUR/USD) gegen Bitcoin und gegen Gold, gleicher Paar-Test wie „Gold ↔ Bitcoin“.

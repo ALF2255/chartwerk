@@ -1981,7 +1981,7 @@ canvas {
    <div style="display:flex;gap:6px;margin-top:6px"><input id="nfk" placeholder="API-Schlüssel von sosovalue.com" style="flex:1;min-width:0;box-sizing:border-box" autocomplete="off"><button class="chip pri" id="nfks">Speichern</button></div>
    <div class="m" style="font-size:12px;margin-top:4px">Bleibt nur in diesem Browser (wird nicht synchronisiert). Ohne Schlüssel läuft nur der Coinbase-Aufschlag.</div></details>
   <div id="nfn" class="m" style="font-size:12px;margin-top:8px">Zwei Spuren der großen Käufer: <b>ETF-Flüsse</b> = Geld, das täglich in die US-Bitcoin-ETFs fließt oder abgezogen wird (aktuell von SoSoValue, die ganze Geschichte seit Januar 2024 einmalig von TFTC über deinen Cloudflare-Worker; die Reihe wächst in diesem Browser weiter). <b>Coinbase-Aufschlag</b> = um wie viel Bitcoin auf Coinbase (US-Anleger, Dollar) teurer ist als auf Binance (USDT), aus Tageskerzen seit 2017; ab 2021 ist der USDT-Kurs in Dollar herausgerechnet, einzelne fehlerhafte Tage (über ±3 %) bleiben weg. <b>Vorlauf prüfen</b>: Woche für Woche, ob der Wert dieser Woche den Bitcoin-Ertrag der <b>nächsten</b> Woche anzeigt (nur das wäre nützlich) oder dem Kurs nur folgt. Urteil „Vorlauf ✓“ erst ab |t| ≥ 2,5 mit gleicher Richtung in beiden Hälften. Nur Rückblick – keine Anlageberatung.</div>
-  <div class="prow"><button class="chip" id="nfre">Aktualisieren</button><button class="chip" id="nfte">Vorlauf prüfen</button><button class="chip" id="nfgb" title="Wie eng laufen Gold und Bitcoin zusammen, und läuft einer dem anderen voraus?">Gold ↔ Bitcoin</button><button class="chip csvb" data-p="nfp" title="Tabellen als CSV-Datei speichern">CSV</button><button class="chip pri" id="nfok">Fertig</button></div>
+  <div class="prow"><button class="chip" id="nfre">Aktualisieren</button><button class="chip" id="nfte">Vorlauf prüfen</button><button class="chip" id="nfgb" title="Wie eng laufen Gold und Bitcoin zusammen, und läuft einer dem anderen voraus?">Gold ↔ Bitcoin</button><button class="chip" id="nfdx" title="US-Dollar-Index gegen Bitcoin und Gold: Korrelation und Vorlauf">Dollar-Index</button><button class="chip csvb" data-p="nfp" title="Tabellen als CSV-Datei speichern">CSV</button><button class="chip pri" id="nfok">Fertig</button></div>
  </div>
  <div class="panel" id="kxp" role="dialog" aria-label="Kreuzungs-Test">
   <h2 id="kxh">Kreuzungs-Test (Zickzack × rote Pi-Linie)</h2>
@@ -2115,7 +2115,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 96,
+  const VERSION = 97,
     VDATE = "29.11.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -10823,7 +10823,53 @@ canvas {
       }
       table();
     }
-    // v96: Gold ↔ Bitcoin – Korrelation der Wochenerträge (gesamt und gleitend 52 Wochen) und Vorlauf in Blöcken von 1/4/12/26 Wochen
+    // v96/v97: Paar-Test – Korrelation der Wochenerträge (gesamt, gleitend 52 Wochen, je Jahr) und Vorlauf in Blöcken von 1/4/12/26 Wochen
+    function pairHtml(dA, dB, nA, nB, note) {
+      const ca = new Map(),
+        cbm = new Map();
+      dA.forEach((b) => ca.set(WKn(b.t), b.c));
+      dB.forEach((b) => cbm.set(WKn(b.t), b.c));
+      const K = [...ca.keys()].filter((k) => cbm.has(k) && ca.has(k - 1) && cbm.has(k - 1)).sort((x, y) => x - y).slice(0, -1);
+      const R = K.map((k) => ({ k, g: Math.log(ca.get(k) / ca.get(k - 1)), b: Math.log(cbm.get(k) / cbm.get(k - 1)) }));
+      if (R.length < 60) return `<p class="m">${nA} ↔ ${nB}: zu wenige gemeinsame Wochen (${R.length}).</p>`;
+      const all = corr(R.map((q) => [q.g, q.b])),
+        RL = [];
+      for (let i = 51; i < R.length; i++) {
+        const c = corr(R.slice(i - 51, i + 1).map((q) => [q.g, q.b]));
+        if (c) RL.push({ k: R[i].k, r: c.r });
+      }
+      const rs = RL.map((q) => q.r),
+        cur = RL[RL.length - 1],
+        pos = rs.filter((r) => r > 0).length / rs.length,
+        yr = (k) => new Date(k * 6048e5 - 3 * D).getFullYear(),
+        years = [...new Set(RL.map((q) => yr(q.k)))];
+      const blocks = (L) => {
+        const O = [];
+        for (let i = 0; i + L <= R.length; i += L) {
+          const S = R.slice(i, i + L);
+          if (S[S.length - 1].k - S[0].k !== L - 1) continue;
+          O.push({ k0: S[0].k, g: S.reduce((x, q) => x + q.g, 0), b: S.reduce((x, q) => x + q.b, 0) });
+        }
+        return O;
+      };
+      const lead = (L, from, to) => {
+        const O = blocks(L),
+          P = [];
+        for (let i = 0; i + 1 < O.length; i++) if (O[i + 1].k0 === O[i].k0 + L) P.push([O[i][from], O[i + 1][to]]);
+        const h = Math.floor(P.length / 2),
+          c = corr(P),
+          c1 = corr(P.slice(0, h)),
+          c2 = corr(P.slice(h));
+        const ok = c && Math.abs(c.t) >= 2.5 && c1 && c2 && Math.sign(c1.r) === Math.sign(c2.r) && Math.sign(c.r) === Math.sign(c1.r);
+        return `<td>${c ? c.n : "–"}</td><td>${c ? f2(c.r) : "–"}</td><td><b>${f2(c && c.t)}</b> (${f2(c1 && c1.t)} / ${f2(c2 && c2.t)})</td><td>${ok ? "<b>Vorlauf ✓</b>" : c && c.n < 20 ? "zu wenige Fälle" : "kein Vorlauf"}</td>`;
+      };
+      return (
+        `<p><b>${nA} ↔ ${nB}</b> (${R.length} gemeinsame Wochen, ${yr(R[0].k)}–heute${note ? ", " + note : ""}): Korrelation der Wochenerträge <b>${f2(all.r)}</b> (t ${f2(all.t)}). Gleitend über 52 Wochen: jetzt <b>${f2(cur.r)}</b>, Spanne ${f2(Math.min(...rs))} bis ${f2(Math.max(...rs))}, Ø ${f2(rs.reduce((x, y) => x + y, 0) / rs.length)}, positiv in ${Math.round(pos * 100)} % der Zeit.</p>` +
+        `<table class="cmpt"><tr><th>Block</th><th colspan="4">${nA} → ${nB} danach</th><th colspan="4">${nB} → ${nA} danach</th></tr><tr><th></th><th>Fälle</th><th>r</th><th>t (Hälften)</th><th>Urteil</th><th>Fälle</th><th>r</th><th>t (Hälften)</th><th>Urteil</th></tr>${[1, 4, 12, 26].map((L) => `<tr><td>${L} ${L === 1 ? "Woche" : "Wochen"}</td>${lead(L, "g", "b")}${lead(L, "b", "g")}</tr>`).join("")}</table>` +
+        `<table class="cmpt" style="margin-top:6px"><tr><th>Jahr</th>${years.map((y) => `<th>${y}</th>`).join("")}</tr><tr><td>Korrelation 52 W (Jahresende)</td>${years.map((y) => { const L2 = RL.filter((q) => yr(q.k) === y); return `<td>${f2(L2[L2.length - 1].r)}</td>`; }).join("")}</tr></table>`
+      );
+    }
+    const PAIRNOTE = `<p class="m" style="font-size:12px">Korrelation: +1 = laufen immer gleich, 0 = unabhängig, −1 = immer gegenläufig. Vorlauf: Ertrag in einem Block von 1/4/12/26 Wochen gegen den Ertrag des anderen im <b>folgenden</b> Block (ohne Überlappung). Urteil „Vorlauf ✓“ ab |t| ≥ 2,5 mit gleicher Richtung in beiden Hälften; bei 12 und 26 Wochen nur wenige Fälle. Nur Rückblick – keine Anlageberatung.</p>`;
     async function goldBtc() {
       if (busy) return;
       busy = true;
@@ -10833,57 +10879,49 @@ canvas {
           B = SYMS.find((q) => q.id === "BTC"),
           W1 = TFS.find((t) => t.id === "1W"),
           [dg, db] = await Promise.all([cmpFetch(G, W1), cmpFetch(B, W1)]);
-        const cg = new Map(),
-          cbm = new Map();
-        dg.forEach((b) => cg.set(WKn(b.t), b.c));
-        db.forEach((b) => cbm.set(WKn(b.t), b.c));
-        const K = [...cg.keys()].filter((k) => cbm.has(k) && cg.has(k - 1) && cbm.has(k - 1)).sort((a, b) => a - b).slice(0, -1);
-        const R = K.map((k) => ({ k, g: Math.log(cg.get(k) / cg.get(k - 1)), b: Math.log(cbm.get(k) / cbm.get(k - 1)) }));
-        if (R.length < 60) throw new Error("zu wenige gemeinsame Wochen (" + R.length + ")");
-        const all = corr(R.map((q) => [q.g, q.b]));
-        // gleitend 52 Wochen
-        const RL = [];
-        for (let i = 51; i < R.length; i++) {
-          const c = corr(R.slice(i - 51, i + 1).map((q) => [q.g, q.b]));
-          if (c) RL.push({ k: R[i].k, r: c.r });
-        }
-        const rs = RL.map((q) => q.r),
-          cur = RL[RL.length - 1],
-          pos = rs.filter((r) => r > 0).length / rs.length,
-          yr = (k) => new Date(k * 6048e5 - 3 * D).getFullYear();
-        // Vorlauf: Blöcke von L Wochen ohne Überlappung, Ertrag Block k gegen Ertrag des anderen in Block k+1
-        const blocks = (L) => {
-          const O = [];
-          for (let i = 0; i + L <= R.length; i += L) {
-            const S = R.slice(i, i + L);
-            if (S[S.length - 1].k - S[0].k !== L - 1) continue;
-            O.push({ k0: S[0].k, g: S.reduce((a, q) => a + q.g, 0), b: S.reduce((a, q) => a + q.b, 0) });
-          }
-          return O;
-        };
-        const lead = (L, from, to) => {
-          const O = blocks(L),
-            P = [];
-          for (let i = 0; i + 1 < O.length; i++) if (O[i + 1].k0 === O[i].k0 + L) P.push([O[i][from], O[i + 1][to]]);
-          const h = Math.floor(P.length / 2),
-            c = corr(P),
-            c1 = corr(P.slice(0, h)),
-            c2 = corr(P.slice(h));
-          const ok = c && Math.abs(c.t) >= 2.5 && c1 && c2 && Math.sign(c1.r) === Math.sign(c2.r) && Math.sign(c.r) === Math.sign(c1.r);
-          return `<td>${c ? c.n : "–"}</td><td>${c ? f2(c.r) : "–"}</td><td><b>${f2(c && c.t)}</b> (${f2(c1 && c1.t)} / ${f2(c2 && c2.t)})</td><td>${ok ? "<b>Vorlauf ✓</b>" : c && c.n < 20 ? "zu wenige Fälle" : "kein Vorlauf"}</td>`;
-        };
-        const Ls = [1, 4, 12, 26];
-        $("#nfr").innerHTML =
-          `<p><b>Gold ↔ Bitcoin</b> (${R.length} gemeinsame Wochen, ${yr(R[0].k)}–heute, Gold: ${cmpSrc[G.id + "1W"] || "?"}): Korrelation der Wochenerträge <b>${f2(all.r)}</b> (t ${f2(all.t)}). Gleitend über 52 Wochen: jetzt <b>${f2(cur.r)}</b>, Spanne ${f2(Math.min(...rs))} bis ${f2(Math.max(...rs))}, Ø ${f2(rs.reduce((a, b) => a + b, 0) / rs.length)}, positiv in ${Math.round(pos * 100)} % der Zeit.</p>` +
-          `<table class="cmpt"><tr><th>Block</th><th colspan="4">Gold → Bitcoin danach</th><th colspan="4">Bitcoin → Gold danach</th></tr><tr><th></th><th>Fälle</th><th>r</th><th>t (Hälften)</th><th>Urteil</th><th>Fälle</th><th>r</th><th>t (Hälften)</th><th>Urteil</th></tr>${Ls.map((L) => `<tr><td>${L} ${L === 1 ? "Woche" : "Wochen"}</td>${lead(L, "g", "b")}${lead(L, "b", "g")}</tr>`).join("")}</table>` +
-          `<table class="cmpt" style="margin-top:6px"><tr><th>Jahr</th>${[...new Set(RL.map((q) => yr(q.k)))].map((y) => `<th>${y}</th>`).join("")}</tr><tr><td>Korrelation 52 W (Jahresende)</td>${[...new Set(RL.map((q) => yr(q.k)))].map((y) => { const L2 = RL.filter((q) => yr(q.k) === y); return `<td>${f2(L2[L2.length - 1].r)}</td>`; }).join("")}</tr></table>` +
-          `<p class="m" style="font-size:12px">Korrelation: +1 = laufen immer gleich, 0 = unabhängig, −1 = immer gegenläufig. Vorlauf: Ertrag in einem Block von 1/4/12/26 Wochen gegen den Ertrag des anderen im <b>folgenden</b> Block (ohne Überlappung, damit nichts doppelt zählt). Urteil „Vorlauf ✓“ ab |t| ≥ 2,5 mit gleicher Richtung in beiden Hälften; bei 12 und 26 Wochen gibt es nur wenige Fälle. Nur Rückblick – keine Anlageberatung.</p>`;
+        $("#nfr").innerHTML = pairHtml(dg, db, "Gold", "Bitcoin", "Gold: " + (cmpSrc[G.id + "1W"] || "?")) + PAIRNOTE;
       } catch (e) {
         $("#nfr").innerHTML = '<p class="m">Gold ↔ Bitcoin: ' + esc(e.message) + "</p>";
       } finally {
         busy = false;
       }
     }
+    // v97: US-Dollar-Index (Twelve Data „DXY“; falls nicht verfügbar: Kehrwert von EUR/USD als Ersatz, EUR = 58 % des Index) gegen Bitcoin und Gold
+    async function dxyTest() {
+      if (busy) return;
+      busy = true;
+      $("#nfr").innerHTML = '<p class="m">Lade Wochenkerzen von Dollar-Index, Bitcoin und Gold …</p>';
+      try {
+        const W1 = TFS.find((t) => t.id === "1W"),
+          G = SYMS.find((q) => q.id === "XAU"),
+          B = SYMS.find((q) => q.id === "BTC");
+        let dx = null,
+          nm = "Dollar-Index",
+          note = "";
+        try {
+          dx = await cmpFetch({ id: "DXY", name: "US-Dollar-Index", td: "DXY", m: 1 }, W1);
+          note = "DXY von Twelve Data";
+        } catch (e) {}
+        if (!dx || dx.length < 60) {
+          const E = SYMS.find((q) => q.id === "EUR");
+          const de = await cmpFetch(E, W1);
+          dx = de.map((b) => ({ t: b.t, c: 1 / b.c }));
+          nm = "Dollar (1 / EUR-USD)";
+          note = "DXY nicht verfügbar – Ersatz: Kehrwert von EUR/USD";
+        }
+        const [db, dg] = await Promise.all([cmpFetch(B, W1), cmpFetch(G, W1)]);
+        $("#nfr").innerHTML =
+          `<p class="m">${note}. Erwartung aus der Lehrbuch-Sicht: starker Dollar → schwächeres Gold und Bitcoin (negative Korrelation).</p>` +
+          pairHtml(dx, db, nm, "Bitcoin") +
+          pairHtml(dx, dg, nm, "Gold") +
+          PAIRNOTE;
+      } catch (e) {
+        $("#nfr").innerHTML = '<p class="m">Dollar-Index: ' + esc(e.message) + "</p>";
+      } finally {
+        busy = false;
+      }
+    }
+    $("#nfdx").onclick = () => dxyTest();
     $("#nfgb").onclick = () => goldBtc();
     $("#nfb").onclick = () => {
       if (openPanel("#nfp")) nfLoad(false);
