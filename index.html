@@ -1976,13 +1976,13 @@ canvas {
  <div class="panel" id="nfp" role="dialog" aria-label="Nachfrage">
   <h2>Nachfrage · Wer kauft Bitcoin?</h2>
   <div id="nfs" class="m" style="font-size:13px"></div>
-  <div id="nfr" style="overflow-x:auto;margin:8px 0"></div>
   <div class="cmpwipe">Tabelle seitlich wischen für weitere Spalten →</div>
   <div id="nft" style="overflow-x:auto"></div>
   <details style="margin-top:8px"><summary class="m" style="cursor:pointer;font-size:12px">SoSoValue-Schlüssel (für die ETF-Flüsse)</summary>
    <div style="display:flex;gap:6px;margin-top:6px"><input id="nfk" placeholder="API-Schlüssel von sosovalue.com" style="flex:1;min-width:0;box-sizing:border-box" autocomplete="off"><button class="chip pri" id="nfks">Speichern</button></div>
    <div class="m" style="font-size:12px;margin-top:4px">Bleibt nur in diesem Browser (wird nicht synchronisiert). Ohne Schlüssel läuft nur der Coinbase-Aufschlag.</div></details>
   <div id="nfn" class="m" style="font-size:12px;margin-top:8px">Zwei Spuren der großen Käufer: <b>ETF-Flüsse</b> = Geld, das täglich in die US-Bitcoin-ETFs fließt oder abgezogen wird (aktuell von SoSoValue, die ganze Geschichte seit Januar 2024 einmalig von TFTC über deinen Cloudflare-Worker; die Reihe wächst in diesem Browser weiter). <b>Coinbase-Aufschlag</b> = um wie viel Bitcoin auf Coinbase (US-Anleger, Dollar) teurer ist als auf Binance (USDT), aus Tageskerzen seit 2017; ab 2021 ist der USDT-Kurs in Dollar herausgerechnet, einzelne fehlerhafte Tage (über ±3 %) bleiben weg. <b>Vorlauf prüfen</b>: Woche für Woche, ob der Wert dieser Woche den Bitcoin-Ertrag der <b>nächsten</b> Woche anzeigt (nur das wäre nützlich) oder dem Kurs nur folgt. Urteil „Vorlauf ✓“ erst ab |t| ≥ 2,5 mit gleicher Richtung in beiden Hälften. Nur Rückblick – keine Anlageberatung.</div>
+  <div id="nfr" style="overflow-x:auto;margin:8px 0"></div>
   <div class="prow"><button class="chip" id="nfre">Aktualisieren</button><button class="chip" id="nfte">Vorlauf prüfen</button><button class="chip" id="nfgb" title="Wie eng laufen Gold und Bitcoin zusammen, und läuft einer dem anderen voraus?">Gold ↔ Bitcoin</button><button class="chip" id="nfdx" title="US-Dollar-Index gegen Bitcoin und Gold: Korrelation und Vorlauf">Dollar-Index</button><button class="chip csvb" data-p="nfp" title="Tabellen als CSV-Datei speichern">CSV</button><button class="chip pri" id="nfok">Fertig</button></div>
  </div>
  <div class="panel" id="kxp" role="dialog" aria-label="Kreuzungs-Test">
@@ -2117,7 +2117,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 100,
+  const VERSION = 101,
     VDATE = "29.11.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -10806,7 +10806,7 @@ canvas {
       if (el) {
         el.innerHTML = '<p class="m">' + (busy ? "Warte, bis die Daten geladen sind …" : "Rechne …") + "</p>";
         try {
-          el.scrollIntoView({ block: "start", behavior: "smooth" });
+          el.scrollIntoView({ block: "nearest", behavior: "smooth" });
         } catch (e) {}
       }
       while (busy) await new Promise((r) => setTimeout(r, 250));

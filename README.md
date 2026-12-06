@@ -318,3 +318,4 @@ ob die neue Version läuft.
 - v98: Knopfleisten in den Fenstern brechen in die nächste Zeile um, statt sich zu überlappen (Nachfrage-Fenster am Handy).
 - v99: Nachfrage: „Vorlauf prüfen“, „Gold ↔ Bitcoin“ und „Dollar-Index“ warten, bis ein laufender Abruf fertig ist (vorher taten sie dann still nichts).
 - v100: Nachfrage: Testergebnisse stehen oben (unter der Statuszeile, vor der Tagestabelle), das Fenster scrollt beim Tippen dorthin.
+- v101: Nachfrage: Testergebnisse direkt über den Knöpfen (dort, wo man getippt hat).
