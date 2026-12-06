@@ -2120,7 +2120,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 113,
+  const VERSION = 114,
     VDATE = "29.11.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -11431,11 +11431,11 @@ canvas {
       }
     }
     // Bärenmärkte vergleichen (Tagesschlüsse, ganze Bitcoin-Geschichte)
-    async function bearTest() {
+    async function bearTest(S0) {
       await waitIdle($("#nfr"));
       busy = true;
       const el = $("#nfr"),
-        S = sym,
+        S = S0 || sym,
         isB = S.id === "BTC",
         // Bärenmarkt-Schwelle je Markt: Krypto 75 %, Gold/Rohstoffe/Devisen 25 %; Schwünge entsprechend kleiner
         thr = S.m ? 0.25 : 0.75,
@@ -11505,6 +11505,7 @@ canvas {
               .map((q, k) => `${P(C[q] / C[b.pv[k]] - 1)} <span class="m">(${Wk(b.pv[k], q)} W.)</span>`)
               .join(" → ");
         let h =
+          `<div class="prow" style="margin-bottom:4px">${["BTC", "XAU", "XAG", "ETH"].map((id) => SYMS.find((q) => q.id === id)).filter(Boolean).map((q) => `<button class="chip nfbmx" data-s="${q.id}"${q.id === S.id ? ' aria-pressed="true"' : ""}>${esc(q.name)}</button>`).join("")}</div>` +
           `<p><b>${esc(S.name)}-Bärenmärkte</b> (${isB ? "Tages" : "Wochen"}schlüsse, keine Dochte; Bärenmarkt = mindestens ${Math.round(thr * 100)} % unter dem Rekordhoch, bevor ein neues kam). Verlauf: Schwünge ab ${Math.round(sw * 100)} %.</p>` +
           B.map(
             (b) =>
@@ -11538,6 +11539,10 @@ canvas {
       }
     }
     $("#nfbm").onclick = () => bearTest();
+    $("#nfr").addEventListener("click", (e) => {
+      const b = e.target.closest(".nfbmx");
+      if (b) bearTest(SYMS.find((q) => q.id === b.dataset.s));
+    });
     $("#nfha").onclick = () => haTest();
     $("#nfrw").onclick = () => windTest();
     $("#nfdx").onclick = () => dxyTest();
