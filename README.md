@@ -332,3 +332,4 @@ ob die neue Version läuft.
 - v112: Nachfrage → „Bärenmärkte“: alle Bitcoin-Bärenmärkte seit 2011 (Tagesschlüsse) mit Verlauf (Schwünge ab 30 %), Dauer und Übertrag auf den jetzigen Fall
 - v113: „Bärenmärkte“ gilt für den gewählten Markt – Bitcoin mit Tagesschlüssen seit 2010 (Schwelle 75 %), Gold/Silber/Öl/EUR mit Wochenschlüssen (Schwelle 25 %, Schwünge ab 10 %), andere Coins 75 %
 - v114: Bärenmärkte – Marktwahl direkt im Ergebnis (Bitcoin, Gold, Silber, Ethereum), ohne oben den Markt zu wechseln
+- v115: Bärenmärkte – Sonderfälle über 10 Jahre (Gold 1980–99) bleiben in der Liste, zählen aber nicht zum Maßstab

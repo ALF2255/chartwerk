@@ -2120,7 +2120,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 114,
+  const VERSION = 115,
     VDATE = "29.11.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -11491,6 +11491,8 @@ canvas {
           b.pv = pv;
           b.dd = C[b.lo] / C[b.a] - 1;
           b.wk = Wk(b.a, b.lo);
+          // säkularer Bärenmarkt (über 10 Jahre bis zum Tief, z. B. Gold 1980–99): anzeigen, aber nicht als Maßstab
+          b.sec = !b.open && b.wk > 520;
           b.first = pv.length > 1 ? C[pv[1]] / C[b.a] - 1 : null;
           // letzte Erholung vor dem Tief und der Endfall von dort
           const hi = pv.filter((q, k) => k > 0 && k % 2 === 0 && q < b.lo);
@@ -11509,12 +11511,12 @@ canvas {
           `<p><b>${esc(S.name)}-Bärenmärkte</b> (${isB ? "Tages" : "Wochen"}schlüsse, keine Dochte; Bärenmarkt = mindestens ${Math.round(thr * 100)} % unter dem Rekordhoch, bevor ein neues kam). Verlauf: Schwünge ab ${Math.round(sw * 100)} %.</p>` +
           B.map(
             (b) =>
-              `<p style="margin:6px 0 0${b.open ? ";padding:4px 6px;border-left:3px solid #ef5350" : ""}"><b>${D(b.a)} → ${D(b.lo)}${b.open ? " (bisher)" : ""}</b>: ${fp(C[b.a])} → ${fp(C[b.lo])}, <b>${P(b.dd)}</b> in ${b.wk} Wochen<br><span style="font-size:12px">${legs(b)}</span></p>`
+              `<p style="margin:6px 0 0${b.open ? ";padding:4px 6px;border-left:3px solid #ef5350" : ""}"><b>${D(b.a)} → ${D(b.lo)}${b.open ? " (bisher)" : ""}</b>: ${fp(C[b.a])} → ${fp(C[b.lo])}, <b>${P(b.dd)}</b> in ${b.wk} Wochen${b.sec ? ` <span class="m">(über ${Math.round(b.wk / 52)} Jahre – Sonderfall, nicht im Maßstab)</span>` : ""}<br><span style="font-size:12px">${legs(b)}</span></p>`
           ).join("");
         if (cur && done.length) {
           const top = C[cur.a],
             now = C[n - 1],
-            rec = done.filter((b) => !isB || T[b.a] >= Date.UTC(2013, 0, 1)),
+            rec = done.filter((b) => (!isB || T[b.a] >= Date.UTC(2013, 0, 1)) && !b.sec),
             rg = (arr, f) => {
               const v = arr.map(f).filter((x) => x != null).sort((x, y) => x - y);
               return v.length ? [v[0], v[v.length - 1]] : null;
@@ -11524,13 +11526,13 @@ canvas {
             wkR = rg(rec, (b) => b.wk),
             lastHi = cur.pv.length >= 3 && (cur.pv.length - 1) % 2 === 1 ? cur.pv[cur.pv.length - 2] : null,
             dt = (w) => new Date(T[cur.a] + w * 6048e5).toLocaleDateString("de-DE", { month: "short", year: "numeric" });
-          h += `<p style="margin-top:8px"><b>Übertragen auf jetzt</b> (Hoch ${fp(top)}, Kurs ${fp(now)} = ${P(now / top - 1)}; Maßstab: die ${rec.length} Bärenmärkte${isB ? " ab 2013" : ""}, ${rec.map((b) => D(b.lo).split(" ").pop()).join(", ")}):</p>`;
+          h += `<p style="margin-top:8px"><b>Übertragen auf jetzt</b> (Hoch ${fp(top)}, Kurs ${fp(now)} = ${P(now / top - 1)}; Maßstab: die ${rec.length} Bärenmärkte${isB ? " ab 2013" : ""}${done.some((b) => b.sec) ? " ohne Sonderfall" : ""}, ${rec.map((b) => D(b.lo).split(" ").pop()).join(", ")}):</p>`;
           if (ddR) h += `<p style="margin:3px 0">• Gesamtfall ${P(ddR[1])} bis ${P(ddR[0])} → Tief bei <b>${fp(top * (1 + ddR[1]))} bis ${fp(top * (1 + ddR[0]))}</b>${now < top * (1 + ddR[1]) ? " (der flachste frühere Fall ist schon übertroffen)" : ""}</p>`;
           if (efR && lastHi != null) h += `<p style="margin:3px 0">• Endfall vom letzten Erholungshoch ${P(efR[1])} bis ${P(efR[0])}, von ${fp(C[lastHi])} aus → <b>${fp(C[lastHi] * (1 + efR[1]))} bis ${fp(C[lastHi] * (1 + efR[0]))}</b></p>`;
           if (wkR) h += `<p style="margin:3px 0">• Dauer Hoch → Tief ${wkR[0]} bis ${wkR[1]} Wochen → Tief zwischen <b>${dt(wkR[0])} und ${dt(wkR[1])}</b> (jetzt Woche ${Wk(cur.a, n - 1)}${Wk(cur.a, n - 1) > wkR[1] ? " – schon länger als jeder frühere Bärenmarkt" : ""})</p>`;
         }
         if (!done.length) h += `<p class="m">Kein abgeschlossener Bärenmarkt in den geladenen Daten (ab ${D(0)}) – nichts zum Übertragen.</p>`;
-        h += `<p class="m" style="font-size:12px">Nur ${done.length} abgeschlossene Bärenmärkte${isB ? ` (davon ${done.filter((b) => T[b.a] < Date.UTC(2013, 0, 1)).length} aus der Frühzeit vor 2013, nicht im Maßstab)` : ` (Daten ab ${D(0)})`} – das ist kein statistischer Beleg, nur eine Größenordnung. Quelle: ${isB ? "blockchain.info, ab 2017 Binance" : esc(cmpSrc[S.id + "1W"] || "?")}. Gilt für den oben gewählten Markt. Nur Rückblick, keine Anlageberatung.</p>`;
+        h += `<p class="m" style="font-size:12px">Nur ${done.length} abgeschlossene Bärenmärkte${isB ? ` (davon ${done.filter((b) => T[b.a] < Date.UTC(2013, 0, 1)).length} aus der Frühzeit vor 2013, nicht im Maßstab)` : ` (Daten ab ${D(0)}${done.some((b) => b.sec) ? ", davon " + done.filter((b) => b.sec).length + " Sonderfall nicht im Maßstab" : ""})`} – das ist kein statistischer Beleg, nur eine Größenordnung. Quelle: ${isB ? "blockchain.info, ab 2017 Binance" : esc(cmpSrc[S.id + "1W"] || "?")}. Gilt für den oben gewählten Markt. Nur Rückblick, keine Anlageberatung.</p>`;
         el.innerHTML = h;
       } catch (e) {
         el.innerHTML = '<p class="m">Bärenmärkte: ' + esc(e.message) + "</p>";
