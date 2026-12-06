@@ -1976,9 +1976,9 @@ canvas {
  <div class="panel" id="nfp" role="dialog" aria-label="Nachfrage">
   <h2>Nachfrage · Wer kauft Bitcoin?</h2>
   <div id="nfs" class="m" style="font-size:13px"></div>
+  <div id="nfr" style="overflow-x:auto;margin:8px 0"></div>
   <div class="cmpwipe">Tabelle seitlich wischen für weitere Spalten →</div>
   <div id="nft" style="overflow-x:auto"></div>
-  <div id="nfr" style="overflow-x:auto;margin-top:8px"></div>
   <details style="margin-top:8px"><summary class="m" style="cursor:pointer;font-size:12px">SoSoValue-Schlüssel (für die ETF-Flüsse)</summary>
    <div style="display:flex;gap:6px;margin-top:6px"><input id="nfk" placeholder="API-Schlüssel von sosovalue.com" style="flex:1;min-width:0;box-sizing:border-box" autocomplete="off"><button class="chip pri" id="nfks">Speichern</button></div>
    <div class="m" style="font-size:12px;margin-top:4px">Bleibt nur in diesem Browser (wird nicht synchronisiert). Ohne Schlüssel läuft nur der Coinbase-Aufschlag.</div></details>
@@ -2117,7 +2117,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 99,
+  const VERSION = 100,
     VDATE = "29.11.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -10803,7 +10803,12 @@ canvas {
     };
     // v99: Tests warten, bis ein laufender Abruf fertig ist, statt still nichts zu tun
     const waitIdle = async (el) => {
-      if (busy && el) el.innerHTML = '<p class="m">Warte, bis die Daten geladen sind …</p>';
+      if (el) {
+        el.innerHTML = '<p class="m">' + (busy ? "Warte, bis die Daten geladen sind …" : "Rechne …") + "</p>";
+        try {
+          el.scrollIntoView({ block: "start", behavior: "smooth" });
+        } catch (e) {}
+      }
       while (busy) await new Promise((r) => setTimeout(r, 250));
     };
     async function nfTest() {
