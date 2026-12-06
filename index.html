@@ -2119,7 +2119,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 107,
+  const VERSION = 108,
     VDATE = "29.11.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -14405,19 +14405,36 @@ canvas {
     // Schwelle für den Schluss der laufenden Kerze
     const b = data[n - 1],
       inv = g(last);
+    // v108: Schwelle per Suche – ein Schluss über dem Hoch hebt auch das Hoch an (bzw. unter dem Tief senkt das Tief)
     let thr = null;
-    if (mode === 1) thr = 4 * H[n - 1].o - (b.o + b.h + b.l);
-    else {
-      const k = 2 / 6;
-      let E = null;
-      data.forEach((q, i) => {
-        E = i ? { o: q.o * k + E.o * (1 - k), h: q.h * k + E.h * (1 - k), l: q.l * k + E.l * (1 - k), c: q.c * k + E.c * (1 - k), pc: E.c } : { o: q.o, h: q.h, l: q.l, c: q.c, pc: q.c };
-      });
-      const cs = 4 * H[n - 1].o - (E.o + E.h + E.l);
-      thr = (cs - (1 - k) * E.pc) / k;
+    {
+      const k = 2 / 6,
+        ho = H[n - 1].o;
+      let P = null; // geglättete Werte der vorletzten Kerze
+      if (mode === 2)
+        data.slice(0, n - 1).forEach((q, i) => {
+          P = i ? { o: q.o * k + P.o * (1 - k), h: q.h * k + P.h * (1 - k), l: q.l * k + P.l * (1 - k), c: q.c * k + P.c * (1 - k) } : { o: q.o, h: q.h, l: q.l, c: q.c };
+        });
+      const sumAt = (c) => {
+        const hh = Math.max(b.h, c),
+          ll = Math.min(b.l, c);
+        if (mode === 1) return b.o + hh + ll + c;
+        return b.o * k + P.o * (1 - k) + (hh * k + P.h * (1 - k)) + (ll * k + P.l * (1 - k)) + (c * k + P.c * (1 - k));
+      };
+      let lo = 0,
+        hi = b.c * 20;
+      if (sumAt(hi) > 4 * ho && sumAt(lo) < 4 * ho) {
+        for (let it = 0; it < 60; it++) {
+          const m = (lo + hi) / 2;
+          sumAt(m) > 4 * ho ? (hi = m) : (lo = m);
+        }
+        thr = (lo + hi) / 2;
+      }
     }
-    const lab = done ? "" : inv ? `VERKAUF, wenn ${tf.id === "1W" ? "Wochenschluss" : "Schluss"} unter ${fmt(thr)}` : `KAUF, wenn ${tf.id === "1W" ? "Wochenschluss" : "Schluss"} über ${fmt(thr)}`;
-    if (thr > 0 && !done) {
+    const far = thr != null && (thr > b.c * 1.35 || thr < b.c * 0.65),
+      sch = tf.id === "1W" ? "Wochenschluss" : "Schluss",
+      lab = done || thr == null ? "" : far ? (inv ? `Verkauf in dieser Kerze unwahrscheinlich (nur bei ${sch} unter ${fmt(thr)})` : `Kauf in dieser Kerze unwahrscheinlich (bräuchte ${sch} über ${fmt(thr)})`) : inv ? `VERKAUF, wenn ${sch} unter ${fmt(thr)}` : `KAUF, wenn ${sch} über ${fmt(thr)}`;
+    if (thr > 0 && !done && !far) {
       const yy = y(thr);
       ctx.strokeStyle = inv ? DN : UP;
       ctx.setLineDash([6, 4]);
