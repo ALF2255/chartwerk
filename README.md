@@ -341,3 +341,4 @@ ob die neue Version läuft.
 - v121: Nachfrage → „Kerzen-Ausstieg“: Test früherer Ausstiege der Kerzen-Regel (rote Heikin-Ashi-Kerze, Schluss unter Vorwochen-Tief, Nachlauf-Stopp) gegen die rote Glatt-Kerze, 55 Märkte
 - v122: Nachfrage → „Kerzen 4 Std“: Test Heikin Ashi / Glatte Kerzen im 4-Stunden-Chart (alle Coins und Gold, gegen Halten)
 - v123: Marken mit Herkunft – „★ KAUF/VERKAUF … · Grund“ (Fib-Regel), „Kerzen-KAUF/-VERKAUF“ (Kerzen-Regel), „Kauf-Stufe n“ / „Kauf-Stufen: REST ▲“
+- v124: Kauf-Stufen – mehrere Stufen-Marken in derselben Kerze stehen untereinander statt übereinander

@@ -2121,7 +2121,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 123,
+  const VERSION = 124,
     VDATE = "29.11.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -14795,11 +14795,14 @@ canvas {
       q.fill.forEach((f, k) => {
         if (!f || f.i < i0 || f.i > i1) return;
         ctx.fillStyle = "#f2c94c";
-        ctx.fillText(`Kauf-Stufe ${k + 1}`, x(f.i), y(data[f.i].l) + 26 + k * 0);
+        // mehrere Stufen in derselben Kerze untereinander
+        const same = q.fill.slice(0, k).filter((g) => g && g.i === f.i).length;
+        ctx.fillText(`Kauf-Stufe ${k + 1}`, x(f.i), y(data[f.i].l) + 26 + same * 12);
       });
       if (q.conf != null && q.conf >= i0 && q.conf <= i1) {
         ctx.fillStyle = "#f2c94c";
-        ctx.fillText("Kauf-Stufen: REST ▲", x(q.conf), y(data[q.conf].l) + 38);
+        const sm = q.fill.filter((g) => g && g.i === q.conf).length;
+        ctx.fillText("Kauf-Stufen: REST ▲", x(q.conf), y(data[q.conf].l) + 26 + sm * 12);
       }
     });
     // Linien des laufenden Abschnitts
