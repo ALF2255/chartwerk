@@ -340,3 +340,4 @@ ob die neue Version läuft.
 - v120: Strategie-Knöpfe ★ Fib, MACD-Kauf, Neues Kapital – zweiter Tipp schaltet die Regel aus
 - v121: Nachfrage → „Kerzen-Ausstieg“: Test früherer Ausstiege der Kerzen-Regel (rote Heikin-Ashi-Kerze, Schluss unter Vorwochen-Tief, Nachlauf-Stopp) gegen die rote Glatt-Kerze, 55 Märkte
 - v122: Nachfrage → „Kerzen 4 Std“: Test Heikin Ashi / Glatte Kerzen im 4-Stunden-Chart (alle Coins und Gold, gegen Halten)
+- v123: Marken mit Herkunft – „★ KAUF/VERKAUF … · Grund“ (Fib-Regel), „Kerzen-KAUF/-VERKAUF“ (Kerzen-Regel), „Kauf-Stufe n“ / „Kauf-Stufen: REST ▲“

@@ -2121,7 +2121,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 122,
+  const VERSION = 123,
     VDATE = "29.11.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -8770,7 +8770,7 @@ canvas {
       });
     IN.sp.T.forEach((q) => {
       if (q.i >= i0 && q.i <= i1)
-        L.push({ x: x(q.i), ay: y(data[q.i].l), below: true, t: (spS ? "KAUF 1/3" : "KAUF") + (q.lb ? " · " + q.lb : ""), bg: "rgba(0,150,136,.95)", arrow: "#00bfa5", f: 10, h: 16, gap: 16 });
+        L.push({ x: x(q.i), ay: y(data[q.i].l), below: true, t: (spM === SPOWN ? "★ " : "Spot ") + (spS ? "KAUF 1/3" : "KAUF") + (q.lb ? " · " + q.lb : ""), bg: "rgba(0,150,136,.95)", arrow: "#00bfa5", f: 10, h: 16, gap: 16 });
       (q.fills || []).slice(1).forEach((f, k) => {
         if (f.i >= i0 && f.i <= i1)
           L.push({ x: x(f.i), ay: y(data[f.i].l), below: true, t: f.up ? `REST ${k + 2}/3 (+10 %)` : `NACHKAUF ${k + 2}/3`, bg: "rgba(0,121,107,.95)", arrow: "#00bfa5", f: 9, h: 15, gap: 15 });
@@ -8780,7 +8780,7 @@ canvas {
           x: x(q.x),
           ay: y(data[q.x].h),
           below: false,
-          t: "VERKAUF " + (q.r >= 0 ? "+" : "") + Math.round(q.r * 100) + "%",
+          t: (spM === SPOWN ? "★ " : "Spot ") + "VERKAUF " + (q.r >= 0 ? "+" : "") + Math.round(q.r * 100) + "%" + (q.why ? " · " + q.why : ""),
           bg: q.r >= 0 ? "rgba(41,98,255,.95)" : "rgba(120,72,76,.95)",
           arrow: "#2962ff",
           f: 9,
@@ -14795,11 +14795,11 @@ canvas {
       q.fill.forEach((f, k) => {
         if (!f || f.i < i0 || f.i > i1) return;
         ctx.fillStyle = "#f2c94c";
-        ctx.fillText(`Stufe ${k + 1}`, x(f.i), y(data[f.i].l) + 26 + k * 0);
+        ctx.fillText(`Kauf-Stufe ${k + 1}`, x(f.i), y(data[f.i].l) + 26 + k * 0);
       });
       if (q.conf != null && q.conf >= i0 && q.conf <= i1) {
         ctx.fillStyle = "#f2c94c";
-        ctx.fillText("REST ▲", x(q.conf), y(data[q.conf].l) + 38);
+        ctx.fillText("Kauf-Stufen: REST ▲", x(q.conf), y(data[q.conf].l) + 38);
       }
     });
     // Linien des laufenden Abschnitts
@@ -14884,18 +14884,18 @@ canvas {
     T.forEach((q) => {
       if (q.a >= i0 && q.a <= i1) {
         dot(q.a, UP);
-        ctx.fillText(`KAUF ${fmt(data[q.a].c)}`, x(q.a), y(Math.min(data[q.a].l, H[q.a].l)) + 14);
+        ctx.fillText(`Kerzen-KAUF ${fmt(data[q.a].c)}`, x(q.a), y(Math.min(data[q.a].l, H[q.a].l)) + 14);
       }
       if (q.b >= i0 && q.b <= i1) {
         ctx.fillStyle = q.r >= 0 ? UP : DN;
         dot(q.b, ctx.fillStyle);
-        ctx.fillText(`VERKAUF ${fmt(data[q.b].c)} · ${q.r >= 0 ? "+" : ""}${Math.round(q.r * 100)}%`, x(q.b), y(Math.max(data[q.b].h, H[q.b].h)) - 6);
+        ctx.fillText(`Kerzen-VERKAUF ${fmt(data[q.b].c)} · ${q.r >= 0 ? "+" : ""}${Math.round(q.r * 100)}%`, x(q.b), y(Math.max(data[q.b].h, H[q.b].h)) - 6);
       }
     });
     if (ent != null && ent >= i0 && ent <= i1) {
       dot(ent, UP);
       ctx.fillStyle = UP;
-      ctx.fillText(`KAUF ${fmt(data[ent].c)}`, x(ent), y(Math.min(data[ent].l, H[ent].l)) + 14);
+      ctx.fillText(`Kerzen-KAUF ${fmt(data[ent].c)}`, x(ent), y(Math.min(data[ent].l, H[ent].l)) + 14);
     }
     // Schwelle für den Schluss der laufenden Kerze
     const b = data[n - 1],
