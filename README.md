@@ -330,3 +330,4 @@ ob die neue Version läuft.
 - v110: Schalter „Hintergrund“: farbige Hintergründe von Regel-Zonen (investiert) und Kerzen-Regel (drinnen/draußen) ein- und ausblenden; Linien, Marken und Texte bleiben.
 - v111: Statuszeile der Kerzen-Regel weicht der rechten Werkzeugleiste aus und bricht bei Platzmangel in zwei Zeilen um
 - v112: Nachfrage → „Bärenmärkte“: alle Bitcoin-Bärenmärkte seit 2011 (Tagesschlüsse) mit Verlauf (Schwünge ab 30 %), Dauer und Übertrag auf den jetzigen Fall
+- v113: „Bärenmärkte“ gilt für den gewählten Markt – Bitcoin mit Tagesschlüssen seit 2010 (Schwelle 75 %), Gold/Silber/Öl/EUR mit Wochenschlüssen (Schwelle 25 %, Schwünge ab 10 %), andere Coins 75 %

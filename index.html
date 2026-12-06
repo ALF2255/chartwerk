@@ -1986,7 +1986,7 @@ canvas {
    <div class="m" style="font-size:12px;margin-top:4px">Bleibt nur in diesem Browser (wird nicht synchronisiert). Ohne Schlüssel läuft nur der Coinbase-Aufschlag.</div></details>
   <div id="nfn" class="m" style="font-size:12px;margin-top:8px">Zwei Spuren der großen Käufer: <b>ETF-Flüsse</b> = Geld, das täglich in die US-Bitcoin-ETFs fließt oder abgezogen wird (aktuell von SoSoValue, die ganze Geschichte seit Januar 2024 einmalig von TFTC über deinen Cloudflare-Worker; die Reihe wächst in diesem Browser weiter). <b>Coinbase-Aufschlag</b> = um wie viel Bitcoin auf Coinbase (US-Anleger, Dollar) teurer ist als auf Binance (USDT), aus Tageskerzen seit 2017; ab 2021 ist der USDT-Kurs in Dollar herausgerechnet, einzelne fehlerhafte Tage (über ±3 %) bleiben weg. <b>Vorlauf prüfen</b>: Woche für Woche, ob der Wert dieser Woche den Bitcoin-Ertrag der <b>nächsten</b> Woche anzeigt (nur das wäre nützlich) oder dem Kurs nur folgt. Urteil „Vorlauf ✓“ erst ab |t| ≥ 2,5 mit gleicher Richtung in beiden Hälften. Nur Rückblick – keine Anlageberatung.</div>
   <div id="nfr" style="overflow-x:auto;margin:8px 0"></div>
-  <div class="prow"><button class="chip" id="nfre">Aktualisieren</button><button class="chip" id="nfte">Vorlauf prüfen</button><button class="chip" id="nfgb" title="Wie eng laufen Gold und Bitcoin zusammen, und läuft einer dem anderen voraus?">Gold ↔ Bitcoin</button><button class="chip" id="nfdx" title="US-Dollar-Index gegen Bitcoin und Gold: Korrelation und Vorlauf">Dollar-Index</button><button class="chip" id="nfam" title="Richtungs-Ampel: Chance, dass Bitcoin in 4 Wochen höher steht – aus den geprüften Hinweisen, mit ehrlicher Rückprüfung">Richtungs-Ampel</button><button class="chip" id="nfsr" title="Test: 200-Wochen-Linie als Kaufzone + bullische RSI-Divergenz im Wochenchart (Empfehlung aus dem anderen Chat) – über alle Coins und Gold">200 W + RSI</button><button class="chip" id="nfha" title="Test: Glatte Kerzen / Heikin Ashi im Wochenchart – kaufen bei grüner, raus bei roter Kerze; gegen Halten und gegen die ★ Fib-Regel, alle Coins und Gold">Glatte Kerzen</button><button class="chip" id="nfbm" title="Bitcoin-Bärenmärkte vergleichen: erster Fall, Erholung, Endfall, Dauer – und was das für jetzt hieße">Bärenmärkte</button><button class="chip" id="nfrw" title="Kombination: Dollar fällt und ETF-Zuflüsse (Rückenwind) bzw. Dollar steigt und ETF-Abflüsse (Gegenwind) – was macht Bitcoin danach?">Rückenwind</button><button class="chip csvb" data-p="nfp" title="Tabellen als CSV-Datei speichern">CSV</button><button class="chip pri" id="nfok">Fertig</button></div>
+  <div class="prow"><button class="chip" id="nfre">Aktualisieren</button><button class="chip" id="nfte">Vorlauf prüfen</button><button class="chip" id="nfgb" title="Wie eng laufen Gold und Bitcoin zusammen, und läuft einer dem anderen voraus?">Gold ↔ Bitcoin</button><button class="chip" id="nfdx" title="US-Dollar-Index gegen Bitcoin und Gold: Korrelation und Vorlauf">Dollar-Index</button><button class="chip" id="nfam" title="Richtungs-Ampel: Chance, dass Bitcoin in 4 Wochen höher steht – aus den geprüften Hinweisen, mit ehrlicher Rückprüfung">Richtungs-Ampel</button><button class="chip" id="nfsr" title="Test: 200-Wochen-Linie als Kaufzone + bullische RSI-Divergenz im Wochenchart (Empfehlung aus dem anderen Chat) – über alle Coins und Gold">200 W + RSI</button><button class="chip" id="nfha" title="Test: Glatte Kerzen / Heikin Ashi im Wochenchart – kaufen bei grüner, raus bei roter Kerze; gegen Halten und gegen die ★ Fib-Regel, alle Coins und Gold">Glatte Kerzen</button><button class="chip" id="nfbm" title="Bärenmärkte des gewählten Marktes vergleichen (Bitcoin, Gold …): erster Fall, Erholung, Endfall, Dauer – und was das für jetzt hieße">Bärenmärkte</button><button class="chip" id="nfrw" title="Kombination: Dollar fällt und ETF-Zuflüsse (Rückenwind) bzw. Dollar steigt und ETF-Abflüsse (Gegenwind) – was macht Bitcoin danach?">Rückenwind</button><button class="chip csvb" data-p="nfp" title="Tabellen als CSV-Datei speichern">CSV</button><button class="chip pri" id="nfok">Fertig</button></div>
  </div>
  <div class="panel" id="kxp" role="dialog" aria-label="Kreuzungs-Test">
   <h2 id="kxh">Kreuzungs-Test (Zickzack × rote Pi-Linie)</h2>
@@ -2120,7 +2120,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 112,
+  const VERSION = 113,
     VDATE = "29.11.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -11434,15 +11434,28 @@ canvas {
     async function bearTest() {
       await waitIdle($("#nfr"));
       busy = true;
-      const el = $("#nfr");
+      const el = $("#nfr"),
+        S = sym,
+        isB = S.id === "BTC",
+        // Bärenmarkt-Schwelle je Markt: Krypto 75 %, Gold/Rohstoffe/Devisen 25 %; Schwünge entsprechend kleiner
+        thr = S.m ? 0.25 : 0.75,
+        sw = S.m ? 0.1 : 0.3;
       try {
-        if (!BD.px) {
-          el.innerHTML = '<p class="m">Lade Tageskurse seit 2010 …</p>';
-          await bdLoadPx();
+        let T, C;
+        if (isB) {
+          if (!BD.px) {
+            el.innerHTML = '<p class="m">Lade Tageskurse seit 2010 …</p>';
+            await bdLoadPx();
+          }
+          T = BD.px.t;
+          C = BD.px.c;
+        } else {
+          el.innerHTML = `<p class="m">Lade Wochenkurse ${esc(S.name)} …</p>`;
+          const a = await cmpFetch(S, TFS.find((q) => q.id === "1W"));
+          T = a.map((b) => b.t);
+          C = a.map((b) => b.c);
         }
-        const T = BD.px.t,
-          C = BD.px.c,
-          n = C.length,
+        const n = C.length,
           D = (i) => new Date(T[i]).toLocaleDateString("de-DE", { month: "short", year: "numeric" }),
           P = (x) => (x >= 0 ? "+" : "−") + Math.round(Math.abs(x) * 100) + " %",
           Wk = (a, b) => Math.round((T[b] - T[a]) / 6048e5),
@@ -11455,7 +11468,7 @@ canvas {
             let lo = a;
             for (let j = a; j < i; j++) if (C[j] < C[lo]) lo = j;
             const dd = C[lo] / C[a] - 1;
-            if (C[a] >= 10 && ((i < n && dd <= -0.75) || (i === n && dd <= -0.4))) B.push({ a, lo, open: i === n });
+            if ((!isB || C[a] >= 10) && ((i < n && dd <= -thr) || (i === n && dd <= -thr * 0.55))) B.push({ a, lo, open: i === n });
             if (i < n) a = i;
           }
         }
@@ -11468,10 +11481,10 @@ canvas {
           for (let j = b.a + 1; j <= end; j++) {
             if (dir < 0) {
               if (C[j] < C[ex]) ex = j;
-              else if (C[j] >= C[ex] * 1.3) (pv.push(ex), (dir = 1), (ex = j));
+              else if (C[j] >= C[ex] * (1 + sw)) (pv.push(ex), (dir = 1), (ex = j));
             } else {
               if (C[j] > C[ex]) ex = j;
-              else if (C[j] <= C[ex] * 0.7) (pv.push(ex), (dir = -1), (ex = j));
+              else if (C[j] <= C[ex] * (1 - sw)) (pv.push(ex), (dir = -1), (ex = j));
             }
           }
           if (ex !== pv[pv.length - 1]) pv.push(ex);
@@ -11492,7 +11505,7 @@ canvas {
               .map((q, k) => `${P(C[q] / C[b.pv[k]] - 1)} <span class="m">(${Wk(b.pv[k], q)} W.)</span>`)
               .join(" → ");
         let h =
-          `<p><b>Bitcoin-Bärenmärkte</b> (Tagesschlüsse, keine Dochte; Bärenmarkt = mindestens 75 % unter dem Rekordhoch, bevor ein neues kam). Verlauf: Schwünge ab 30 %.</p>` +
+          `<p><b>${esc(S.name)}-Bärenmärkte</b> (${isB ? "Tages" : "Wochen"}schlüsse, keine Dochte; Bärenmarkt = mindestens ${Math.round(thr * 100)} % unter dem Rekordhoch, bevor ein neues kam). Verlauf: Schwünge ab ${Math.round(sw * 100)} %.</p>` +
           B.map(
             (b) =>
               `<p style="margin:6px 0 0${b.open ? ";padding:4px 6px;border-left:3px solid #ef5350" : ""}"><b>${D(b.a)} → ${D(b.lo)}${b.open ? " (bisher)" : ""}</b>: ${fp(C[b.a])} → ${fp(C[b.lo])}, <b>${P(b.dd)}</b> in ${b.wk} Wochen<br><span style="font-size:12px">${legs(b)}</span></p>`
@@ -11500,7 +11513,7 @@ canvas {
         if (cur && done.length) {
           const top = C[cur.a],
             now = C[n - 1],
-            rec = done.filter((b) => T[b.a] >= Date.UTC(2013, 0, 1)),
+            rec = done.filter((b) => !isB || T[b.a] >= Date.UTC(2013, 0, 1)),
             rg = (arr, f) => {
               const v = arr.map(f).filter((x) => x != null).sort((x, y) => x - y);
               return v.length ? [v[0], v[v.length - 1]] : null;
@@ -11508,14 +11521,15 @@ canvas {
             ddR = rg(rec, (b) => b.dd),
             efR = rg(rec, (b) => b.endFall),
             wkR = rg(rec, (b) => b.wk),
-            lastHi = cur.pv.length >= 3 ? cur.pv[cur.pv.length - 2] : null,
+            lastHi = cur.pv.length >= 3 && (cur.pv.length - 1) % 2 === 1 ? cur.pv[cur.pv.length - 2] : null,
             dt = (w) => new Date(T[cur.a] + w * 6048e5).toLocaleDateString("de-DE", { month: "short", year: "numeric" });
-          h += `<p style="margin-top:8px"><b>Übertragen auf jetzt</b> (Hoch ${fp(top)}, Kurs ${fp(now)} = ${P(now / top - 1)}; Maßstab: die ${rec.length} Bärenmärkte ab 2013, ${rec.map((b) => D(b.lo).split(" ").pop()).join(", ")}):</p>`;
-          if (ddR) h += `<p style="margin:3px 0">• Gesamtfall ${P(ddR[1])} bis ${P(ddR[0])} → Tief bei <b>${fp(top * (1 + ddR[1]))} bis ${fp(top * (1 + ddR[0]))}</b></p>`;
+          h += `<p style="margin-top:8px"><b>Übertragen auf jetzt</b> (Hoch ${fp(top)}, Kurs ${fp(now)} = ${P(now / top - 1)}; Maßstab: die ${rec.length} Bärenmärkte${isB ? " ab 2013" : ""}, ${rec.map((b) => D(b.lo).split(" ").pop()).join(", ")}):</p>`;
+          if (ddR) h += `<p style="margin:3px 0">• Gesamtfall ${P(ddR[1])} bis ${P(ddR[0])} → Tief bei <b>${fp(top * (1 + ddR[1]))} bis ${fp(top * (1 + ddR[0]))}</b>${now < top * (1 + ddR[1]) ? " (der flachste frühere Fall ist schon übertroffen)" : ""}</p>`;
           if (efR && lastHi != null) h += `<p style="margin:3px 0">• Endfall vom letzten Erholungshoch ${P(efR[1])} bis ${P(efR[0])}, von ${fp(C[lastHi])} aus → <b>${fp(C[lastHi] * (1 + efR[1]))} bis ${fp(C[lastHi] * (1 + efR[0]))}</b></p>`;
           if (wkR) h += `<p style="margin:3px 0">• Dauer Hoch → Tief ${wkR[0]} bis ${wkR[1]} Wochen → Tief zwischen <b>${dt(wkR[0])} und ${dt(wkR[1])}</b> (jetzt Woche ${Wk(cur.a, n - 1)}${Wk(cur.a, n - 1) > wkR[1] ? " – schon länger als jeder frühere Bärenmarkt" : ""})</p>`;
         }
-        h += `<p class="m" style="font-size:12px">Nur ${done.length} abgeschlossene Bärenmärkte (davon ${done.filter((b) => T[b.a] < Date.UTC(2013, 0, 1)).length} aus der Frühzeit vor 2013, nicht im Maßstab) – das ist kein statistischer Beleg, nur eine Größenordnung. Quelle: blockchain.info, ab 2017 Binance. Nur Rückblick, keine Anlageberatung.</p>`;
+        if (!done.length) h += `<p class="m">Kein abgeschlossener Bärenmarkt in den geladenen Daten (ab ${D(0)}) – nichts zum Übertragen.</p>`;
+        h += `<p class="m" style="font-size:12px">Nur ${done.length} abgeschlossene Bärenmärkte${isB ? ` (davon ${done.filter((b) => T[b.a] < Date.UTC(2013, 0, 1)).length} aus der Frühzeit vor 2013, nicht im Maßstab)` : ` (Daten ab ${D(0)})`} – das ist kein statistischer Beleg, nur eine Größenordnung. Quelle: ${isB ? "blockchain.info, ab 2017 Binance" : esc(cmpSrc[S.id + "1W"] || "?")}. Gilt für den oben gewählten Markt. Nur Rückblick, keine Anlageberatung.</p>`;
         el.innerHTML = h;
       } catch (e) {
         el.innerHTML = '<p class="m">Bärenmärkte: ' + esc(e.message) + "</p>";
