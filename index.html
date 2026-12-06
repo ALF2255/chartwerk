@@ -2118,7 +2118,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 105,
+  const VERSION = 106,
     VDATE = "29.11.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -7681,6 +7681,8 @@ canvas {
         { k: "TB", tf: "1W", sl: false, tp: 2, n: "Woche + Top-Verkauf B" },
         { k: "TC", tf: "1W", sl: false, tp: 3, n: "Woche + Top C (Fib 0)" },
         { k: "TH", tf: "1W", sl: false, ht: true, n: "Woche + Hälfte an 1,236 ↑" },
+        { k: "HA", tf: "1W", sl: false, ha: 1, n: "Heikin Ashi (grün kaufen, rot raus)" },
+        { k: "HG", tf: "1W", sl: false, ha: 2, n: "Glatte Kerzen (grün kaufen, rot raus)" },
         { k: "DB", tf: "1W", sl: true, db: true, n: "Woche · Kauf an 1,236, Stopp 1,618" },
         { k: "DD", tf: "1D", sl: true, db: true, n: "Tag · Kauf an 1,236, Stopp 1,618" },
       ],
@@ -7728,6 +7730,11 @@ canvas {
         V.forEach((v) => {
           const d = v.tf === "1W" ? dw : dd;
           let fsx = null;
+          if (v.ha) {
+            // v106: Signale aus Heikin-Ashi- bzw. glatten Kerzen (Entscheid zum Wochenschluss wie bei der Fib-Regel)
+            const H = haCalc(d, v.ha);
+            fsx = { buy: H.map((b) => (b.c >= b.o ? "HA grün" : null)), sell: H.map((b) => (b.c < b.o ? "HA rot" : null)), F: [], nW: 1 };
+          }
           if (v.hy) {
             const FD = fxSig(dd, "1D", 1, false),
               FW = fxSig(dw, "1W", 1, false),
