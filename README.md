@@ -339,3 +339,4 @@ ob die neue Version läuft.
 - v119: Kerzen-Regel – KAUF/VERKAUF mit echtem Schlusskurs (Punkt + Zahl), weil die geglätteten Kerzen deutlich vom echten Kurs abweichen
 - v120: Strategie-Knöpfe ★ Fib, MACD-Kauf, Neues Kapital – zweiter Tipp schaltet die Regel aus
 - v121: Nachfrage → „Kerzen-Ausstieg“: Test früherer Ausstiege der Kerzen-Regel (rote Heikin-Ashi-Kerze, Schluss unter Vorwochen-Tief, Nachlauf-Stopp) gegen die rote Glatt-Kerze, 55 Märkte
+- v122: Nachfrage → „Kerzen 4 Std“: Test Heikin Ashi / Glatte Kerzen im 4-Stunden-Chart (alle Coins und Gold, gegen Halten)
