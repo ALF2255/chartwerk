@@ -2117,7 +2117,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 98,
+  const VERSION = 99,
     VDATE = "29.11.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -10801,8 +10801,13 @@ canvas {
         ok = lead && Math.abs(lead.t) >= 2.5 && l1 && l2 && Math.sign(l1.r) === Math.sign(l2.r) && Math.sign(l1.r) === Math.sign(lead.r);
       return `<tr><td>${nm}</td><td>${lead ? lead.n : "–"}</td><td><b>${f2(lead && lead.t)}</b> (${f2(l1 && l1.t)} / ${f2(l2 && l2.t)})</td><td>${f2(same && same.t)}</td><td>${f2(lag && lag.t)}</td><td>${p2(hi)} / ${p2(lo)}</td><td>${ok ? "<b>Vorlauf ✓</b>" : lag && Math.abs(lag.t) >= 2.5 ? "folgt dem Kurs" : "kein Vorlauf"}</td></tr>`;
     };
+    // v99: Tests warten, bis ein laufender Abruf fertig ist, statt still nichts zu tun
+    const waitIdle = async (el) => {
+      if (busy && el) el.innerHTML = '<p class="m">Warte, bis die Daten geladen sind …</p>';
+      while (busy) await new Promise((r) => setTimeout(r, 250));
+    };
     async function nfTest() {
-      if (busy) return;
+      await waitIdle($("#nfr"));
       busy = true;
       $("#nfr").innerHTML = '<p class="m">Rechne …</p>';
       try {
@@ -10873,7 +10878,7 @@ canvas {
     }
     const PAIRNOTE = `<p class="m" style="font-size:12px">Korrelation: +1 = laufen immer gleich, 0 = unabhängig, −1 = immer gegenläufig. Vorlauf: Ertrag in einem Block von 1/4/12/26 Wochen gegen den Ertrag des anderen im <b>folgenden</b> Block (ohne Überlappung). Urteil „Vorlauf ✓“ ab |t| ≥ 2,5 mit gleicher Richtung in beiden Hälften; bei 12 und 26 Wochen nur wenige Fälle. Nur Rückblick – keine Anlageberatung.</p>`;
     async function goldBtc() {
-      if (busy) return;
+      await waitIdle($("#nfr"));
       busy = true;
       $("#nfr").innerHTML = '<p class="m">Lade Wochenkerzen von Gold und Bitcoin …</p>';
       try {
@@ -10890,7 +10895,7 @@ canvas {
     }
     // v97: US-Dollar-Index (Twelve Data „DXY“; falls nicht verfügbar: Kehrwert von EUR/USD als Ersatz, EUR = 58 % des Index) gegen Bitcoin und Gold
     async function dxyTest() {
-      if (busy) return;
+      await waitIdle($("#nfr"));
       busy = true;
       $("#nfr").innerHTML = '<p class="m">Lade Wochenkerzen von Dollar-Index, Bitcoin und Gold …</p>';
       try {

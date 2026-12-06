@@ -316,3 +316,4 @@ ob die neue Version läuft.
 - v96: Nachfrage-Fenster: Knopf „Gold ↔ Bitcoin“ – Korrelation der Wochenerträge (gesamt, gleitend 52 Wochen, je Jahr) und Vorlauf in Blöcken von 1/4/12/26 Wochen in beide Richtungen (ohne Überlappung, t und Hälften).
 - v97: Nachfrage-Fenster: Knopf „Dollar-Index“ – US-Dollar-Index (Twelve Data DXY, sonst Kehrwert von EUR/USD) gegen Bitcoin und gegen Gold, gleicher Paar-Test wie „Gold ↔ Bitcoin“.
 - v98: Knopfleisten in den Fenstern brechen in die nächste Zeile um, statt sich zu überlappen (Nachfrage-Fenster am Handy).
+- v99: Nachfrage: „Vorlauf prüfen“, „Gold ↔ Bitcoin“ und „Dollar-Index“ warten, bis ein laufender Abruf fertig ist (vorher taten sie dann still nichts).
