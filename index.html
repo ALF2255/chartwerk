@@ -1949,9 +1949,9 @@ canvas {
    <div class="frow"><label for="ec-cc">Auswertungsfenster</label><input id="ec-cc" type="color"></div>
   </div>
   <p id="ec-info" style="margin-top:8px"></p>
-  <div id="ec-ts" class="m" style="font-size:13px;margin-top:8px"></div>
+  <p id="ec-ts" class="m" style="font-size:13px;margin-top:8px"></p>
   <div id="ec-tt" style="overflow-x:auto"></div>
-  <div id="ec-tn" class="m" style="font-size:12px;margin-top:8px"></div>
+  <p id="ec-tn" class="m" style="font-size:12px;margin-top:8px"></p>
   <div class="prow"><button class="chip" id="ecreset">Standard</button><button class="chip" id="ectest" title="Rückblick-Test: An vielen Stellen der Vergangenheit ECHO nur mit den Kerzen bis dahin rechnen und mit dem echten Verlauf danach vergleichen">Test</button><button class="chip csvb" data-p="ecp" title="Ergebnis als CSV-Datei speichern (Excel, Numbers, Google Sheets)">CSV</button><button class="chip pri" id="ecok">Fertig</button></div>
  </div>
  <div class="panel" id="fibp" role="dialog" aria-label="Fibonacci-Einstellungen">
@@ -2145,7 +2145,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 126,
+  const VERSION = 127,
     VDATE = "07.12.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -10556,7 +10556,7 @@ canvas {
     $("#ec-info").textContent = !showEC
       ? "Mit „Fertig“ wird ECHO eingeschaltet."
       : E && E.P
-        ? `Ähnlichster Abschnitt ab ${dD(E.from)}, ${E.k} Kerzen versetzt · Korrelation ${E.r.toFixed(2).replace(".", ",")}. Nur Anzeige, nicht getestet.`
+        ? `Ähnlichster Abschnitt ab ${dD(E.from)}, ${E.k} Kerzen versetzt · Korrelation ${E.r.toFixed(2).replace(".", ",")}. Nur Anzeige. Test 07.12.26 (Bitcoin Tag): kein Beleg.`
         : (E && E.err) || "";
   }
   function ecApply() {
