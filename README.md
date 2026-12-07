@@ -3,6 +3,16 @@
 Kerzencharts für Bitcoin, Ethereum, Solana, Gold und Silber mit Zeichenwerkzeugen,
 Echtzeitkursen und Abgleich zwischen Geräten. Installierbar als App (PWA).
 
+## ECHO (Prognose aus dem ähnlichsten Abschnitt)
+
+Knopf „ECHO“ (unter „Weitere“) mit Einstellungs-Knopf daneben – nachgebaut nach der Idee des TradingView-Indikators LuxAlgo „ECHO“, selbst geschrieben.
+Die letzten Kerzen (Prognosefenster) werden mit allen gleich langen Abschnitten davor verglichen (Auswertungsfenster = Anzahl der Verschiebungen).
+Der Abschnitt mit der höchsten Korrelation (Modus „Ähnlichkeit“) bzw. der niedrigsten („Gegenteil“) wird gewählt; die Kursänderungen, die danach kamen,
+werden als gepunktete Linie nach rechts fortgeschrieben. Aufbau: Kumulativ (letzter Kurs + Änderungen), Mittelwert (Ø der letzten Kerzen + Änderung),
+Lineare Regression (Trendlinie der letzten Kerzen + Änderung). Quelle wählbar (Schluss, Eröffnung, Hoch, Tief, Mittelwerte). Stil: Farbe, Linienart, Stärke,
+dazu drei Flächen: Referenz (orange), ähnlichster Abschnitt (grün), Suchfenster (grau). Am Ende der Linie steht die Korrelation r. Standard: 55 / 34, Ähnlichkeit, Kumulativ, Schlusskurs.
+Nur Anzeige, nicht getestet.
+
 ## Marktwetten (Kalshi)
 
 Knopf „Marktwetten“ (alle Instrumente: Bitcoin, Ethereum, Solana, Zcash, Gold, Silber, Brent-Öl, EUR/USD – und künftige Kryptowährungen automatisch, soweit Kalshi Kursmärkte dafür hat): zeigt, was Händler auf der US-Prognosebörse Kalshi für den

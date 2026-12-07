@@ -1826,6 +1826,7 @@ canvas {
   <button class="chip ic" id="cyb" aria-pressed="true" title="Bitcoin-Halving-Zyklus">Zyklus</button>
   <button class="chip ic" id="pib" aria-pressed="false" title="Pi Cycle (alle Märkte; Bitcoin aus Tageswerten, sonst aus den Chart-Kerzen): 111-Tage-Schnitt kreuzt über 2 × 350-Tage-Schnitt = Top-Signal ▼; 150-Tage-EMA fällt unter 0,745 × 471-Tage-Schnitt = Boden-Signal ▲ (gestrichelt)">Pi Cycle</button>
   <button class="chip ic" id="kxb" title="Test über viele Coins: Drehen Kurse an Kreuzungen von Zickzack und roter Pi-Cycle-Linie häufiger als an anderen Preisen?" style="padding:0 10px">Kreuzungs-Test</button>
+  <button class="chip ic" id="ecb" aria-pressed="false" title="ECHO (nachgebaut nach LuxAlgo ECHO): sucht im Auswertungsfenster den Kursabschnitt, der den letzten Kerzen am ähnlichsten ist, und schreibt dessen Fortsetzung als gepunktete Prognose nach rechts. Nur Anzeige, keine Regel.">ECHO</button><button class="chip ic" id="ecs" title="ECHO-Einstellungen" aria-label="ECHO-Einstellungen" style="padding:0 10px"><svg viewBox="0 0 22 22" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 5h9M3 11h13M3 17h9"/><circle cx="15.5" cy="5" r="2"/><circle cx="15.5" cy="17" r="2"/></svg></button>
   <button class="chip ic" id="hrb" aria-pressed="false" title="Hash Ribbons (nur Bitcoin): 30-Tage-Schnitt der Hashrate unter dem 60er = Miner-Kapitulation (orange Fläche); Kauf ▲, wenn sie vorbei ist und der Kurs dreht (10- über 20-Tage-Schnitt)">Hash Ribbons</button>
   <button class="chip ic" id="hab" aria-pressed="false" title="Kerzen-Darstellung: normal → Heikin Ashi → Glatt (eigene Variante: Heikin Ashi aus geglätteten Kursen). Nur Anzeige, Marken ▲▼ beim Farbwechsel">Kerzen: normal</button>
   <button class="chip ic" id="krb" aria-pressed="false" title="Kerzen-Regel (eigene Regel für neues Kapital, getrennt von ★ Fib): grüne Heikin-Ashi- bzw. glatte Kerze = drinnen, rote = draußen. Zeigt Kauf-/Verkaufszonen und die Schwelle für den nächsten Wochenschluss. Welche Kerzen: Knopf „Kerzen“ (normal = Glatt)">Kerzen-Regel</button><button class="chip ic" id="ksb" aria-pressed="false" title="Kauf-Stufen für neues Kapital (getestet 06.12.: Bitcoin und Gold): 3 Stufen unter dem Rekordhoch je ¼ (Bitcoin −70/−77/−81 %, Gold −33/−39/−45 %), Rest und nicht erreichte Stufen bei der ersten grünen Glatt-Kerze, nachdem Stufe 1 erreicht ist">Kauf-Stufen</button>
@@ -1929,6 +1930,26 @@ canvas {
    <div class="frow"><label for="zz-mode">Veränderung als</label><select id="zz-mode"><option value="abs">Absolut</option><option value="pct">Prozent</option></select></div>
   </div>
   <div class="prow"><button class="chip" id="zzreset">Standard</button><button class="chip pri" id="zzok">Fertig</button></div>
+ </div>
+ <div class="panel" id="ecp" role="dialog" aria-label="ECHO-Einstellungen">
+  <h2>ECHO</h2>
+  <div class="frow"><label for="ec-len">Auswertungsfenster (Kerzen)</label><input id="ec-len" type="number" min="1" max="2000" step="1" inputmode="numeric"></div>
+  <div class="frow"><label for="ec-fc">Prognosefenster (Kerzen)</label><input id="ec-fc" type="number" min="2" max="500" step="1" inputmode="numeric"></div>
+  <div class="frow"><label for="ec-mode">Prognose-Modus</label><select id="ec-mode" style="width:170px"><option value="sim">Ähnlichkeit</option><option value="dis">Gegenteil</option></select></div>
+  <div class="frow"><label for="ec-cm">Prognose-Aufbau</label><select id="ec-cm" style="width:170px"><option value="cum">Kumulativ</option><option value="mean">Mittelwert</option><option value="lr">Lineare Regression</option></select></div>
+  <div class="frow"><label for="ec-src">Quelle</label><select id="ec-src" style="width:170px"><option value="c">Schlusskurs</option><option value="o">Eröffnung</option><option value="h">Hoch</option><option value="l">Tief</option><option value="hl2">(H+T)/2</option><option value="hlc3">(H+T+S)/3</option><option value="ohlc4">(E+H+T+S)/4</option><option value="hlcc4">(H+T+S+S)/4</option></select></div>
+  <h2 style="font-size:12px;margin-top:12px;opacity:.7">STIL</h2>
+  <div class="frow"><label for="ec-c">Prognose-Farbe</label><input id="ec-c" type="color"></div>
+  <div class="frow"><label for="ec-ls">Linienart</label><select id="ec-ls" style="width:170px"><option value="dot">gepunktet</option><option value="dash">gestrichelt</option><option value="solid">durchgezogen</option></select></div>
+  <div class="frow"><label for="ec-w">Linienstärke</label><select id="ec-w"><option value="1">1</option><option value="1.6">2</option><option value="2.4">3</option><option value="3.4">4</option></select></div>
+  <div class="opts">
+   <label class="ck"><input type="checkbox" id="ec-area">Bereiche anzeigen</label>
+   <div class="frow"><label for="ec-ca">Referenz (letzte Kerzen)</label><input id="ec-ca" type="color"></div>
+   <div class="frow"><label for="ec-cb">Ähnlichster Abschnitt</label><input id="ec-cb" type="color"></div>
+   <div class="frow"><label for="ec-cc">Auswertungsfenster</label><input id="ec-cc" type="color"></div>
+  </div>
+  <p id="ec-info" style="margin-top:8px"></p>
+  <div class="prow"><button class="chip" id="ecreset">Standard</button><button class="chip pri" id="ecok">Fertig</button></div>
  </div>
  <div class="panel" id="fibp" role="dialog" aria-label="Fibonacci-Einstellungen">
   <h2 id="fph">Fibonacci</h2>
@@ -2107,7 +2128,7 @@ canvas {
   const $ = (s) => document.querySelector(s);
   // Einstellungen, die beim Abgleich zwischen Geräten mitgehen (Schlüssel „chartwerk:…“)
   const SYNC_IND = ["rsi", "mc", "ms", "mcf", "msf", "msx", "dv", "dvs", "sp", "spm", "sps", "spf", "spq", "spxn", "spz", "spsl", "spnb", "allsame",
-    "ema", "zn", "tr", "sc", "pg", "mw", "lq", "ht", "gp", "cy", "pi", "hr", "gpw", "gpmin", "ssk"];
+    "ema", "zn", "tr", "sc", "pg", "mw", "lq", "ht", "gp", "cy", "pi", "echo", "echoo", "hr", "gpw", "gpmin", "ssk"];
   // dazu je Markt die eigene EMA-Strategie („EMA-Strategie einstellen und optimieren“)
   const syncKeys = () => SYNC_IND.concat(SYMS.map((s) => "emap:" + s.id));
   const indSnap = () => {
@@ -2121,8 +2142,8 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 124,
-    VDATE = "29.11.2026";
+  const VERSION = 125,
+    VDATE = "07.12.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
     { id: "ETH", name: "Ethereum", pair: "ETH/USD", p: 3200, v: 0.04, m: 0, bn: "ETHUSDT" },
@@ -2513,6 +2534,130 @@ canvas {
     showPI = localStorage.getItem("chartwerk:pi") === "1";
     showHR = localStorage.getItem("chartwerk:hr") === "1";
   } catch (e) {}
+  // ===== ECHO (v125) – nachgebaut nach der Idee von LuxAlgo „ECHO“ (selbst geschrieben, keine fremde Analyse) =====
+  // Referenz = die letzten F Kerzen. Im Auswertungsfenster (L Verschiebungen) wird der gleich lange Abschnitt davor gesucht,
+  // dessen Korrelation zur Referenz am höchsten ist (Modus Ähnlichkeit) bzw. am niedrigsten (Gegenteil).
+  // Die Kerzen-Änderungen, die auf diesen Abschnitt folgten, werden als Prognose nach rechts fortgeschrieben:
+  //   Kumulativ: letzter Kurs + aufsummierte Änderungen · Mittelwert: Ø der Referenz + Änderung · Lineare Regression: Trendlinie der Referenz + Änderung
+  const ECDEF = { len: 55, fc: 34, mode: "sim", cm: "cum", src: "c", c: "#2157f3", ls: "dot", w: 1.6, area: true, ca: "#ff5d00", cb: "#0cb51a", cc: "#9e9e9e" };
+  let showEC = false,
+    eco = JSON.parse(JSON.stringify(ECDEF)),
+    ECc = null,
+    ECk = "";
+  try {
+    showEC = localStorage.getItem("chartwerk:echo") === "1";
+    const o = JSON.parse(localStorage.getItem("chartwerk:echoo") || "null");
+    if (o && typeof o === "object") eco = Object.assign(eco, o);
+  } catch (e) {}
+  const ecSrc = (b, m) =>
+    m === "o" ? b.o : m === "h" ? b.h : m === "l" ? b.l : m === "hl2" ? (b.h + b.l) / 2 : m === "hlc3" ? (b.h + b.l + b.c) / 3 : m === "ohlc4" ? (b.o + b.h + b.l + b.c) / 4 : m === "hlcc4" ? (b.h + b.l + 2 * b.c) / 4 : b.c;
+  function ecCorr(a, b) {
+    const n = a.length;
+    let ma = 0,
+      mb = 0;
+    for (let j = 0; j < n; j++) {
+      ma += a[j];
+      mb += b[j];
+    }
+    ma /= n;
+    mb /= n;
+    let sab = 0,
+      saa = 0,
+      sbb = 0;
+    for (let j = 0; j < n; j++) {
+      const da = a[j] - ma,
+        db = b[j] - mb;
+      sab += da * db;
+      saa += da * da;
+      sbb += db * db;
+    }
+    return saa > 0 && sbb > 0 ? sab / Math.sqrt(saa * sbb) : null;
+  }
+  // Ergebnis in Kerzen-Indizes (i = Position in data); Prognose-Punkt j liegt bei Kerze n-1+j (j = 0 ist der letzte Kurs)
+  function ecCalc() {
+    const L = Math.max(1, eco.len | 0),
+      F = Math.max(2, eco.fc | 0),
+      n = data.length,
+      key = [n, n ? data[n - 1].t : 0, n ? data[n - 1].c : 0, n ? data[n - 1].o : 0, L, F, eco.mode, eco.cm, eco.src].join("|");
+    if (key === ECk) return ECc;
+    ECk = key;
+    ECc = null;
+    const need = 2 * F + L;
+    if (n < need + 1) {
+      ECc = { err: `Zu wenig Kerzen: ${n} von ${need + 1} nötig` };
+      return ECc;
+    }
+    const s = data.map((b) => ecSrc(b, eco.src)),
+      ago = (k) => s[n - 1 - k], // k Kerzen zurück
+      ref = [];
+    for (let j = 0; j < F; j++) ref.push(ago(j));
+    let best = null,
+      k = 0;
+    for (let i = 0; i < L; i++) {
+      const b = [];
+      for (let j = 0; j < F; j++) b.push(ago(F + i + j));
+      const r = ecCorr(ref, b);
+      if (r == null) continue;
+      if (best == null || (eco.mode === "dis" ? r < best : r > best)) {
+        best = r;
+        k = i;
+      }
+    }
+    if (best == null) {
+      ECc = { err: "Keine Schwankung im Fenster" };
+      return ECc;
+    }
+    // Änderungen, die auf den gefundenen Abschnitt folgten (Kerzen F+k-1 … k zurück), in zeitlicher Reihenfolge
+    const ch = [];
+    for (let j = 0; j < F; j++) ch.push(ago(F + k - 1 - j) - ago(F + k - j));
+    const last = ago(0),
+      mean = ref.reduce((u, v) => u + v, 0) / F;
+    // Regression der Referenz über den Kerzen-Index
+    let sx = 0,
+      sy = 0,
+      sxx = 0,
+      sxy = 0;
+    for (let j = 0; j < F; j++) {
+      const xi = n - 1 - j,
+        yi = ref[j];
+      sx += xi;
+      sy += yi;
+      sxx += xi * xi;
+      sxy += xi * yi;
+    }
+    const al = (F * sxy - sx * sy) / (F * sxx - sx * sx || 1),
+      be = (sy - al * sx) / F;
+    const P = [last];
+    let cur = last;
+    for (let j = 0; j < F; j++) {
+      if (eco.cm === "mean") cur = mean + ch[j];
+      else if (eco.cm === "lr") cur = al * (n + j) + be + ch[j];
+      else cur += ch[j];
+      P.push(cur);
+    }
+    let top = -Infinity,
+      btm = Infinity;
+    for (let j = 0; j <= need && j < n; j++) {
+      top = Math.max(top, ago(j));
+      btm = Math.min(btm, ago(j));
+    }
+    ECc = {
+      P,
+      r: best,
+      k,
+      top,
+      btm,
+      ref: [n - F, n - 1], // Referenz
+      mt: [n - 2 * F - k, n - 1 - F - k], // ähnlichster Abschnitt
+      ev: [n - need, n - 1 - F], // gesamtes Suchfenster
+      from: data[n - 2 * F - k].t,
+    };
+    return ECc;
+  }
+  const ecRGBA = (hex, a) => {
+    const v = parseInt(String(hex).slice(1), 16);
+    return isFinite(v) ? `rgba(${(v >> 16) & 255},${(v >> 8) & 255},${v & 255},${a})` : `rgba(128,128,128,${a})`;
+  };
   const BD = { px: null, hr: null, pi: null, hrs: null, pxNext: 0, hrNext: 0, pxErr: "", hrErr: "", busy: {} };
   const dayKey = (t) => Math.floor(t / 864e5) * 864e5,
     dD = (t) => new Date(t).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "2-digit", timeZone: "UTC" });
@@ -4720,6 +4865,17 @@ canvas {
         hi = Math.max(hi, q.hi);
         lo = Math.min(lo, q.lo);
       });
+    if (showEC && lo < Infinity) {
+      const E = ecCalc();
+      if (E && E.P)
+        E.P.forEach((v, j) => {
+          const ii = n - 1 + j;
+          if (ii >= i0 && ii <= idx(w) + 0.5) {
+            hi = Math.max(hi, v);
+            lo = Math.min(lo, v);
+          }
+        });
+    }
     if (view.man) {
       sc.lo = view.man.lo;
       sc.hi = view.man.hi;
@@ -4764,6 +4920,41 @@ canvas {
     ctx.clip();
     rzDraw(w, i0, i1);
     swDraw(w, i0, i1);
+    if (showEC) {
+      const E = ecCalc();
+      if (E && E.P) {
+        const n1 = n - 1;
+        if (eco.area) {
+          const box = (r, c, a) => {
+            const xa = x(r[0] - 0.5),
+              xb = x(r[1] + 0.5);
+            if (xb < 0 || xa > w) return;
+            ctx.fillStyle = ecRGBA(c, a);
+            ctx.fillRect(xa, y(E.top), xb - xa, y(E.btm) - y(E.top));
+          };
+          box(E.ev, eco.cc, 0.12);
+          box(E.mt, eco.cb, 0.22);
+          box(E.ref, eco.ca, 0.22);
+        }
+        ctx.strokeStyle = eco.c;
+        ctx.lineWidth = +eco.w || 1.6;
+        ctx.setLineDash(eco.ls === "dot" ? [2, 4] : eco.ls === "dash" ? [7, 5] : []);
+        ctx.beginPath();
+        E.P.forEach((v, j) => (j ? ctx.lineTo(x(n1 + j), y(v)) : ctx.moveTo(x(n1), y(v))));
+        ctx.stroke();
+        ctx.setLineDash([]);
+        const xe = x(n1 + E.P.length - 1);
+        if (xe > 0 && xe < w + 40) {
+          ctx.font = '11px "IBM Plex Sans",system-ui';
+          ctx.textAlign = "left";
+          ctx.textBaseline = "middle";
+          ctx.fillStyle = eco.c;
+          const lb = "ECHO r " + E.r.toFixed(2).replace(".", ","),
+            tw = ctx.measureText(lb).width;
+          ctx.fillText(lb, Math.min(xe + 4, w - tw - 4), y(E.P[E.P.length - 1]));
+        }
+      }
+    }
     if (showCY && sym.id === "BTC") {
       const bot = H - BX;
       ctx.font = '11px "IBM Plex Sans",system-ui';
@@ -5784,6 +5975,7 @@ canvas {
     $("#lqb").style.display = LQS[sym.id] ? "" : "none";
     $("#cyb").style.display = sym.id === "BTC" ? "" : "none";
     $("#pib").setAttribute("aria-pressed", showPI);
+    $("#ecb").setAttribute("aria-pressed", showEC);
     $("#hrb").setAttribute("aria-pressed", showHR);
     $("#hrb").style.display = sym.id === "BTC" ? "" : "none";
     bdNeed();
@@ -9585,6 +9777,7 @@ canvas {
         rzb: showRZ,
         cyb: showCY,
         pib: showPI,
+        ecb: showEC,
         hrb: showHR,
         lqb: showLQ,
         emb: showEMA,
@@ -9617,6 +9810,7 @@ canvas {
       if ("htb" in i) showHT = !!i.htb;
       if ("cyb" in i) showCY = !!i.cyb;
       if ("pib" in i) showPI = !!i.pib;
+      if ("ecb" in i) showEC = !!i.ecb;
       if ("hrb" in i) showHR = !!i.hrb;
       if ("lqb" in i) showLQ = !!i.lqb;
       if ("emb" in i) showEMA = !!i.emb;
@@ -9635,6 +9829,7 @@ canvas {
         localStorage.setItem("chartwerk:gp", showGP ? "1" : "0");
         localStorage.setItem("chartwerk:cy", showCY ? "1" : "0");
         localStorage.setItem("chartwerk:pi", showPI ? "1" : "0");
+        localStorage.setItem("chartwerk:echo", showEC ? "1" : "0");
         localStorage.setItem("chartwerk:hr", showHR ? "1" : "0");
         localStorage.setItem("chartwerk:lq", showLQ ? "1" : "0");
         localStorage.setItem("chartwerk:ema", showEMA ? "1" : "0");
@@ -9691,6 +9886,7 @@ canvas {
         rzb: showRZ,
     cyb: showCY,
         pib: showPI,
+        ecb: showEC,
         hrb: showHR,
     lqb: showLQ,
     emb: showEMA,
@@ -9965,6 +10161,7 @@ canvas {
         rzb: showRZ,
         cyb: showCY,
         pib: showPI,
+        ecb: showEC,
         hrb: showHR,
         lqb: showLQ,
         emb: showEMA,
@@ -10213,6 +10410,55 @@ canvas {
     piCalc();
     ui();
     draw();
+  };
+  $("#ecb").onclick = () => {
+    showEC = !showEC;
+    lsSet("chartwerk:echo", showEC ? "1" : "0");
+    ui();
+    draw();
+  };
+  function ecUI() {
+    $("#ec-len").value = eco.len;
+    $("#ec-fc").value = eco.fc;
+    ["mode", "cm", "src", "c", "ls", "ca", "cb", "cc"].forEach((k) => ($("#ec-" + k).value = eco[k]));
+    $("#ec-w").value = String(eco.w);
+    $("#ec-area").checked = !!eco.area;
+    ["ca", "cb", "cc"].forEach((k) => ($("#ec-" + k).disabled = !eco.area));
+    const E = showEC ? ecCalc() : null;
+    $("#ec-info").textContent = !showEC
+      ? "Mit „Fertig“ wird ECHO eingeschaltet."
+      : E && E.P
+        ? `Ähnlichster Abschnitt ab ${dD(E.from)}, ${E.k} Kerzen versetzt · Korrelation ${E.r.toFixed(2).replace(".", ",")}. Nur Anzeige, nicht getestet.`
+        : (E && E.err) || "";
+  }
+  function ecApply() {
+    const L = parseInt($("#ec-len").value, 10),
+      F = parseInt($("#ec-fc").value, 10);
+    if (isFinite(L)) eco.len = Math.min(2000, Math.max(1, L));
+    if (isFinite(F)) eco.fc = Math.min(500, Math.max(2, F));
+    ["mode", "cm", "src", "c", "ls", "ca", "cb", "cc"].forEach((k) => (eco[k] = $("#ec-" + k).value));
+    eco.w = +$("#ec-w").value;
+    eco.area = $("#ec-area").checked;
+    lsSet("chartwerk:echoo", JSON.stringify(eco));
+    showEC = true;
+    lsSet("chartwerk:echo", "1");
+    ui();
+    draw();
+    ecUI();
+  }
+  $("#ecs").onclick = () => {
+    ecUI();
+    openPanel("#ecp");
+  };
+  $("#ecp").addEventListener("change", ecApply);
+  $("#ecok").onclick = () => {
+    ecApply();
+    $("#ecp").classList.remove("on");
+  };
+  $("#ecreset").onclick = () => {
+    eco = JSON.parse(JSON.stringify(ECDEF));
+    ecUI();
+    ecApply();
   };
   $("#hrb").onclick = () => {
     showHR = !showHR;
@@ -11953,7 +12199,7 @@ canvas {
     draw();
   }
   function openPanel(id) {
-    ["#fibp", "#panel", "#bkp", "#zzp", "#chp", "#colp", "#fnp", "#obp", "#drp", "#wlp", "#layp", "#emp", "#cmpp", "#kxp", "#pgtp", "#nfp"].forEach((p) => {
+    ["#fibp", "#panel", "#bkp", "#zzp", "#chp", "#colp", "#fnp", "#obp", "#drp", "#wlp", "#layp", "#emp", "#cmpp", "#kxp", "#pgtp", "#nfp", "#ecp"].forEach((p) => {
       if (p !== id) $(p).classList.remove("on");
     });
     return $(id).classList.toggle("on");
@@ -13121,7 +13367,7 @@ canvas {
   (function moreMenu() {
     // v109 aufgeräumt: vorne bleiben ★ Fib, MACD-Kauf, MA 200 T, Zickzack, Liquidationen, Zyklus, Kerzen, Kerzen-Regel, Trend, Zonen,
     // Regel-Zonen, Tage H/T, Nachfrage, Szenarien, Hoch/Tief-Wetten, Spot, Gaps – alles andere unter „Weitere“ (nichts gelöscht)
-    const MV = ["ma", "ma1b", "emb", "ems", "pgb", "pgtb", "rsib", "mcb", "mcf", "msb", "msf", "msx", "dvb", "dvs", "pib", "hrb", "mwb", "kxb", "fxb", "spc", "amb", "cmpb", "spm", "sps", "spq", "spz", "spsl", "spx", "spnb", "spf"],
+    const MV = ["ma", "ma1b", "emb", "ems", "pgb", "pgtb", "rsib", "mcb", "mcf", "msb", "msf", "msx", "dvb", "dvs", "pib", "ecb", "ecs", "hrb", "mwb", "kxb", "fxb", "spc", "amb", "cmpb", "spm", "sps", "spq", "spz", "spsl", "spx", "spnb", "spf"],
       bar = $(".bar"),
       btn = $("#moreb");
     MV.forEach((id) => {
@@ -13239,6 +13485,7 @@ canvas {
     ["zzb", "Zickzack"],
     ["cyb", "Halving-Zyklus (Bitcoin)"],
     ["pib", "Pi Cycle Top/Boden (2×350-Tage-Linie)"],
+    ["ecb", "ECHO-Prognose (ähnlichster Abschnitt)"],
     ["hrb", "Hash Ribbons (Bitcoin)"],
     ["lqb", "Liquidations-Heatmap (BTC, Gold, Silber, Öl)"],
     ["emb", "EMA 12 Long/Short mit Check"],
