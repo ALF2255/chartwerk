@@ -1949,7 +1949,10 @@ canvas {
    <div class="frow"><label for="ec-cc">Auswertungsfenster</label><input id="ec-cc" type="color"></div>
   </div>
   <p id="ec-info" style="margin-top:8px"></p>
-  <div class="prow"><button class="chip" id="ecreset">Standard</button><button class="chip pri" id="ecok">Fertig</button></div>
+  <div id="ec-ts" class="m" style="font-size:13px;margin-top:8px"></div>
+  <div id="ec-tt" style="overflow-x:auto"></div>
+  <div id="ec-tn" class="m" style="font-size:12px;margin-top:8px"></div>
+  <div class="prow"><button class="chip" id="ecreset">Standard</button><button class="chip" id="ectest" title="Rückblick-Test: An vielen Stellen der Vergangenheit ECHO nur mit den Kerzen bis dahin rechnen und mit dem echten Verlauf danach vergleichen">Test</button><button class="chip csvb" data-p="ecp" title="Ergebnis als CSV-Datei speichern (Excel, Numbers, Google Sheets)">CSV</button><button class="chip pri" id="ecok">Fertig</button></div>
  </div>
  <div class="panel" id="fibp" role="dialog" aria-label="Fibonacci-Einstellungen">
   <h2 id="fph">Fibonacci</h2>
@@ -2142,7 +2145,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 125,
+  const VERSION = 126,
     VDATE = "07.12.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -2573,22 +2576,9 @@ canvas {
     }
     return saa > 0 && sbb > 0 ? sab / Math.sqrt(saa * sbb) : null;
   }
-  // Ergebnis in Kerzen-Indizes (i = Position in data); Prognose-Punkt j liegt bei Kerze n-1+j (j = 0 ist der letzte Kurs)
-  function ecCalc() {
-    const L = Math.max(1, eco.len | 0),
-      F = Math.max(2, eco.fc | 0),
-      n = data.length,
-      key = [n, n ? data[n - 1].t : 0, n ? data[n - 1].c : 0, n ? data[n - 1].o : 0, L, F, eco.mode, eco.cm, eco.src].join("|");
-    if (key === ECk) return ECc;
-    ECk = key;
-    ECc = null;
-    const need = 2 * F + L;
-    if (n < need + 1) {
-      ECc = { err: `Zu wenig Kerzen: ${n} von ${need + 1} nötig` };
-      return ECc;
-    }
-    const s = data.map((b) => ecSrc(b, eco.src)),
-      ago = (k) => s[n - 1 - k], // k Kerzen zurück
+  // Kern: Prognose aus den ersten n Werten von s (nur Vergangenheit bis Index n-1) – auch für den Rückblick-Test
+  function ecCore(s, n, L, F, mode, cm) {
+    const ago = (k) => s[n - 1 - k], // k Kerzen zurück
       ref = [];
     for (let j = 0; j < F; j++) ref.push(ago(j));
     let best = null,
@@ -2598,15 +2588,12 @@ canvas {
       for (let j = 0; j < F; j++) b.push(ago(F + i + j));
       const r = ecCorr(ref, b);
       if (r == null) continue;
-      if (best == null || (eco.mode === "dis" ? r < best : r > best)) {
+      if (best == null || (mode === "dis" ? r < best : r > best)) {
         best = r;
         k = i;
       }
     }
-    if (best == null) {
-      ECc = { err: "Keine Schwankung im Fenster" };
-      return ECc;
-    }
+    if (best == null) return null;
     // Änderungen, die auf den gefundenen Abschnitt folgten (Kerzen F+k-1 … k zurück), in zeitlicher Reihenfolge
     const ch = [];
     for (let j = 0; j < F; j++) ch.push(ago(F + k - 1 - j) - ago(F + k - j));
@@ -2630,11 +2617,35 @@ canvas {
     const P = [last];
     let cur = last;
     for (let j = 0; j < F; j++) {
-      if (eco.cm === "mean") cur = mean + ch[j];
-      else if (eco.cm === "lr") cur = al * (n + j) + be + ch[j];
+      if (cm === "mean") cur = mean + ch[j];
+      else if (cm === "lr") cur = al * (n + j) + be + ch[j];
       else cur += ch[j];
       P.push(cur);
     }
+    return { P, r: best, k };
+  }
+  // Ergebnis in Kerzen-Indizes (i = Position in data); Prognose-Punkt j liegt bei Kerze n-1+j (j = 0 ist der letzte Kurs)
+  function ecCalc() {
+    const L = Math.max(1, eco.len | 0),
+      F = Math.max(2, eco.fc | 0),
+      n = data.length,
+      key = [n, n ? data[n - 1].t : 0, n ? data[n - 1].c : 0, n ? data[n - 1].o : 0, L, F, eco.mode, eco.cm, eco.src].join("|");
+    if (key === ECk) return ECc;
+    ECk = key;
+    ECc = null;
+    const need = 2 * F + L;
+    if (n < need + 1) {
+      ECc = { err: `Zu wenig Kerzen: ${n} von ${need + 1} nötig` };
+      return ECc;
+    }
+    const s = data.map((b) => ecSrc(b, eco.src)),
+      ago = (k) => s[n - 1 - k],
+      R = ecCore(s, n, L, F, eco.mode, eco.cm);
+    if (!R) {
+      ECc = { err: "Keine Schwankung im Fenster" };
+      return ECc;
+    }
+    const { P, k, r: best } = R;
     let top = -Infinity,
       btm = Infinity;
     for (let j = 0; j <= need && j < n; j++) {
@@ -2653,6 +2664,123 @@ canvas {
       from: data[n - 2 * F - k].t,
     };
     return ECc;
+  }
+  // ===== ECHO-Rückblick-Test (v126) =====
+  // An jeder Prüfstelle t (alle ⌈F/4⌉ Kerzen) wird ECHO nur mit den Kerzen bis t gerechnet (abgeschlossene Kerzen, die laufende fällt weg)
+  // und nach h Kerzen mit dem echten Schlusskurs verglichen (h = ¼, ½ und ganzes Prognosefenster).
+  // Treffer = Richtung stimmt. Zufall = Trefferquote, die man bei derselben Anzahl ↑/↓-Prognosen ohne Zusammenhang erwarten würde.
+  // t-Wert mit überlappungsbereinigter Anzahl (n × Abstand / h). Fehler-Verhältnis = Ø Abweichung ECHO / Ø Abweichung „bleibt gleich“ (unter 1 = besser).
+  async function ecTest() {
+    const L = Math.max(1, eco.len | 0),
+      F = Math.max(2, eco.fc | 0),
+      m = data.length - 1, // ohne laufende Kerze
+      need = 2 * F + L;
+    $("#ec-tt").innerHTML = "";
+    $("#ec-tn").innerHTML = "";
+    if (m - need - F < 30) {
+      $("#ec-ts").innerHTML = `<b>Zu wenig Kerzen</b> für einen Test: ${m} vorhanden, mindestens ${need + F + 30} nötig. Größeren Zeitrahmen nehmen oder Fenster verkleinern.`;
+      return;
+    }
+    const src = data.slice(0, m).map((b) => ecSrc(b, eco.src)),
+      cl = data.slice(0, m).map((b) => b.c),
+      st = Math.max(1, Math.round(F / 4)),
+      HS = [...new Set([Math.max(1, Math.round(F / 4)), Math.max(1, Math.round(F / 2)), F])],
+      CB = [
+        ["sim", "cum"],
+        ["sim", "mean"],
+        ["sim", "lr"],
+        ["dis", "cum"],
+        ["dis", "mean"],
+        ["dis", "lr"],
+      ],
+      MN = { sim: "Ähnlichkeit", dis: "Gegenteil" },
+      CN = { cum: "Kumulativ", mean: "Mittelwert", lr: "Lin. Regression" },
+      out = [];
+    const t0 = need,
+      t1 = m - 1 - F,
+      half = Math.floor((t0 + t1) / 2);
+    for (let ci = 0; ci < CB.length; ci++) {
+      const [mo, cm] = CB[ci];
+      $("#ec-ts").innerHTML = `Rechne ${MN[mo]} · ${CN[cm]} … (${ci + 1} von ${CB.length})`;
+      await new Promise((r) => setTimeout(r, 0));
+      const A = HS.map(() => ({ n: 0, hit: 0, pu: 0, au: 0, ru: 0, nu: 0, rd: 0, nd: 0, ra: 0, ee: 0, en: 0, h1: [0, 0], h2: [0, 0] }));
+      for (let t = t0; t <= t1; t += st) {
+        const R = ecCore(src, t + 1, L, F, mo, cm);
+        if (!R) continue;
+        HS.forEach((h, hi) => {
+          const a = A[hi],
+            pd = R.P[h] - R.P[0],
+            ret = cl[t + h] / cl[t] - 1;
+          if (!pd || !ret) return;
+          const up = pd > 0,
+            ok = up === ret > 0;
+          a.n++;
+          a.hit += ok;
+          a.pu += up;
+          a.au += ret > 0;
+          a.ra += ret;
+          if (up) {
+            a.ru += ret;
+            a.nu++;
+          } else {
+            a.rd += ret;
+            a.nd++;
+          }
+          a.ee += Math.abs(R.P[h] - src[t + h]);
+          a.en += Math.abs(src[t] - src[t + h]);
+          const hh = t <= half ? a.h1 : a.h2;
+          hh[0]++;
+          hh[1] += ok;
+        });
+      }
+      out.push({ mo, cm, A });
+    }
+    const pc = (v) => (v * 100).toFixed(0) + " %",
+      pr = (v) => (v >= 0 ? "+" : "") + (v * 100).toFixed(1).replace(".", ",") + " %",
+      cur = (o) => o.mo === eco.mode && o.cm === eco.cm;
+    const stat = (a, h) => {
+      if (!a.n) return null;
+      const q = a.pu / a.n,
+        p = a.au / a.n,
+        base = q * p + (1 - q) * (1 - p),
+        hr = a.hit / a.n,
+        ne = Math.min(a.n, (a.n * st) / h),
+        tv = (hr - base) / Math.sqrt((base * (1 - base)) / ne || 1),
+        q1 = a.h1[0] ? a.h1[1] / a.h1[0] : 0,
+        q2 = a.h2[0] ? a.h2[1] / a.h2[0] : 0;
+      return { hr, base, tv, q1, q2, err: a.en ? a.ee / a.en : 0, ru: a.nu ? a.ru / a.nu : null, rd: a.nd ? a.rd / a.nd : null, ra: a.ra / a.n, n: a.n, ne };
+    };
+    let rows = "";
+    out.forEach((o) =>
+      HS.forEach((h, hi) => {
+        const S = stat(o.A[hi], h);
+        if (!S) return;
+        const good = S.tv >= 2 && S.q1 > S.base && S.q2 > S.base;
+        rows += `<tr${cur(o) ? ' style="background:rgba(33,87,243,.18)"' : ""}><td>${MN[o.mo]} · ${CN[o.cm]}${cur(o) ? " ●" : ""}</td><td>${h}</td><td>${S.n}</td><td>${pc(S.hr)}</td><td>${pc(S.base)}</td><td style="color:${good ? UP : S.tv <= -2 ? DN : "inherit"}">${S.tv.toFixed(1).replace(".", ",")}</td><td>${pc(S.q1)} | ${pc(S.q2)}</td><td>${S.err.toFixed(2).replace(".", ",")}</td><td>${S.ru == null ? "–" : pr(S.ru)}</td><td>${S.rd == null ? "–" : pr(S.rd)}</td><td>${pr(S.ra)}</td></tr>`;
+      }),
+    );
+    $("#ec-tt").innerHTML =
+      '<table class="cmpt"><tr><th>Fassung</th><th>Kerzen voraus</th><th>Prüfstellen</th><th>Treffer</th><th>Zufall</th><th>t</th><th>1. | 2. Hälfte</th><th>Fehler ggü. „gleich“</th><th>Ø danach wenn ↑</th><th>Ø danach wenn ↓</th><th>Ø alle</th></tr>' +
+      rows +
+      "</table>";
+    const me = out.find(cur),
+      S = me ? stat(me.A[HS.length - 1], F) : null;
+    let best = null;
+    out.forEach((o) =>
+      HS.forEach((h, hi) => {
+        const z = stat(o.A[hi], h);
+        if (z && (!best || z.tv > best.z.tv)) best = { o, h, z };
+      }),
+    );
+    const ok = (z) => z && z.tv >= 2 && z.q1 > z.base && z.q2 > z.base;
+    $("#ec-ts").innerHTML =
+      `<b>${sym.name} · ${tf.l}</b> · ${m} Kerzen · Prüfstelle alle ${st} Kerzen<br>` +
+      (S
+        ? `Deine Einstellung (${MN[eco.mode]} · ${CN[eco.cm]}, ${F} Kerzen voraus): Richtung ${pc(S.hr)} richtig, Zufall ${pc(S.base)}, t ${S.tv.toFixed(1).replace(".", ",")} → <b style="color:${ok(S) ? UP : DN}">${ok(S) ? "Vorhersagekraft belegt" : "kein Beleg"}</b>`
+        : "") +
+      (best ? `<br>Beste Fassung im Test: ${MN[best.o.mo]} · ${CN[best.o.cm]}, ${best.h} Kerzen voraus, t ${best.z.tv.toFixed(1).replace(".", ",")}${ok(best.z) ? "" : " (kein Beleg)"} – bei 18 geprüften Fassungen ist ein t um 2 auch durch Zufall möglich.` : "");
+    $("#ec-tn").innerHTML =
+      "Treffer = Richtung (höher/tiefer) nach so vielen Kerzen richtig. Zufall = erwartete Quote ohne Zusammenhang bei gleich vielen ↑/↓-Prognosen. t ab 2 und beide Hälften über Zufall = Beleg. Fehler unter 1 = ECHO trifft den Kurs genauer als „bleibt gleich“. Ø danach = echte Kursänderung nach den Prognosen ↑ bzw. ↓. Nur mit Kerzen bis zur jeweiligen Prüfstelle gerechnet. Andere Zeitrahmen (Tag, Woche) einzeln testen.";
   }
   const ecRGBA = (hex, a) => {
     const v = parseInt(String(hex).slice(1), 16);
@@ -10446,6 +10574,12 @@ canvas {
     draw();
     ecUI();
   }
+  $("#ectest").onclick = () => {
+    $("#ectest").disabled = true;
+    ecTest()
+      .catch((e) => ($("#ec-ts").textContent = "Test-Fehler: " + e.message))
+      .finally(() => ($("#ectest").disabled = false));
+  };
   $("#ecs").onclick = () => {
     ecUI();
     openPanel("#ecp");

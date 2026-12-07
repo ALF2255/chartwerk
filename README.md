@@ -11,7 +11,9 @@ Der Abschnitt mit der höchsten Korrelation (Modus „Ähnlichkeit“) bzw. der 
 werden als gepunktete Linie nach rechts fortgeschrieben. Aufbau: Kumulativ (letzter Kurs + Änderungen), Mittelwert (Ø der letzten Kerzen + Änderung),
 Lineare Regression (Trendlinie der letzten Kerzen + Änderung). Quelle wählbar (Schluss, Eröffnung, Hoch, Tief, Mittelwerte). Stil: Farbe, Linienart, Stärke,
 dazu drei Flächen: Referenz (orange), ähnlichster Abschnitt (grün), Suchfenster (grau). Am Ende der Linie steht die Korrelation r. Standard: 55 / 34, Ähnlichkeit, Kumulativ, Schlusskurs.
-Nur Anzeige, nicht getestet.
+Nur Anzeige.
+
+Knopf „Test“ im ECHO-Fenster: Rückblick-Test für den gewählten Markt und Zeitrahmen. Alle ¼ Prognosefenster wird ECHO nur mit den Kerzen bis dahin gerechnet und nach ¼, ½ und ganzem Prognosefenster mit dem echten Schlusskurs verglichen – für alle 6 Fassungen (Ähnlichkeit/Gegenteil × Kumulativ/Mittelwert/Lineare Regression). Spalten: Treffer der Richtung, Zufall (erwartete Quote ohne Zusammenhang), t-Wert (Überlappung berücksichtigt), beide Hälften, Fehler gegenüber „Kurs bleibt gleich“, Ø Kursänderung nach ↑- bzw. ↓-Prognose. Beleg = t ab 2 und beide Hälften über Zufall. Gegenprobe mit simulierten Kursen: kein Beleg (wie es sein muss).
 
 ## Marktwetten (Kalshi)
 
