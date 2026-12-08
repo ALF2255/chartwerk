@@ -2121,8 +2121,8 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 128,
-    VDATE = "07.12.2026";
+  const VERSION = 129,
+    VDATE = "08.12.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
     { id: "ETH", name: "Ethereum", pair: "ETH/USD", p: 3200, v: 0.04, m: 0, bn: "ETHUSDT" },
@@ -14755,8 +14755,37 @@ canvas {
   }
   // v117: Kauf-Stufen (Ergebnis Kauf-Test 06.12.2026): je Bärenmarkt 3 Stufen unter dem Rekordhoch (Schlusskurse), je ¼;
   // ist Stufe 1 erreicht, kaufen Rest und nicht erreichte Stufen bei der ersten grünen Glatt-Kerze
-  function ksCalc() {
-    const n = data.length,
+  // v129: Stufen kommen immer aus dem Wochenchart (dort getestet). In anderen Zeitrahmen werden die Wochenkerzen
+  // des Marktes nachgeladen (bzw. vom zuletzt angesehenen Wochenchart übernommen); vorher war das Hoch nur das der
+  // geladenen Kerzen dieses Zeitrahmens – im 4-Std-Chart reichen die nur ~5 Monate zurück, daher falsche Stufen.
+  const ksWk = {},
+    ksBusy = {};
+  function ksWeek() {
+    if (tf.id === "1W") {
+      ksWk[sym.id] = { d: data, t: Date.now() };
+      return data;
+    }
+    const c = ksWk[sym.id];
+    if (c && Date.now() - c.t < 60 * 60000) return c.d;
+    if (!ksBusy[sym.id] && !(Date.now() - (ksBusy["x" + sym.id] || 0) < 60000)) {
+      ksBusy[sym.id] = 1;
+      ksBusy["x" + sym.id] = Date.now(); // höchstens ein Ladeversuch pro Minute
+      const s0 = sym;
+      cmpFetch(s0, TFS.find((t) => t.id === "1W"))
+        .then((d) => {
+          if (d && d.length > 3) ksWk[s0.id] = { d, t: Date.now() };
+        })
+        .catch(() => {})
+        .finally(() => {
+          ksBusy[s0.id] = 0;
+          draw();
+        });
+    }
+    return c ? c.d : null;
+  }
+  function ksCalc(data = ksWeek()) {
+    const tf = TFS.find((t) => t.id === "1W"),
+      n = data.length,
       LV = sym.m ? [-0.33, -0.39, -0.45] : [-0.7, -0.77, -0.81],
       H = haCalc(data, 2),
       g = (i) => H[i].c >= H[i].o,
@@ -14784,14 +14813,25 @@ canvas {
     return { P, LV, last };
   }
   function ksDraw(w, i0, i1, bot) {
-    const K = ksCalc(),
-      n = data.length,
+    const WD = ksWeek(),
+      wk = tf.id === "1W",
+      n = data.length;
+    if (!WD || WD.length < 4) {
+      ctx.save();
+      ctx.font = '600 11px "IBM Plex Sans",system-ui';
+      ctx.textAlign = "right";
+      ctx.fillStyle = "#f2c94c";
+      ctx.fillText("Kauf-Stufen: Wochenkerzen werden geladen …", freeR(w, bot - 44) - 10, bot - 44);
+      ctx.restore();
+      return;
+    }
+    const K = ksCalc(WD),
       cur = K.P[K.P.length - 1];
     ctx.save();
     ctx.font = "600 10px system-ui";
     ctx.textAlign = "center";
     // Marken in allen Bärenmärkten, in denen Stufe 1 erreicht wurde
-    K.P.forEach((q) => {
+    if (wk) K.P.forEach((q) => {
       q.fill.forEach((f, k) => {
         if (!f || f.i < i0 || f.i > i1) return;
         ctx.fillStyle = "#f2c94c";
@@ -14816,7 +14856,7 @@ canvas {
       ctx.setLineDash(hit ? [] : [5, 5]);
       ctx.lineWidth = 1.2;
       ctx.beginPath();
-      ctx.moveTo(Math.max(0, x(Math.max(i0, cur.a))), yy);
+      ctx.moveTo(wk ? Math.max(0, x(Math.max(i0, cur.a))) : 0, yy);
       ctx.lineTo(w, yy);
       ctx.stroke();
       ctx.setLineDash([]);
@@ -14832,11 +14872,11 @@ canvas {
       dd = data[n - 1].c / cur.top - 1,
       st =
         cur.conf != null
-          ? `Rest gekauft am ${new Date(data[cur.conf].t).toLocaleDateString("de-DE")} (grüne Glatt-Kerze) – vollständig investiert`
+          ? `Rest gekauft am ${new Date(WD[cur.conf].t).toLocaleDateString("de-DE")} (grüne Glatt-Kerze) – vollständig investiert`
           : cur.arm != null
             ? `${nf} von 3 Stufen erreicht · Rest wartet auf die erste grüne Glatt-Kerze`
             : `Stufe 1 noch nicht erreicht (${fmt(cur.lvl[0])}) – noch kein Kauf`,
-      txt = `Kauf-Stufen${sym.m ? "" : ""} (neues Kapital${tf.id === "1W" ? "" : " · getestet im Wochenchart"}): Hoch ${fmt(cur.top)}, jetzt ${Math.round(dd * 100)} % · ${st}`;
+      txt = `Kauf-Stufen${sym.m ? "" : ""} (neues Kapital${wk ? "" : " · Stufen aus dem Wochenchart"}): Hoch ${fmt(cur.top)}, jetzt ${Math.round(dd * 100)} % · ${st}`;
     ctx.font = '600 11px "IBM Plex Sans",system-ui';
     const ty = bot - (showKR ? 88 : 44),
       xq = Math.min(freeR(w, ty - 24), freeR(w, ty)),
