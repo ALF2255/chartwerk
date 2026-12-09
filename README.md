@@ -343,3 +343,9 @@ ob die neue Version läuft.
 - v123: Marken mit Herkunft – „★ KAUF/VERKAUF … · Grund“ (Fib-Regel), „Kerzen-KAUF/-VERKAUF“ (Kerzen-Regel), „Kauf-Stufe n“ / „Kauf-Stufen: REST ▲“
 - v124: Kauf-Stufen – mehrere Stufen-Marken in derselben Kerze stehen untereinander statt übereinander
 - v130: Nachfrage → „Termine (Fed/Inflation)“: Bewegung von Bitcoin und Gold rund um Fed-Zinsentscheide und US-Inflationsdaten gegen normale Tage (Stärke und Richtung, mit t), nächste Termine mit üblicher Spanne
+
+## Preisfahne: Trend-Schalter
+
+Preisfahne antippen → Einstellungen-Knopf (Regler-Symbol): „Rechnung“ neutral, mit Trend oder beides. Trend = Steigung
+des neuesten sichtbaren Parallelkanals; ohne Kanal der Langfrist-Trend aus dem letzten Jahr (gekappt bei etwa ±300 %/−75 % pro Jahr).
+Bei „beides“ steht vorne neutral, hinten mit Trend (z. B. 1W 32/41 %). Ohne ausgewählte Fahne gilt die Einstellung für neue Fahnen.

@@ -1886,7 +1886,7 @@ canvas {
   <button class="tb" id="vis" title="Zeichnungen aus- / einblenden" aria-label="Zeichnungen ausblenden" aria-pressed="false"></button>
   <button class="tb" id="obt" title="Objektbaum: Zeichnungen einzeln ausblenden" aria-label="Objektbaum"><svg viewBox="0 0 22 22"><path d="M11 3l8 4-8 4-8-4z"/><path d="M3 11l8 4 8-4"/><path d="M3 15l8 4 8-4"/></svg></button>
   <button class="tb" id="bk" title="Backup und Übertragung" aria-label="Backup"><svg viewBox="0 0 22 22"><path d="M11 3v10M7 9l4 4 4-4"/><path d="M4 14v4.5h14V14"/></svg></button>
-  <button class="tb" id="fibset" title="Einstellungen für Fibonacci oder ausgewählten Kanal" aria-label="Fibonacci- und Kanal-Einstellungen"><svg viewBox="0 0 22 22"><path d="M3 5h9M3 11h13M3 17h9"/><circle cx="15.5" cy="5" r="2"/><circle cx="18.5" cy="11" r="2" stroke-opacity="0"/><circle cx="15.5" cy="17" r="2"/></svg></button>
+  <button class="tb" id="fibset" title="Einstellungen für Fibonacci, Kanal oder Preisfahne (Trend-Schalter)" aria-label="Einstellungen für Fibonacci, Kanal und Preisfahne"><svg viewBox="0 0 22 22"><path d="M3 5h9M3 11h13M3 17h9"/><circle cx="15.5" cy="5" r="2"/><circle cx="18.5" cy="11" r="2" stroke-opacity="0"/><circle cx="15.5" cy="17" r="2"/></svg></button>
   <div class="sep"></div>
   <div id="swatches" style="display:contents"></div>
   <div class="sep"></div>
@@ -2063,6 +2063,15 @@ canvas {
   </div>
   <div class="prow"><button class="chip" id="fnreset">Standard</button><button class="chip pri" id="fnok">Fertig</button></div>
  </div>
+ <div class="panel" id="glp" role="dialog" aria-label="Preisfahne">
+  <h2 id="glh">Preisfahne</h2>
+  <div class="opts">
+   <div class="frow"><label for="gl-tm">Rechnung</label><select id="gl-tm" style="width:170px"><option value="neu">neutral (ohne Trend)</option><option value="tr">mit Trend</option><option value="both">beides</option></select></div>
+  </div>
+  <p id="gltr" style="margin:8px 0 4px"></p>
+  <p style="margin:0 0 8px;opacity:.8">Trend = Steigung deines neuesten sichtbaren Parallelkanals. Ohne Kanal: Langfrist-Trend aus dem letzten Jahr (Linie durch die Kurse). Bei „beides“ steht vorne neutral, hinten mit Trend, z. B. 1W 32/41 %. Ein Trend aus der Vergangenheit muss nicht weiterlaufen.</p>
+  <div class="prow"><button class="chip" id="glreset">Standard</button><button class="chip pri" id="glok">Fertig</button></div>
+ </div>
  <div class="panel" id="chp" role="dialog" aria-label="Parallelkanal">
   <h2 id="chh">Parallelkanal</h2>
   <div class="tplrow"><select id="tpl-chan" aria-label="Vorlage laden"><option value="">Vorlage laden …</option></select><button class="chip" id="tpld-chan">Löschen</button></div>
@@ -2121,7 +2130,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 130,
+  const VERSION = 131,
     VDATE = "09.12.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -4036,19 +4045,70 @@ canvas {
         .join(" ")
     );
   }
-  function goalProb(B) {
+  // Trend für die Preisfahne: Steigung des neuesten sichtbaren Parallelkanals, sonst Langfrist-Trend (log. Regression, letztes Jahr)
+  const GLDEF = { tm: "neu" };
+  let gld = { ...GLDEF };
+  try {
+    const c = JSON.parse(localStorage.getItem("chartwerk:goal") || "null");
+    if (c && c.tm) gld = Object.assign(gld, c);
+  } catch (e) {}
+  const TRCAP = 1.4;
+  function trendMu() {
+    const n = data.length;
+    if (n < 30) return null;
+    for (let k = drawings.length - 1; k >= 0; k--) {
+      const d = drawings[k];
+      if (d.k !== "chan" || d.hd || !d.pts || d.pts.length < 2) continue;
+      const [a, b] = d.pts,
+        dt = (b.t - a.t) / 864e5;
+      if (a.p > 0 && b.p > 0 && Math.abs(dt) > 0.5) {
+        const y = Math.log(b.p / a.p) / dt;
+        return { mu: Math.max(-TRCAP, Math.min(TRCAP, y * 365)) / 365, src: "Kanal", raw: y * 365 };
+      }
+    }
+    const T = data[n - 1].t,
+      t0 = T - 365 * 864e5;
+    let i0 = n - 1;
+    while (i0 > 0 && data[i0 - 1].t >= t0) i0--;
+    if (n - i0 < 30) i0 = Math.max(0, n - 30);
+    let sx = 0,
+      sy = 0,
+      sxx = 0,
+      sxy = 0,
+      m = 0;
+    for (let i = i0; i < n; i++) {
+      if (!(data[i].c > 0)) continue;
+      const xx = (data[i].t - T) / 864e5,
+        yy = Math.log(data[i].c);
+      sx += xx;
+      sy += yy;
+      sxx += xx * xx;
+      sxy += xx * yy;
+      m++;
+    }
+    const den = m * sxx - sx * sx;
+    if (m < 20 || !(den > 0)) return null;
+    const y = ((m * sxy - sx * sy) / den) * 365;
+    return { mu: Math.max(-TRCAP, Math.min(TRCAP, y)) / 365, src: (data[n - 1].t - data[i0].t) / 864e5 > 300 ? "1 Jahr" : "Daten", raw: y };
+  }
+  const trPct = (yv) => {
+    const v = (Math.exp(yv) - 1) * 100;
+    return (v >= 0 ? "+" : "−") + Math.abs(v).toLocaleString("de-DE", { maximumFractionDigits: Math.abs(v) < 10 ? 1 : 0 }) + " %";
+  };
+  function goalProb(B, mu = 0) {
     const V = getVS(),
       n = data.length;
     if (!V || !(V.sig > 0)) return null;
     const S = data[n - 1].c,
-      key = VSK + "|" + B.toFixed(6) + "|" + Math.round(Math.log(S) * 2000);
+      key = VSK + "|" + B.toFixed(6) + "|" + Math.round(Math.log(S) * 2000) + "|" + mu.toFixed(7);
     if (GC.has(key)) return GC.get(key);
     const L = Math.log(B / S),
       f = sym.m && tf.h < 168 ? 5 / 7 : 1,
       per = (d) => ((d * 864e5) / ms()) * f,
       K = per(365),
       g = Math.max(1, Math.ceil(K / 400)),
-      St = Math.ceil(K / g);
+      St = Math.ceil(K / g),
+      dm = (mu / per(1)) * g;
     const R = rng(hash(key)),
       zs = V.zs,
       Z = zs.length,
@@ -4073,7 +4133,7 @@ canvas {
       let x = 0;
       for (let s = 1; s <= St; s++) {
         const sd = Math.sqrt(vr[s]),
-          x1 = x + (g === 1 ? zs[Math.floor(R() * Z)] : nrm()) * sd;
+          x1 = x + (g === 1 ? zs[Math.floor(R() * Z)] : nrm()) * sd + dm;
         const d0 = L - x,
           d1 = L - x1;
         if (d0 * d1 <= 0 || R() < Math.exp((-2 * d0 * d1) / vr[s])) {
@@ -4087,8 +4147,9 @@ canvas {
     const res = HZ.map(([l, d]) => {
       const kk = per(d) / g;
       if (kk < 1) {
-        const v = V.sig * Math.sqrt(Math.max(per(d), 1e-6));
-        return [l, Math.min(1, 2 * (1 - cdf(V, Math.abs(L) / v)))];
+        const v = V.sig * Math.sqrt(Math.max(per(d), 1e-6)),
+          tw = mu * d * Math.sign(L || 1);
+        return [l, Math.min(1, 2 * (1 - cdf(V, Math.max(0, Math.abs(L) - tw) / v)))];
       }
       const a = Math.min(St, Math.floor(kk)),
         b = Math.min(St, a + 1),
@@ -4099,19 +4160,32 @@ canvas {
     if (GC.size > 300) GC.delete(GC.keys().next().value);
     return res;
   }
-  function goalTxt(B) {
+  function goalTxt(B, d) {
     const n = data.length,
-      res = goalProb(B);
+      tm = ((d && d.o) || gld).tm || "neu",
+      tr = tm !== "neu" ? trendMu() : null,
+      mode = tr ? tm : "neu",
+      r0 = mode !== "tr" ? goalProb(B) : null,
+      r1 = tr ? goalProb(B, tr.mu) : null,
+      res = r0 || r1;
     if (!res) return "Ziel " + fmt(B);
     const S = data[n - 1].c;
-    const H = res.map(([l, p]) => {
-      const t = pfmt(p);
-      return l + " " + (W < 520 ? t.replace(" %", "%") : t);
-    });
+    const sh = (t) => t.replace(" %", "%"),
+      H = res.map(([l], k) => {
+        if (mode === "both") return l + " " + sh(pfmt(r0[k][1])).replace("%", "") + "/" + sh(pfmt(r1[k][1]));
+        const t = pfmt(res[k][1]);
+        return l + " " + (W < 520 ? sh(t) : t);
+      });
     const pc = (B / S - 1) * 100,
-      ps = " (" + (pc >= 0 ? "+" : "−") + Math.abs(pc).toLocaleString("de-DE", { maximumFractionDigits: 1 }) + " %)";
-    if (W < 760) return "Ziel " + fmt(B) + ps + "\n" + H.slice(0, 3).join(" · ") + "\n" + H.slice(3).join(" · ");
-    return "Ziel " + fmt(B) + ps + " · erreicht: " + H.join(" · ");
+      ps = " (" + (pc >= 0 ? "+" : "−") + Math.abs(pc).toLocaleString("de-DE", { maximumFractionDigits: 1 }) + " %)",
+      ar = tr ? (tr.mu > 0 ? "↗" : tr.mu < 0 ? "↘" : "→") : "",
+      tg = mode === "tr" ? " · Trend " + ar : mode === "both" ? " · neutral/Trend " + ar : tm !== "neu" ? " · neutral (kein Trend)" : "";
+    if (W < 760) {
+      if (mode === "both") return "Ziel " + fmt(B) + ps + tg + "\n" + H.slice(0, 3).join(" · ") + "\n" + H.slice(3, 5).join(" · ") + "\n" + H.slice(5).join(" · ");
+      return "Ziel " + fmt(B) + ps + tg + "\n" + H.slice(0, 3).join(" · ") + "\n" + H.slice(3).join(" · ");
+    }
+    if (mode === "both") return "Ziel " + fmt(B) + ps + tg + "\n" + "erreicht: " + H.join(" · ");
+    return "Ziel " + fmt(B) + ps + tg + " · erreicht: " + H.join(" · ");
   }
   function progUI() {
     const el = $("#pg");
@@ -4575,7 +4649,7 @@ canvas {
       ctx.setLineDash([7, 4]);
       seg(0, yy, w, yy);
       ctx.setLineDash([]);
-      const tl = goalTxt(d.pts[0].p).split("\n"),
+      const tl = goalTxt(d.pts[0].p, d).split("\n"),
         tw = Math.max(...tl.map((s) => ctx.measureText(s).width)),
         lh = 14;
       ctx.fillStyle = "rgba(15,19,22,.88)";
@@ -5752,6 +5826,7 @@ canvas {
     $("#vis").title = hidden ? "Zeichnungen einblenden" : "Zeichnungen ausblenden";
     if ($("#fibp").classList.contains("on")) fibUI();
     if ($("#chp").classList.contains("on")) chUI();
+    if ($("#glp").classList.contains("on")) glUI();
     obUI();
     layUI();
     if ($("#fnp").classList.contains("on")) fnUI();
@@ -12041,12 +12116,17 @@ canvas {
     draw();
   }
   function openPanel(id) {
-    ["#fibp", "#panel", "#bkp", "#zzp", "#chp", "#colp", "#fnp", "#obp", "#drp", "#wlp", "#layp", "#emp", "#cmpp", "#kxp", "#pgtp", "#nfp"].forEach((p) => {
+    ["#fibp", "#glp", "#panel", "#bkp", "#zzp", "#chp", "#colp", "#fnp", "#obp", "#drp", "#wlp", "#layp", "#emp", "#cmpp", "#kxp", "#pgtp", "#nfp"].forEach((p) => {
       if (p !== id) $(p).classList.remove("on");
     });
     return $(id).classList.toggle("on");
   }
   $("#fibset").onclick = () => {
+    if (gtarget() || tool === "goal") {
+      glUI();
+      openPanel("#glp");
+      return;
+    }
     if (ctarget() || tool === "chan") {
       chUI();
       openPanel("#chp");
@@ -12146,6 +12226,49 @@ canvas {
     });
     fnUI(true);
   };
+  const gtarget = () => (sel >= 0 && !hidden && drawings[sel] && drawings[sel].k === "goal" ? drawings[sel] : null);
+  function glUI() {
+    const d = gtarget(),
+      o = d ? d.o || gld : gld,
+      t = trendMu();
+    $("#glh").textContent = d ? "Preisfahne · ausgewählt" : "Preisfahne · Standard für neue";
+    $("#gl-tm").value = o.tm || "neu";
+    $("#gltr").textContent = t
+      ? "Trend jetzt: " + trPct(t.mu * 365) + " pro Jahr (" + (t.src === "Kanal" ? "aus deinem Kanal" : t.src === "1 Jahr" ? "Langfrist, letztes Jahr" : "aus den geladenen Kerzen") + ")" + (Math.abs(t.raw) > TRCAP + 1e-9 ? " · gekappt, eigentlich " + trPct(t.raw) : "")
+      : "Trend: noch zu wenig Daten";
+  }
+  function glSet(mut) {
+    const d = gtarget();
+    if (d) {
+      if (locked(d)) {
+        toast("Gesperrt: erst entsperren");
+        glUI();
+        return;
+      }
+      undo.push(snap());
+      d.o = d.o || { ...gld };
+      mut(d.o);
+      save();
+    } else {
+      mut(gld);
+      lsSet("chartwerk:goal", JSON.stringify(gld));
+    }
+    glUI();
+    ui();
+    draw();
+  }
+  $("#gl-tm").onchange = (e) => {
+    const v = e.target.value;
+    glSet((o) => {
+      o.tm = v;
+    });
+  };
+  $("#glok").onclick = () => $("#glp").classList.remove("on");
+  $("#glreset").onclick = () =>
+    glSet((o) => {
+      Object.keys(o).forEach((k) => delete o[k]);
+      Object.assign(o, GLDEF);
+    });
   const ctarget = () => (sel >= 0 && !hidden && drawings[sel] && drawings[sel].k === "chan" ? drawings[sel] : null);
   function chUI() {
     const d = ctarget(),
@@ -12535,7 +12658,8 @@ canvas {
           pts: d.pts.map((q) => ({ t: +q.t, p: +q.p })),
           ...(d.lk ? { lk: true } : {}),
           ...(d.hd ? { hd: true } : {}),
-          ...(d.o && typeof d.o === "object" && (Array.isArray(d.o.on) || Array.isArray(d.o.fp))
+          ...(d.k === "goal" && d.o && typeof d.o === "object" && ["neu", "tr", "both"].includes(d.o.tm) ? { o: { tm: d.o.tm } } : {}),
+          ...(d.k !== "goal" && d.o && typeof d.o === "object" && (Array.isArray(d.o.on) || Array.isArray(d.o.fp))
             ? {
                 o: Object.assign(
                   JSON.parse(
