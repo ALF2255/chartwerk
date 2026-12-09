@@ -342,3 +342,4 @@ ob die neue Version läuft.
 - v122: Nachfrage → „Kerzen 4 Std“: Test Heikin Ashi / Glatte Kerzen im 4-Stunden-Chart (alle Coins und Gold, gegen Halten)
 - v123: Marken mit Herkunft – „★ KAUF/VERKAUF … · Grund“ (Fib-Regel), „Kerzen-KAUF/-VERKAUF“ (Kerzen-Regel), „Kauf-Stufe n“ / „Kauf-Stufen: REST ▲“
 - v124: Kauf-Stufen – mehrere Stufen-Marken in derselben Kerze stehen untereinander statt übereinander
+- v130: Nachfrage → „Termine (Fed/Inflation)“: Bewegung von Bitcoin und Gold rund um Fed-Zinsentscheide und US-Inflationsdaten gegen normale Tage (Stärke und Richtung, mit t), nächste Termine mit üblicher Spanne
