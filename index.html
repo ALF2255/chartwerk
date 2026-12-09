@@ -1946,6 +1946,8 @@ canvas {
    <label class="ck"><input type="checkbox" id="f-mono">Nur gewählte Zeichenfarbe</label>
    <label class="ck"><input type="checkbox" id="f-prob">Wahrscheinlichkeit je Level (wie Preisfahne)</label>
    <div class="frow"><label for="f-ph">Zeiträume</label><select id="f-ph" style="width:170px"><option value="all">alle (4h bis 1J)</option><option value="short">kurz: 4h · 1T · 3T · 1W</option><option value="long">lang: 1W · 1M · 3M · 1J</option></select></div>
+   <div class="frow"><label for="f-tm">Rechnung</label><select id="f-tm" style="width:170px"><option value="neu">neutral (ohne Trend)</option><option value="tr">mit Trend</option><option value="both">beides (neutral/Trend)</option></select></div>
+   <p id="f-tmi" style="margin:2px 0 0;opacity:.8;grid-column:1/-1"></p>
   </div>
   <div class="prow"><button class="chip" id="freset">Standard</button><button class="chip pri" id="fclose">Fertig</button></div>
  </div>
@@ -2130,7 +2132,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 131,
+  const VERSION = 132,
     VDATE = "09.12.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -2221,6 +2223,7 @@ canvas {
     rev: false,
     prob: false,
     ph: "all",
+    tm: "neu",
   };
   const FK = ["rev", "fill", "extL", "extR", "lblR", "price", "mono", "prob"];
   let fib = JSON.parse(JSON.stringify(FIBDEF)),
@@ -4033,15 +4036,20 @@ canvas {
     ["3M", 91],
     ["1J", 365],
   ];
-  function probShort(B, ph) {
-    const r = goalProb(B);
+  function probShort(B, ph, tm) {
+    const tr = tm && tm !== "neu" ? trendMu() : null,
+      mode = tr ? tm : "neu",
+      r0 = mode !== "tr" ? goalProb(B) : null,
+      r1 = tr ? goalProb(B, tr.mu) : null,
+      r = r0 || r1;
     if (!r) return "";
     const S = data[data.length - 1].c;
     if (Math.abs(B / S - 1) < 0.0005) return " · am Kurs";
+    const sh = (v) => pfmt(v).replace(" %", "%");
     return (
       " · " +
       (ph === "short" ? [0, 1, 2, 3] : ph === "long" ? [3, 4, 5, 6] : [0, 1, 2, 3, 4, 5, 6])
-        .map((k) => r[k][0] + " " + pfmt(r[k][1]).replace(" %", "%"))
+        .map((k) => r[k][0] + " " + (mode === "both" ? sh(r0[k][1]).replace("%", "") + "/" + sh(r1[k][1]) : sh(r[k][1])))
         .join(" ")
     );
   }
@@ -4693,7 +4701,7 @@ canvas {
         const t =
             l.v.toLocaleString("de-DE", { maximumFractionDigits: 3 }) +
             (o.price ? ` (${fmt(p)})` : "") +
-            (o.prob ? probShort(p, o.ph) : ""),
+            (o.prob ? probShort(p, o.ph, o.tm) : ""),
           tw = ctx.measureText(t).width;
         if (!o.lblR) {
           if (!o.extL && x0 - tw - 8 > 0) {
@@ -12092,6 +12100,9 @@ canvas {
       '<div class="prow" style="grid-column:1/-1;margin:4px 0 0"><button class="chip" id="lvadd">+ Level hinzufügen</button></div>';
     FK.forEach((k) => ($("#f-" + k).checked = !!o[k]));
     $("#f-ph").value = o.ph || "all";
+    $("#f-tm").value = o.tm || "neu";
+    const tt = trendMu();
+    $("#f-tmi").textContent = tt ? "Trend wie bei der Preisfahne: " + trPct(tt.mu * 365) + " pro Jahr (" + (tt.src === "Kanal" ? "aus deinem Kanal" : "Langfrist") + ")" : "";
     $("#freset").textContent = d ? "Wie Standard" : "Zurücksetzen";
   }
   function setOpt(mut) {
@@ -12482,6 +12493,13 @@ canvas {
     });
   $("#fbase").onclick = () => setOpt(lvOn([0, 0.236, 0.382, 0.5, 0.618, 0.786, 1]));
   $("#fext").onclick = () => setOpt(lvOn([0, 0.236, 0.382, 0.5, 0.618, 0.65, 0.786, 1, 1.236, 1.618, 2.236, 2.618]));
+  $("#f-tm").onchange = (e) => {
+    const v = e.target.value;
+    setOpt((o) => {
+      o.tm = v;
+      if (v !== "neu") o.prob = true;
+    });
+  };
   $("#f-ph").onchange = (e) => {
     const v = e.target.value;
     setOpt((o) => {

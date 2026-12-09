@@ -349,3 +349,4 @@ ob die neue Version läuft.
 Preisfahne antippen → Einstellungen-Knopf (Regler-Symbol): „Rechnung“ neutral, mit Trend oder beides. Trend = Steigung
 des neuesten sichtbaren Parallelkanals; ohne Kanal der Langfrist-Trend aus dem letzten Jahr (gekappt bei etwa ±300 %/−75 % pro Jahr).
 Bei „beides“ steht vorne neutral, hinten mit Trend (z. B. 1W 32/41 %). Ohne ausgewählte Fahne gilt die Einstellung für neue Fahnen.
+Dasselbe gibt es bei den Fibonacci-Wahrscheinlichkeiten: Fibonacci-Einstellungen → „Rechnung“ (gleicher Trend wie bei der Preisfahne).
