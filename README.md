@@ -350,3 +350,4 @@ Preisfahne antippen → Einstellungen-Knopf (Regler-Symbol): „Rechnung“ neut
 des neuesten sichtbaren Parallelkanals; ohne Kanal der Langfrist-Trend aus dem letzten Jahr (gekappt bei etwa ±300 %/−75 % pro Jahr).
 Bei „beides“ steht vorne neutral, hinten mit Trend (z. B. 1W 32/41 %). Ohne ausgewählte Fahne gilt die Einstellung für neue Fahnen.
 Dasselbe gibt es bei den Fibonacci-Wahrscheinlichkeiten: Fibonacci-Einstellungen → „Rechnung“ (gleicher Trend wie bei der Preisfahne).
+- v133: Kauf-Stufen nur noch bei Bitcoin und Gold (getestet); bei anderen Märkten (z. B. Silber: −68 % in 2026, Daten erst ab 2026) Hinweis statt falscher Stufen

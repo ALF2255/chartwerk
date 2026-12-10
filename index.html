@@ -2132,8 +2132,8 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 132,
-    VDATE = "09.12.2026";
+  const VERSION = 133,
+    VDATE = "10.12.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
     { id: "ETH", name: "Ethereum", pair: "ETH/USD", p: 3200, v: 0.04, m: 0, bn: "ETHUSDT" },
@@ -15013,6 +15013,7 @@ canvas {
     }
     return c ? c.d : null;
   }
+  const KS_OK = ["BTC", "XAU"];
   function ksCalc(data = ksWeek()) {
     const tf = TFS.find((t) => t.id === "1W"),
       n = data.length,
@@ -15043,6 +15044,17 @@ canvas {
     return { P, LV, last };
   }
   function ksDraw(w, i0, i1, bot) {
+    // v133: nur für Bitcoin und Gold getestet – bei anderen Märkten passen die Stufen nicht (Silber fiel 2026 um 68 %, Daten erst ab 2026)
+    if (!KS_OK.includes(sym.id)) {
+      ctx.save();
+      ctx.font = '600 11px "IBM Plex Sans",system-ui';
+      ctx.textAlign = "right";
+      ctx.fillStyle = "#f2c94c";
+      const yy = bot - (showKR ? 88 : 44);
+      ctx.fillText(`Kauf-Stufen: nur für Bitcoin und Gold getestet – für ${sym.name} ausgeblendet`, freeR(w, yy) - 10, yy);
+      ctx.restore();
+      return;
+    }
     const WD = ksWeek(),
       wk = tf.id === "1W",
       n = data.length;
