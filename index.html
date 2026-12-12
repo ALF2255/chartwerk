@@ -2136,7 +2136,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 140,
+  const VERSION = 141,
     VDATE = "12.12.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -15172,6 +15172,15 @@ canvas {
     { k: "dlt2", u: "delta-cap", div: "supply-current", nm: "Delta Price", col: "#ef5350" }, // v137: Delta Cap / Bitcoin-Menge (vorher fälschlich Tages-Kursänderung)
   ].map((q) => ({ ...q, d: null, at: 0, err: null }));
   const OCS = { busy: false, try: 0, block: 0 };
+  try {
+    OCS.block = +localStorage.getItem("chartwerk:ocblk") || 0; // v141: Pause übersteht Neustarts
+  } catch (e) {}
+  const ocBlock = (min) => {
+    OCS.block = Date.now() + min * 60000;
+    try {
+      localStorage.setItem("chartwerk:ocblk", String(OCS.block));
+    } catch (e) {}
+  };
   OC.forEach((q) => {
     try {
       const c = JSON.parse(localStorage.getItem("chartwerk:oc:" + q.k) || "null");
@@ -15192,7 +15201,8 @@ canvas {
     try {
       route = localStorage.getItem("chartwerk:ocr");
     } catch (e) {}
-    if (route != null && relays.includes(route)) relays.splice(relays.indexOf(route), 1), relays.unshift(route);
+    // v141: Ist ein funktionierender Weg bekannt, nur diesen nehmen – jeder weitere Versuch kostet einen der 8 Gratis-Abrufe pro Stunde
+    if (route != null && relays.includes(route)) relays.splice(0, relays.length, route);
     const one = async (path) => {
       const u = "https://bitcoin-data.com/v1/" + path,
         errs = [];
@@ -15202,7 +15212,7 @@ canvas {
         try {
           const r = await fetch(pr ? pr + encodeURIComponent(u) : u, { cache: "no-store", signal: ac.signal });
           if (r.status === 429) {
-            OCS.block = Date.now() + 60 * 60000; // Gratis-Grenze erreicht: eine Stunde Pause
+            ocBlock(65); // Gratis-Grenze erreicht: gut eine Stunde Pause
             throw new Error("Grenze erreicht");
           }
           if (!r.ok) throw new Error("HTTP " + r.status);
@@ -15252,6 +15262,12 @@ canvas {
       }
       draw();
       if (Date.now() < OCS.block) break;
+    }
+    // v141: Bei jedem Fehlschlag eine Stunde warten, statt alle 5 Minuten neu zu probieren und die Gratis-Grenze selbst aufzubrauchen
+    if (need.some((q) => q.err)) {
+      if (Date.now() >= OCS.block) ocBlock(65);
+      const at = new Date(OCS.block).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+      need.forEach((q) => q.err && (q.err += ` · neuer Versuch ab ${at} (Gratis-Grenze 8 Abrufe/Std.)`));
     }
     OCS.busy = false;
     draw();
