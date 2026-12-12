@@ -2133,7 +2133,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 134,
+  const VERSION = 135,
     VDATE = "12.12.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -15023,7 +15023,7 @@ canvas {
   }
   // v134: Realized Price = realisierte Marktkapitalisierung / umlaufende Bitcoin (Coin Metrics, kostenlos, täglich).
   // Bänder −20/−30/−40 %: dort lagen die Bärenmarkt-Tiefs 2015–2022 grob (je nach Docht/Schlusskurs). Nur Anzeige.
-  const RP = { d: null, at: 0, busy: false, err: null, try: 0 },
+  const RP = { d: null, at: 0, busy: false, err: null, try: 0, src: "" },
     RP_LV = [
       [0, "Realized Price", "rgba(247,147,26,.95)", []],
       [-0.2, "RP −20 %", "rgba(38,166,154,.75)", [5, 5]],
@@ -15035,58 +15035,93 @@ canvas {
     if (c && Array.isArray(c.d) && c.d.length > 100) {
       RP.d = c.d;
       RP.at = c.at || 0;
+      RP.src = c.src || "";
     }
   } catch (e) {}
   async function rpLoad() {
     if (RP.busy || Date.now() - RP.try < 60000) return;
     RP.busy = true;
     RP.try = Date.now();
-    const base =
-      "https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?assets=btc&metrics=CapRealUSD,SplyCur&frequency=1d&page_size=10000&start_time=2012-01-01";
-    const relays = ["", "https://kalshi.moberlaender71.workers.dev/?url=", "https://corsproxy.io/?url=", "https://api.allorigins.win/raw?url="];
-    let out = null;
-    for (const pr of relays) {
-      try {
-        const rows = [];
-        let u = base,
-          guard = 0;
-        while (u && guard++ < 5) {
-          const ac = new AbortController(),
-            to = setTimeout(() => ac.abort(), 15000);
-          let j;
-          try {
-            const r = await fetch(pr ? pr + encodeURIComponent(u) : u, { cache: "no-store", signal: ac.signal });
-            if (!r.ok) throw new Error("HTTP " + r.status);
-            j = await r.json();
-          } finally {
-            clearTimeout(to);
-          }
-          if (!j || !Array.isArray(j.data)) throw new Error("keine Daten");
+    // v135: zwei Quellen, je direkt und über Umwege; jede Fehlerursache wird gemerkt und angezeigt
+    const day = (s) => Math.floor(Date.parse(String(s).slice(0, 10) + "T00:00:00Z") / 864e5);
+    const SRC = [
+      {
+        k: "Coin Metrics",
+        u: "https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?assets=btc&metrics=CapRealUSD,SplyCur&frequency=1d&page_size=10000&start_time=2014-01-01",
+        rows: (j, add) => {
+          if (!j || !Array.isArray(j.data)) throw new Error("Format");
           j.data.forEach((q) => {
             const c = parseFloat(q.CapRealUSD),
-              s = parseFloat(q.SplyCur),
-              t = Date.parse(q.time);
-            if (c > 0 && s > 0 && isFinite(t)) rows.push([Math.round(t / 864e5), Math.round((c / s) * 100) / 100]);
+              s = parseFloat(q.SplyCur);
+            if (c > 0 && s > 0) add(day(q.time), c / s);
           });
-          u = j.next_page_url || null;
+          return j.next_page_url || null;
+        },
+      },
+      {
+        k: "bitcoin-data",
+        u: "https://bitcoin-data.com/v1/realized-price",
+        rows: (j, add) => {
+          if (!Array.isArray(j)) throw new Error("Format");
+          j.forEach((q) => {
+            const vk = Object.keys(q).find((x) => /realized/i.test(x)),
+              v = parseFloat(q[vk]),
+              t = q.unixTs != null ? Math.floor((+q.unixTs > 1e11 ? +q.unixTs / 1000 : +q.unixTs) / 86400) : day(q.d || q.date || q.theDay);
+            if (v > 0 && isFinite(t)) add(t, v);
+          });
+          return null;
+        },
+      },
+    ];
+    const relays = [
+      ["", "direkt"],
+      ["https://kalshi.moberlaender71.workers.dev/?url=", "Worker"],
+      ["https://corsproxy.io/?url=", "corsproxy"],
+      ["https://api.allorigins.win/raw?url=", "allorigins"],
+    ];
+    const errs = [];
+    let out = null,
+      src = "";
+    outer: for (const S of SRC)
+      for (const [pr, nm] of relays) {
+        try {
+          const m = new Map();
+          let u = S.u,
+            guard = 0;
+          while (u && guard++ < 5) {
+            const ac = new AbortController(),
+              to = setTimeout(() => ac.abort(), 25000);
+            let j;
+            try {
+              const r = await fetch(pr ? pr + encodeURIComponent(u) : u, { cache: "no-store", signal: ac.signal });
+              if (!r.ok) throw new Error("HTTP " + r.status);
+              j = await r.json();
+            } finally {
+              clearTimeout(to);
+            }
+            u = S.rows(j, (t, v) => m.set(t, Math.round(v * 100) / 100));
+          }
+          if (m.size > 100) {
+            out = [...m.entries()].sort((a, b) => a[0] - b[0]);
+            src = S.k + (pr ? " über " + nm : "");
+            break outer;
+          }
+          throw new Error("zu wenig Daten");
+        } catch (e) {
+          const why = e && e.name === "AbortError" ? "Zeit" : e instanceof TypeError ? "gesperrt" : (e && e.message) || "Fehler";
+          errs.push([S.k, `${nm} ${why}`]);
         }
-        if (rows.length > 100) {
-          out = rows;
-          break;
-        }
-      } catch (e) {
-        RP.err = e && e.name === "AbortError" ? "Zeitüberschreitung" : (e && e.message) || "Fehler";
       }
-    }
     RP.busy = false;
     if (out) {
       RP.d = out;
       RP.at = Date.now();
       RP.err = null;
+      RP.src = src;
       try {
-        localStorage.setItem("chartwerk:rpd", JSON.stringify({ d: out, at: RP.at }));
+        localStorage.setItem("chartwerk:rpd", JSON.stringify({ d: out, at: RP.at, src }));
       } catch (e) {}
-    }
+    } else RP.err = SRC.map((S) => S.k + ": " + errs.filter((q) => q[0] === S.k).map((q) => q[1]).join(", ")).join("\n");
     draw();
   }
   // Realized Price an einem Zeitpunkt (ms); nach dem letzten Tag gilt der letzte Wert
@@ -15112,7 +15147,13 @@ canvas {
     if (!RP.d) {
       ctx.fillStyle = "#f7931a";
       const yy = bot - 44 * (1 + (showKR ? 1 : 0) + (showKS ? 1 : 0));
-      ctx.fillText(RP.err ? `RP-Bänder: Daten nicht erreichbar (${RP.err}) – neuer Versuch in 1 Min.` : "RP-Bänder: Realized Price wird geladen …", freeR(w, yy) - 10, yy);
+      if (RP.err) {
+        const xr = freeR(w, yy) - 10;
+        const L = String(RP.err).split("\n");
+        ctx.fillText("RP-Bänder: Daten nicht erreichbar – neuer Versuch in 1 Min.", xr, yy - 14 * L.length);
+        ctx.font = "10px system-ui";
+        L.forEach((t, k) => ctx.fillText(t, xr, yy - 14 * (L.length - 1 - k)));
+      } else ctx.fillText(RP.busy ? "RP-Bänder: Realized Price wird geladen … (bis zu 1–2 Min.)" : "RP-Bänder: Realized Price wird geladen …", freeR(w, yy) - 10, yy);
       ctx.restore();
       return;
     }
