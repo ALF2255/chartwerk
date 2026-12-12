@@ -1832,6 +1832,7 @@ canvas {
   <button class="chip ic" id="rpb" aria-pressed="false" title="Realized Price (Durchschnitts-Einstand aller Bitcoin, On-Chain, Coin Metrics) und seine Bänder −20 / −30 / −40 %. Historisch lagen die Bärenmarkt-Tiefs grob zwischen −20 und −40 %. Nur Bitcoin.">RP-Bänder</button>
   <button class="chip ic" id="ocb" aria-pressed="false" title="On-Chain-Linien von bitcoin-data.com (kostenlos, letzte 4 Jahre, täglich): LTH Realized Price (Einstand Langfrist-Halter), True Market Mean (Einstand aktiver Anleger), Delta Price (tiefer historischer Boden). Nur Bitcoin.">On-Chain</button><button class="chip ic" id="oc0" aria-pressed="true" title="LTH Realized Price ein/aus">LTH</button><button class="chip ic" id="oc1" aria-pressed="true" title="True Market Mean ein/aus">TMM</button><button class="chip ic" id="oc2" aria-pressed="true" title="Delta Price ein/aus">Delta</button>
   <button class="chip ic" id="bcb" aria-pressed="false" title="Boden-Check: drei Boden-Szenarien aus Realized Price, LTH-Einstand, Delta Price und Kauf-Stufe 1 – zeigt, welches gerade gilt. Nur Bitcoin. Orientierung, keine Empfehlung.">Boden-Check</button>
+  <button class="chip ic" id="w2b" aria-pressed="false" title="200-Wochen-Linie (Durchschnitt der letzten 200 Wochenschlüsse) mit Bändern −10 / −20 %: langfristiger Einstand aller Käufer. Alle Märkte.">200W</button><button class="chip ic" id="vwb" aria-pressed="false" title="Verankerter VWAP ab dem tiefsten Wochentief der letzten 4 Jahre: volumengewichteter Durchschnittspreis der Käufer seit dem Start der Rally. Volumen von PAXG (Binance) als Ersatz, da Spot-Gold keins hat. Nur Gold.">VWAP</button><button class="chip ic" id="cob" aria-pressed="false" title="COT der US-Aufsicht CFTC (wöchentlich, kostenlos): Netto-Position der Spekulanten (Managed Money) in % des offenen Interesses, als Balken unten im Chart. COT-Index = Lage in der 3-Jahres-Spanne (unter 10 % = extrem pessimistisch, oft nahe Böden). Nur Gold.">COT</button>
   <button class="chip ic" id="bgb" aria-pressed="true" title="Farbige Hintergründe von Regel-Zonen (investiert) und Kerzen-Regel (drinnen/draußen) ein- und ausblenden">Hintergrund</button>
   <button class="chip ic" id="trb" aria-pressed="true">Trend</button>
   <button class="chip ic" id="znb" aria-pressed="true">Zonen</button>
@@ -2135,7 +2136,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 138,
+  const VERSION = 139,
     VDATE = "12.12.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -2814,6 +2815,14 @@ canvas {
   let showKS = false; // v117: Kauf-Stufen für neues Kapital (Staffel + Rest bei grüner Glatt-Kerze)
   try {
     showKS = localStorage.getItem("chartwerk:ks") === "1";
+  } catch (e) {}
+  let showW2 = false, // v139: 200-Wochen-Linie, verankerter VWAP (Gold), COT (Gold)
+    showVW = false,
+    showCO = false;
+  try {
+    showW2 = localStorage.getItem("chartwerk:w2") === "1";
+    showVW = localStorage.getItem("chartwerk:vw") === "1";
+    showCO = localStorage.getItem("chartwerk:co") === "1";
   } catch (e) {}
   let showBC = false; // v138: Boden-Check (drei Szenarien)
   try {
@@ -5069,6 +5078,9 @@ canvas {
     if (showKR && data.length > 3) krDraw(w, i0, i1, bot);
     if (showKS && data.length > 3) ksDraw(w, i0, i1, bot);
     if (showOC && sym.id === "BTC" && data.length > 3) ocDraw(w, i0, i1, bot);
+    if (showW2 && data.length > 3) w2Draw(w, i0, i1, bot);
+    if (showVW && sym.id === "XAU" && data.length > 3) vwDraw(w, i0, i1, bot);
+    if (showCO && sym.id === "XAU" && data.length > 3) coDraw(w, i0, i1, bot);
     if (showRP && sym.id === "BTC" && data.length > 3) rpDraw(w, i0, i1, bot);
     if (HA && !showKR) {
       // Marken beim Farbwechsel (erste grüne nach roter bzw. erste rote nach grüner Kerze)
@@ -5502,7 +5514,7 @@ canvas {
       ctx.textAlign = "left";
       ctx.fillText(s, tx + 7, H - BX / 2 + 1);
     }
-    if (showBC && sym.id === "BTC" && data.length > 3) bcDraw(w, bot); // v138: zuletzt, damit nichts darüber liegt
+    if (showBC && (sym.id === "BTC" || sym.id === "XAU") && data.length > 3) (sym.id === "XAU" ? gcDraw : bcDraw)(w, bot); // v138/v139: zuletzt, damit nichts darüber liegt
     legend();
   }
   // Legende kompakt (nur Kurs und Kurzstatus der Signale) oder mit allen Details. Standard: kompakt auf dem Handy.
@@ -5881,7 +5893,12 @@ canvas {
     $("#rpb").setAttribute("aria-pressed", showRP);
     $("#ocb").setAttribute("aria-pressed", showOC);
     $("#bcb").setAttribute("aria-pressed", showBC);
-    $("#bcb").style.display = sym.id === "BTC" ? "" : "none";
+    $("#bcb").style.display = sym.id === "BTC" || sym.id === "XAU" ? "" : "none";
+    $("#w2b").setAttribute("aria-pressed", showW2);
+    $("#vwb").setAttribute("aria-pressed", showVW);
+    $("#vwb").style.display = sym.id === "XAU" ? "" : "none";
+    $("#cob").setAttribute("aria-pressed", showCO);
+    $("#cob").style.display = sym.id === "XAU" ? "" : "none";
     $("#ocb").style.display = sym.id === "BTC" ? "" : "none";
     [0, 1, 2].forEach((k) => {
       $("#oc" + k).setAttribute("aria-pressed", ocOn[k]);
@@ -15307,6 +15324,326 @@ canvas {
     }
     ctx.restore();
   }
+  // v139: Werte-Reihe [[ms, wert], ...] am Zeitpunkt t (letzter Wert davor)
+  function tsAt(a, t) {
+    if (!a || !a.length || t < a[0][0]) return null;
+    let lo = 0,
+      hi = a.length - 1;
+    if (t >= a[hi][0]) return a[hi][1];
+    while (lo < hi) {
+      const m = (lo + hi + 1) >> 1;
+      if (a[m][0] <= t) lo = m;
+      else hi = m - 1;
+    }
+    return a[lo][1];
+  }
+  // 200-Wochen-Linie aus den Wochenkerzen des Marktes (Chart-Währung)
+  function w2Ser() {
+    const WD = ksWeek();
+    if (!WD || WD.length < 201) return null;
+    const out = [];
+    let s = 0;
+    WD.forEach((b, i) => {
+      s += b.c;
+      if (i >= 200) s -= WD[i - 200].c;
+      if (i >= 199) out.push([b.t, s / 200]);
+    });
+    return out;
+  }
+  function lineSer(get, i0, i1, f, col, dash, lw) {
+    const n = data.length,
+      a = Math.max(0, i0 - 1),
+      b = Math.min(n - 1, i1 + 1);
+    ctx.beginPath();
+    let on = false;
+    for (let i = a; i <= b; i++) {
+      const v = get(data[i].t);
+      if (v == null) {
+        on = false;
+        continue;
+      }
+      const yy = y(v * f);
+      on ? ctx.lineTo(x(i), yy) : ctx.moveTo(x(i), yy);
+      on = true;
+    }
+    ctx.strokeStyle = col;
+    ctx.lineWidth = lw || 1.3;
+    ctx.setLineDash(dash || []);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  function tagR(w, v, t, col, bot, above) {
+    const yy = y(v);
+    if (yy < TOP || yy > bot) return;
+    ctx.font = "600 10px system-ui";
+    ctx.textAlign = "right";
+    const tw = ctx.measureText(t).width,
+      xx = freeR(w, yy) - 10 - (showKS && KS_OK.includes(sym.id) ? 210 : 0);
+    ctx.fillStyle = "rgba(19,23,34,.8)";
+    ctx.fillRect(xx - tw - 6, above ? yy - 15 : yy + 2, tw + 12, 14);
+    ctx.fillStyle = col;
+    ctx.fillText(t, xx, above ? yy - 4 : yy + 13);
+  }
+  function w2Draw(w, i0, i1, bot) {
+    const S = w2Ser();
+    ctx.save();
+    if (!S) {
+      ctx.font = '600 11px "IBM Plex Sans",system-ui';
+      ctx.textAlign = "right";
+      ctx.fillStyle = "#e0a96d";
+      const WD = ksWeek();
+      ctx.fillText(WD ? `200W: nur ${WD.length} Wochenkerzen geladen – braucht 200` : "200W: Wochenkerzen werden geladen …", freeR(w, TOP + 50) - 10, TOP + 50);
+      ctx.restore();
+      return;
+    }
+    const g = (t) => tsAt(S, t);
+    lineSer(g, i0, i1, 1, "rgba(224,169,109,.95)", [], 1.6);
+    lineSer(g, i0, i1, 0.9, "rgba(224,169,109,.6)", [5, 5]);
+    lineSer(g, i0, i1, 0.8, "rgba(224,169,109,.6)", [5, 5]);
+    const v = S[S.length - 1][1],
+      d = data[data.length - 1].c / v - 1;
+    tagR(w, v, `200W · ${fmt(v)} (Kurs ${d >= 0 ? "+" : "−"}${Math.abs(d * 100).toFixed(0)} %)`, "#e0a96d", bot, true);
+    tagR(w, v * 0.9, `200W −10 % · ${fmt(v * 0.9)}`, "#e0a96d", bot);
+    tagR(w, v * 0.8, `200W −20 % · ${fmt(v * 0.8)}`, "#e0a96d", bot);
+    ctx.restore();
+  }
+  // Verankerter VWAP aus PAXG-Wochenkerzen (Binance, USD), Anker = tiefstes Wochentief der letzten 4 Jahre
+  const GV = { d: null, at: 0, busy: false, try: 0, err: null, anc: 0 };
+  try {
+    const c = JSON.parse(localStorage.getItem("chartwerk:vwd") || "null");
+    if (c && Array.isArray(c.d)) Object.assign(GV, { d: c.d, at: c.at || 0, anc: c.anc || 0 });
+  } catch (e) {}
+  async function vwLoad() {
+    if (GV.busy || Date.now() - GV.try < 60000 || (GV.d && Date.now() - GV.at < 12 * 36e5)) return;
+    GV.busy = true;
+    GV.try = Date.now();
+    try {
+      let a = null,
+        er;
+      for (const host of [bnHost || "https://data-api.binance.vision", "https://api.binance.com"]) {
+        try {
+          a = await getJSON(`${host}/api/v3/klines?symbol=PAXGUSDT&interval=1w&limit=1000`, 12000);
+          if (Array.isArray(a) && a.length > 20) break;
+        } catch (e) {
+          er = e;
+        }
+      }
+      if (!Array.isArray(a) || a.length < 20) throw er || new Error("keine Daten");
+      const K = a.map((k) => ({ t: +k[0], h: +k[2], l: +k[3], c: +k[4], v: +k[5] })),
+        from = Math.max(0, K.length - 209);
+      let ai = from;
+      for (let i = from; i < K.length; i++) if (K[i].l < K[ai].l) ai = i;
+      let pv = 0,
+        vv = 0;
+      const out = [];
+      for (let i = ai; i < K.length; i++) {
+        pv += ((K[i].h + K[i].l + K[i].c) / 3) * K[i].v;
+        vv += K[i].v;
+        if (vv > 0) out.push([K[i].t, Math.round((pv / vv) * 100) / 100]);
+      }
+      Object.assign(GV, { d: out, at: Date.now(), anc: K[ai].t, err: null });
+      try {
+        localStorage.setItem("chartwerk:vwd", JSON.stringify({ d: out, at: GV.at, anc: GV.anc }));
+      } catch (e) {}
+    } catch (e) {
+      GV.err = (e && e.message) || "Fehler";
+    }
+    GV.busy = false;
+    draw();
+  }
+  function vwDraw(w, i0, i1, bot) {
+    vwLoad();
+    ctx.save();
+    if (!GV.d) {
+      ctx.font = '600 11px "IBM Plex Sans",system-ui';
+      ctx.textAlign = "right";
+      ctx.fillStyle = "#4dd0e1";
+      ctx.fillText(GV.err ? `VWAP: PAXG-Daten nicht erreichbar (${GV.err})` : "VWAP: PAXG-Wochenkerzen werden geladen …", freeR(w, TOP + 66) - 10, TOP + 66);
+      ctx.restore();
+      return;
+    }
+    const g = (t) => (t < GV.anc ? null : tsAt(GV.d, t)),
+      n = data.length;
+    ctx.beginPath();
+    let on = false;
+    for (let i = Math.max(0, i0 - 1); i <= Math.min(n - 1, i1 + 1); i++) {
+      const v = g(data[i].t);
+      if (v == null) {
+        on = false;
+        continue;
+      }
+      const yy = y(v * bdFx(data[i].t));
+      on ? ctx.lineTo(x(i), yy) : ctx.moveTo(x(i), yy);
+      on = true;
+    }
+    ctx.strokeStyle = "rgba(77,208,225,.95)";
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+    const v = GV.d[GV.d.length - 1][1] * bdFx(data[n - 1].t);
+    tagR(w, v, `VWAP ab ${new Date(GV.anc).toLocaleDateString("de-DE", { month: "short", year: "numeric" })} · ${fmt(v)}`, "#4dd0e1", bot, true);
+    ctx.restore();
+  }
+  // COT (CFTC, Disaggregated Futures Only, Gold COMEX 088691): Managed Money netto in % des offenen Interesses
+  const GCOT = { d: null, D: null, at: 0, busy: false, try: 0, err: null };
+  try {
+    const c = JSON.parse(localStorage.getItem("chartwerk:cot") || "null");
+    if (c && Array.isArray(c.d)) Object.assign(GCOT, { d: c.d, D: c.d.map((q) => [q[0], q[1]]), at: c.at || 0 });
+  } catch (e) {}
+  async function coLoad() {
+    if (GCOT.busy || Date.now() - GCOT.try < 60000 || (GCOT.d && Date.now() - GCOT.at < 24 * 36e5)) return;
+    GCOT.busy = true;
+    GCOT.try = Date.now();
+    const u =
+      "https://publicreporting.cftc.gov/resource/72hh-3qpy.json?cftc_contract_market_code=088691&$select=report_date_as_yyyy_mm_dd,open_interest_all,m_money_positions_long_all,m_money_positions_short_all&$order=report_date_as_yyyy_mm_dd%20DESC&$limit=600";
+    let ok = false,
+      errs = [];
+    for (const pr of ["", "https://kalshi.moberlaender71.workers.dev/?url=", "https://corsproxy.io/?url="]) {
+      try {
+        const j = await getJSON(pr ? pr + encodeURIComponent(u) : u, 20000);
+        if (!Array.isArray(j) || j.length < 20) throw new Error("Format");
+        const d = j
+          .map((r) => {
+            const oi = +r.open_interest_all,
+              lg = +r.m_money_positions_long_all,
+              sh = +r.m_money_positions_short_all;
+            return [Date.parse(String(r.report_date_as_yyyy_mm_dd).slice(0, 10) + "T00:00:00Z"), oi > 0 ? Math.round(((lg - sh) / oi) * 1000) / 10 : null, lg, sh, oi];
+          })
+          .filter((q) => isFinite(q[0]) && q[1] != null)
+          .sort((a, b) => a[0] - b[0]);
+        Object.assign(GCOT, { d, D: d.map((q) => [q[0], q[1]]), at: Date.now(), err: null });
+        try {
+          localStorage.setItem("chartwerk:cot", JSON.stringify({ d, at: GCOT.at }));
+        } catch (e) {}
+        ok = true;
+        break;
+      } catch (e) {
+        errs.push((pr ? "Umweg" : "direkt") + " " + (e && e.name === "AbortError" ? "Zeit" : e instanceof TypeError ? "gesperrt" : (e && e.message) || "Fehler"));
+      }
+    }
+    if (!ok) GCOT.err = errs.join(", ");
+    GCOT.busy = false;
+    draw();
+  }
+  // COT-Index: Lage der Netto-Position in der Spanne der letzten 156 Berichte (3 Jahre), 0–100 %
+  function coIdx() {
+    const d = GCOT.d;
+    if (!d || d.length < 30) return null;
+    const s = d.slice(-156).map((q) => q[1]),
+      mn = Math.min(...s),
+      mx = Math.max(...s),
+      v = d[d.length - 1][1];
+    return { v, idx: mx > mn ? Math.round(((v - mn) / (mx - mn)) * 100) : 50, t: d[d.length - 1][0] };
+  }
+  function coDraw(w, i0, i1, bot) {
+    coLoad();
+    ctx.save();
+    const sh = 46,
+      y1 = bot - 2,
+      y0 = y1 - sh,
+      mid = y0 + sh / 2;
+    if (!GCOT.d) {
+      ctx.font = '600 11px "IBM Plex Sans",system-ui';
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#ba68c8";
+      ctx.fillText(GCOT.err ? `COT: nicht erreichbar (${GCOT.err})` : "COT: CFTC-Daten werden geladen …", 70, mid);
+      ctx.restore();
+      return;
+    }
+    const n = data.length,
+      a = Math.max(0, i0),
+      b = Math.min(n - 1, i1),
+      mx = Math.max(1, ...GCOT.d.map((q) => Math.abs(q[1]))),
+      bw = Math.max(1, view.bw * 0.7);
+    ctx.fillStyle = "rgba(19,23,34,.55)";
+    ctx.fillRect(0, y0, w, sh);
+    for (let i = a; i <= b; i++) {
+      const v = tsAt(GCOT.D, data[i].t);
+      if (v == null) continue;
+      const hh = (Math.abs(v) / mx) * (sh / 2 - 2);
+      ctx.fillStyle = v >= 0 ? "rgba(38,166,154,.75)" : "rgba(239,83,80,.75)";
+      ctx.fillRect(x(i) - bw / 2, v >= 0 ? mid - hh : mid, bw, Math.max(1, hh));
+    }
+    ctx.strokeStyle = "rgba(255,255,255,.15)";
+    ctx.beginPath();
+    ctx.moveTo(0, mid + 0.5);
+    ctx.lineTo(w, mid + 0.5);
+    ctx.stroke();
+    const c = coIdx();
+    if (c) {
+      ctx.font = '600 11px "IBM Plex Sans",system-ui';
+      ctx.textAlign = "left";
+      ctx.textBaseline = "top";
+      ctx.fillStyle = "#ba68c8";
+      const xl = (W < 520 ? 52 : 70) + 4;
+      ctx.fillText(
+        `COT Spekulanten netto ${c.v >= 0 ? "+" : ""}${String(c.v).replace(".", ",")} % · Index ${c.idx} % (${c.idx <= 10 ? "extrem pessimistisch" : c.idx >= 90 ? "extrem optimistisch" : "neutral"}) · ${new Date(c.t).toLocaleDateString("de-DE")}`,
+        xl,
+        y0 + 2,
+      );
+    }
+    ctx.restore();
+  }
+  // Gold-Boden-Check: Ebenen VWAP-Einstand und 200W; dazu Kauf-Stufen und COT
+  function gcDraw(w, bot) {
+    vwLoad();
+    coLoad();
+    const WD = ksWeek(),
+      S = w2Ser(),
+      now = Date.now(),
+      L = [];
+    if (!WD || WD.length < 10) L.push(["Gold-Boden-Check: Wochenkerzen werden geladen …", "#d1d4dc", 0]);
+    else {
+      const fx = bdFx(now),
+        k = (v) => fmt(v),
+        px = data[data.length - 1].c;
+      let a = 0;
+      WD.forEach((b, i) => b.c > WD[a].c && (a = i));
+      let lo = Infinity;
+      for (let i = a + 1; i < WD.length; i++) lo = Math.min(lo, WD[i].l);
+      const top = WD[a].c,
+        wkDone = WD[WD.length - 1].t + 7 * 864e5 <= now,
+        wc = ((wkDone ? WD[WD.length - 1] : WD[WD.length - 2]) || WD[WD.length - 1]).c,
+        vw = GV.d ? GV.d[GV.d.length - 1][1] * fx : null,
+        s2 = S ? S[S.length - 1][1] : null,
+        lv = [vw, s2].filter((q) => q != null),
+        L1 = lv.length ? Math.max(...lv) : null,
+        L2 = lv.length ? Math.min(...lv) : null,
+        nm = (v) => (v === vw ? "VWAP" : "200W"),
+        dd = px / top - 1;
+      let act = 1;
+      if (L1 != null && wc < L1) act = 2;
+      if (L2 != null && wc < L2) act = 3;
+      L.push([`Gold-Boden-Check · Hoch ${k(top)}, jetzt ${(dd * 100).toFixed(0).replace("-", "−")} % · Wochenschluss ${k(wc)}`, "#d1d4dc", 0]);
+      L.push([
+        `${act === 1 ? "▶" : "  "} 1 Korrektur hält: Tief ${isFinite(lo) ? k(lo) + " (" + ((lo / top - 1) * 100).toFixed(0).replace("-", "−") + " %)" : "–"}${L1 != null ? " · über " + nm(L1) + " " + k(L1) : " · VWAP/200W laden …"}`,
+        act === 1 ? "#26a69a" : "#8a8f98",
+        act === 1,
+      ]);
+      L.push([
+        `${act === 2 ? "▶" : "  "} 2 Typisch: ${L1 != null && L2 != null && L1 !== L2 ? k(L2) + " – " + k(L1) + " (zwischen VWAP und 200W)" : "unter VWAP/200W"} · Kauf-Stufe 1 ${k(top * 0.67)}`,
+        act === 2 ? "#f2c94c" : "#8a8f98",
+        act === 2,
+      ]);
+      L.push([
+        `${act === 3 ? "▶" : "  "} 3 Extrem: unter ${L2 != null ? nm(L2) + " " + k(L2) : "200W"}${s2 != null ? " · 200W −20 % " + k(s2 * 0.8) : ""} · Kauf-Stufen 2/3 ${k(top * 0.61)} / ${k(top * 0.55)}`,
+        act === 3 ? "#ef5350" : "#8a8f98",
+        act === 3,
+      ]);
+      const c = coIdx();
+      L.push([
+        c ? `COT: Spekulanten netto ${c.v >= 0 ? "+" : ""}${String(c.v).replace(".", ",")} % · Index ${c.idx} % → ${c.idx <= 10 ? "extrem pessimistisch (oft nahe Böden)" : c.idx >= 90 ? "extrem optimistisch (Vorsicht)" : c.idx <= 30 ? "eher pessimistisch" : c.idx >= 70 ? "eher optimistisch" : "neutral"}` : GCOT.err ? "COT: nicht erreichbar" : "COT: wird geladen …",
+        "#ba68c8",
+        0,
+      ]);
+      if (L1 != null)
+        L.push([
+          act === 1 ? `Wechsel zu 2: Wochenschluss unter ${k(L1)}` : act === 2 ? `Zurück zu 1: Wochenschluss über ${k(L1)} · zu 3: unter ${k(L2)}` : `Zurück zu 2: Wochenschluss über ${k(L2)}`,
+          "#8a8f98",
+          0,
+        ]);
+    }
+    bcBox(w, bot, L);
+  }
   // v138: Boden-Check – drei Szenarien aus den On-Chain-Linien (alle Werte in USD gerechnet, Anzeige in Chart-Währung)
   //  1 „Boden drin“: Zyklustief hält, Kurs über LTH-Einstand (bestätigt, wenn auch über Realized Price)
   //  2 „Typisch“: RP −30 % bis Kauf-Stufe 1 – gilt, sobald eine Wochenkerze unter dem LTH-Einstand schließt
@@ -15357,6 +15694,9 @@ canvas {
         0,
       ]);
     }
+    bcBox(w, bot, L);
+  }
+  function bcBox(w, bot, L) {
     ctx.save();
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
@@ -16075,6 +16415,20 @@ canvas {
     ui();
     draw();
   };
+  [
+    ["#w2b", "w2", () => (showW2 = !showW2)],
+    ["#vwb", "vw", () => (showVW = !showVW)],
+    ["#cob", "co", () => (showCO = !showCO)],
+  ].forEach(([q, k, f]) => {
+    $(q).onclick = () => {
+      const v = f();
+      try {
+        localStorage.setItem("chartwerk:" + k, v ? "1" : "0");
+      } catch (e) {}
+      ui();
+      draw();
+    };
+  });
   $("#bcb").onclick = () => {
     showBC = !showBC;
     try {
