@@ -1829,6 +1829,7 @@ canvas {
   <button class="chip ic" id="hrb" aria-pressed="false" title="Hash Ribbons (nur Bitcoin): 30-Tage-Schnitt der Hashrate unter dem 60er = Miner-Kapitulation (orange Fläche); Kauf ▲, wenn sie vorbei ist und der Kurs dreht (10- über 20-Tage-Schnitt)">Hash Ribbons</button>
   <button class="chip ic" id="hab" aria-pressed="false" title="Kerzen-Darstellung: normal → Heikin Ashi → Glatt (eigene Variante: Heikin Ashi aus geglätteten Kursen). Nur Anzeige, Marken ▲▼ beim Farbwechsel">Kerzen: normal</button>
   <button class="chip ic" id="krb" aria-pressed="false" title="Kerzen-Regel (eigene Regel für neues Kapital, getrennt von ★ Fib): grüne Heikin-Ashi- bzw. glatte Kerze = drinnen, rote = draußen. Zeigt Kauf-/Verkaufszonen und die Schwelle für den nächsten Wochenschluss. Welche Kerzen: Knopf „Kerzen“ (normal = Glatt)">Kerzen-Regel</button><button class="chip ic" id="ksb" aria-pressed="false" title="Kauf-Stufen für neues Kapital (getestet 06.12.: Bitcoin und Gold): 3 Stufen unter dem Rekordhoch je ¼ (Bitcoin −70/−77/−81 %, Gold −33/−39/−45 %), Rest und nicht erreichte Stufen bei der ersten grünen Glatt-Kerze, nachdem Stufe 1 erreicht ist">Kauf-Stufen</button>
+  <button class="chip ic" id="rpb" aria-pressed="false" title="Realized Price (Durchschnitts-Einstand aller Bitcoin, On-Chain, Coin Metrics) und seine Bänder −20 / −30 / −40 %. Historisch lagen die Bärenmarkt-Tiefs grob zwischen −20 und −40 %. Nur Bitcoin.">RP-Bänder</button>
   <button class="chip ic" id="bgb" aria-pressed="true" title="Farbige Hintergründe von Regel-Zonen (investiert) und Kerzen-Regel (drinnen/draußen) ein- und ausblenden">Hintergrund</button>
   <button class="chip ic" id="trb" aria-pressed="true">Trend</button>
   <button class="chip ic" id="znb" aria-pressed="true">Zonen</button>
@@ -2132,8 +2133,8 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 133,
-    VDATE = "10.12.2026";
+  const VERSION = 134,
+    VDATE = "12.12.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
     { id: "ETH", name: "Ethereum", pair: "ETH/USD", p: 3200, v: 0.04, m: 0, bn: "ETHUSDT" },
@@ -2811,6 +2812,10 @@ canvas {
   let showKS = false; // v117: Kauf-Stufen für neues Kapital (Staffel + Rest bei grüner Glatt-Kerze)
   try {
     showKS = localStorage.getItem("chartwerk:ks") === "1";
+  } catch (e) {}
+  let showRP = false; // v134: Realized-Price-Bänder (On-Chain, nur Bitcoin)
+  try {
+    showRP = localStorage.getItem("chartwerk:rp") === "1";
   } catch (e) {}
   let showKR = false; // v107: Kerzen-Regel (eigene Regel, getrennt von ★ Fib)
   try {
@@ -5050,6 +5055,7 @@ canvas {
     }
     if (showKR && data.length > 3) krDraw(w, i0, i1, bot);
     if (showKS && data.length > 3) ksDraw(w, i0, i1, bot);
+    if (showRP && sym.id === "BTC" && data.length > 3) rpDraw(w, i0, i1, bot);
     if (HA && !showKR) {
       // Marken beim Farbwechsel (erste grüne nach roter bzw. erste rote nach grüner Kerze)
       ctx.save();
@@ -5857,6 +5863,8 @@ canvas {
     $("#hab").setAttribute("aria-pressed", showHA > 0);
     $("#krb").setAttribute("aria-pressed", showKR);
     $("#ksb").setAttribute("aria-pressed", showKS);
+    $("#rpb").setAttribute("aria-pressed", showRP);
+    $("#rpb").style.display = sym.id === "BTC" ? "" : "none";
     $("#bgb").setAttribute("aria-pressed", showBG);
     $("#swf").textContent = swMin ? `H/T: ab ${swMin} %` : "H/T: alle";
     $("#swf").setAttribute("aria-pressed", swMin > 0);
@@ -15013,6 +15021,180 @@ canvas {
     }
     return c ? c.d : null;
   }
+  // v134: Realized Price = realisierte Marktkapitalisierung / umlaufende Bitcoin (Coin Metrics, kostenlos, täglich).
+  // Bänder −20/−30/−40 %: dort lagen die Bärenmarkt-Tiefs 2015–2022 grob (je nach Docht/Schlusskurs). Nur Anzeige.
+  const RP = { d: null, at: 0, busy: false, err: null, try: 0 },
+    RP_LV = [
+      [0, "Realized Price", "rgba(247,147,26,.95)", []],
+      [-0.2, "RP −20 %", "rgba(38,166,154,.75)", [5, 5]],
+      [-0.3, "RP −30 %", "rgba(38,166,154,.95)", []],
+      [-0.4, "RP −40 %", "rgba(38,166,154,.75)", [5, 5]],
+    ];
+  try {
+    const c = JSON.parse(localStorage.getItem("chartwerk:rpd") || "null");
+    if (c && Array.isArray(c.d) && c.d.length > 100) {
+      RP.d = c.d;
+      RP.at = c.at || 0;
+    }
+  } catch (e) {}
+  async function rpLoad() {
+    if (RP.busy || Date.now() - RP.try < 60000) return;
+    RP.busy = true;
+    RP.try = Date.now();
+    const base =
+      "https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?assets=btc&metrics=CapRealUSD,SplyCur&frequency=1d&page_size=10000&start_time=2012-01-01";
+    const relays = ["", "https://kalshi.moberlaender71.workers.dev/?url=", "https://corsproxy.io/?url=", "https://api.allorigins.win/raw?url="];
+    let out = null;
+    for (const pr of relays) {
+      try {
+        const rows = [];
+        let u = base,
+          guard = 0;
+        while (u && guard++ < 5) {
+          const ac = new AbortController(),
+            to = setTimeout(() => ac.abort(), 15000);
+          let j;
+          try {
+            const r = await fetch(pr ? pr + encodeURIComponent(u) : u, { cache: "no-store", signal: ac.signal });
+            if (!r.ok) throw new Error("HTTP " + r.status);
+            j = await r.json();
+          } finally {
+            clearTimeout(to);
+          }
+          if (!j || !Array.isArray(j.data)) throw new Error("keine Daten");
+          j.data.forEach((q) => {
+            const c = parseFloat(q.CapRealUSD),
+              s = parseFloat(q.SplyCur),
+              t = Date.parse(q.time);
+            if (c > 0 && s > 0 && isFinite(t)) rows.push([Math.round(t / 864e5), Math.round((c / s) * 100) / 100]);
+          });
+          u = j.next_page_url || null;
+        }
+        if (rows.length > 100) {
+          out = rows;
+          break;
+        }
+      } catch (e) {
+        RP.err = e && e.name === "AbortError" ? "Zeitüberschreitung" : (e && e.message) || "Fehler";
+      }
+    }
+    RP.busy = false;
+    if (out) {
+      RP.d = out;
+      RP.at = Date.now();
+      RP.err = null;
+      try {
+        localStorage.setItem("chartwerk:rpd", JSON.stringify({ d: out, at: RP.at }));
+      } catch (e) {}
+    }
+    draw();
+  }
+  // Realized Price an einem Zeitpunkt (ms); nach dem letzten Tag gilt der letzte Wert
+  function rpAt(t) {
+    const d = RP.d,
+      k = Math.floor(t / 864e5);
+    if (!d || !d.length || k < d[0][0]) return null;
+    let lo = 0,
+      hi = d.length - 1;
+    if (k >= d[hi][0]) return d[hi][1];
+    while (lo < hi) {
+      const m = (lo + hi + 1) >> 1;
+      if (d[m][0] <= k) lo = m;
+      else hi = m - 1;
+    }
+    return d[lo][1];
+  }
+  function rpDraw(w, i0, i1, bot) {
+    if (!RP.d || Date.now() - RP.at > 6 * 36e5) rpLoad();
+    ctx.save();
+    ctx.font = '600 11px "IBM Plex Sans",system-ui';
+    ctx.textAlign = "right";
+    if (!RP.d) {
+      ctx.fillStyle = "#f7931a";
+      const yy = bot - 44 * (1 + (showKR ? 1 : 0) + (showKS ? 1 : 0));
+      ctx.fillText(RP.err ? `RP-Bänder: Daten nicht erreichbar (${RP.err}) – neuer Versuch in 1 Min.` : "RP-Bänder: Realized Price wird geladen …", freeR(w, yy) - 10, yy);
+      ctx.restore();
+      return;
+    }
+    const n = data.length,
+      a = Math.max(0, i0 - 1),
+      b = Math.min(n - 1, i1 + 1);
+    // leichte Fläche zwischen −20 und −40 %
+    ctx.beginPath();
+    let st = false;
+    for (let i = a; i <= b; i++) {
+      const r = rpAt(data[i].t);
+      if (r == null) continue;
+      const yy = y(r * 0.8 * bdFx(data[i].t));
+      st ? ctx.lineTo(x(i), yy) : ctx.moveTo(x(i), yy);
+      st = true;
+    }
+    for (let i = b; i >= a && st; i--) {
+      const r = rpAt(data[i].t);
+      if (r == null) continue;
+      ctx.lineTo(x(i), y(r * 0.6 * bdFx(data[i].t)));
+    }
+    if (st) {
+      ctx.closePath();
+      ctx.fillStyle = "rgba(38,166,154,.07)";
+      ctx.fill();
+    }
+    // Linien
+    RP_LV.forEach(([f, , col, dash]) => {
+      ctx.beginPath();
+      let on = false;
+      for (let i = a; i <= b; i++) {
+        const r = rpAt(data[i].t);
+        if (r == null) {
+          on = false;
+          continue;
+        }
+        const yy = y(r * (1 + f) * bdFx(data[i].t));
+        on ? ctx.lineTo(x(i), yy) : ctx.moveTo(x(i), yy);
+        on = true;
+      }
+      ctx.strokeStyle = col;
+      ctx.lineWidth = f === 0 ? 1.6 : 1.2;
+      ctx.setLineDash(dash);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    });
+    // Beschriftung am rechten Rand mit dem aktuellen Wert
+    const last = rpAt(data[n - 1].t),
+      fxL = bdFx(data[n - 1].t);
+    if (last != null) {
+      ctx.font = "600 10px system-ui";
+      RP_LV.forEach(([f, nm, col]) => {
+        const v = last * (1 + f) * fxL,
+          yy = y(v);
+        if (yy < TOP || yy > bot) return;
+        const t = `${nm} · ${fmt(v)}`,
+          xx = freeR(w, yy + 13) - 10 - (showKS && KS_OK.includes(sym.id) ? 210 : 0),
+          tw = ctx.measureText(t).width;
+        // unter der Linie beschriften, damit Kauf-Stufen-Schilder (über ihrer Linie) frei bleiben
+        ctx.fillStyle = "rgba(19,23,34,.8)";
+        ctx.fillRect(xx - tw - 6, yy + 2, tw + 12, 14);
+        ctx.fillStyle = f === 0 ? "#f7931a" : "#26a69a";
+        ctx.fillText(t, xx, yy + 13);
+      });
+      const pc = data[n - 1].c,
+        dd = pc / (last * fxL) - 1,
+        yy = bot - 44 * (1 + (showKR ? 1 : 0) + (showKS ? 1 : 0));
+      ctx.font = '600 11px "IBM Plex Sans",system-ui';
+      const sx = freeR(w, yy) - 10,
+        stt = `RP-Bänder: Kurs ${dd >= 0 ? "+" : "−"}${Math.abs(dd * 100).toFixed(1).replace(".", ",")} % zum Realized Price`,
+        sw = ctx.measureText(stt).width;
+      ctx.fillStyle = "rgba(19,23,34,.85)";
+      ctx.fillRect(sx - sw - 6, yy - 13, sw + 12, 18);
+      ctx.fillStyle = "#f7931a";
+      ctx.fillText(
+        `RP-Bänder: Kurs ${dd >= 0 ? "+" : "−"}${Math.abs(dd * 100).toFixed(1).replace(".", ",")} % zum Realized Price`,
+        freeR(w, yy) - 10,
+        yy,
+      );
+    }
+    ctx.restore();
+  }
   const KS_OK = ["BTC", "XAU"];
   function ksCalc(data = ksWeek()) {
     const tf = TFS.find((t) => t.id === "1W"),
@@ -15571,6 +15753,14 @@ canvas {
     showBG = !showBG;
     try {
       localStorage.setItem("chartwerk:bg", showBG ? "1" : "0");
+    } catch (e) {}
+    ui();
+    draw();
+  };
+  $("#rpb").onclick = () => {
+    showRP = !showRP;
+    try {
+      localStorage.setItem("chartwerk:rp", showRP ? "1" : "0");
     } catch (e) {}
     ui();
     draw();
