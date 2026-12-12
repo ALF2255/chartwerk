@@ -2136,7 +2136,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 141,
+  const VERSION = 142,
     VDATE = "12.12.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -15063,7 +15063,7 @@ canvas {
   }
   // v134: Realized Price = realisierte Marktkapitalisierung / umlaufende Bitcoin (Coin Metrics, kostenlos, täglich).
   // Bänder −20/−30/−40 %: dort lagen die Bärenmarkt-Tiefs 2015–2022 grob (je nach Docht/Schlusskurs). Nur Anzeige.
-  const RP = { d: null, at: 0, busy: false, err: null, try: 0, src: "" },
+  const RP = { d: null, dl: null, at: 0, busy: false, err: null, try: 0, src: "" },
     RP_LV = [
       [0, "Realized Price", "rgba(247,147,26,.95)", []],
       [-0.2, "RP −20 %", "rgba(38,166,154,.75)", [5, 5]],
@@ -15076,6 +15076,7 @@ canvas {
       RP.d = c.d;
       RP.at = c.at || 0;
       RP.src = c.src || "";
+      RP.dl = JSON.parse(localStorage.getItem("chartwerk:rpdl") || "null");
     }
   } catch (e) {}
   async function rpLoad() {
@@ -15087,13 +15088,17 @@ canvas {
     const SRC = [
       {
         k: "Coin Metrics",
-        u: "https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?assets=btc&metrics=CapRealUSD,SplyCur&frequency=1d&page_size=10000&start_time=2014-01-01",
+        u: "https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?assets=btc&metrics=CapRealUSD,SplyCur,CapMrktCurUSD&frequency=1d&page_size=10000&start_time=2010-07-18",
         rows: (j, add) => {
           if (!j || !Array.isArray(j.data)) throw new Error("Format");
           j.data.forEach((q) => {
             const c = parseFloat(q.CapRealUSD),
-              s = parseFloat(q.SplyCur);
-            if (c > 0 && s > 0) add(day(q.time), c / s);
+              s = parseFloat(q.SplyCur),
+              mc = parseFloat(q.CapMrktCurUSD);
+            if (c > 0 && s > 0) {
+              add(day(q.time), c / s);
+              if (mc > 0) RAW.push([day(q.time), c, s, mc]); // v142: für den selbst gerechneten Delta Price
+            }
           });
           return j.next_page_url || null;
         },
@@ -15122,6 +15127,7 @@ canvas {
     const errs = [];
     let out = null,
       src = "";
+    const RAW = [];
     outer: for (const S of SRC)
       for (const [pr, nm] of relays) {
         try {
@@ -15161,6 +15167,25 @@ canvas {
       try {
         localStorage.setItem("chartwerk:rpd", JSON.stringify({ d: out, at: RP.at, src }));
       } catch (e) {}
+      // v142: Delta Price selbst rechnen (Willy Woo): (Realized Cap − Average Cap) / Menge,
+      // Average Cap = Summe aller Tages-Marktkapitalisierungen seit Juli 2010 / Anzahl Tage
+      if (RAW.length > 1000) {
+        const R = [...new Map(RAW.map((q) => [q[0], q])).values()].sort((a, b) => a[0] - b[0]),
+          dl = [];
+        let cum = 0;
+        R.forEach(([t, c, s, mc], i) => {
+          cum += mc;
+          const v = (c - cum / (i + 1)) / s;
+          if (t >= R[0][0] + 1460 && v > 0) dl.push([t, Math.round(v * 100) / 100]);
+        });
+        if (dl.length > 100) {
+          RP.dl = dl;
+          ocSetDelta();
+          try {
+            localStorage.setItem("chartwerk:rpdl", JSON.stringify(dl));
+          } catch (e) {}
+        }
+      } else RP.noDl = true; // Ersatzquelle ohne Marktkapitalisierung: nicht ständig neu laden
     } else RP.err = SRC.map((S) => S.k + ": " + errs.filter((q) => q[0] === S.k).map((q) => q[1]).join(", ")).join("\n");
     draw();
   }
@@ -15172,6 +15197,11 @@ canvas {
     { k: "dlt2", u: "delta-cap", div: "supply-current", nm: "Delta Price", col: "#ef5350" }, // v137: Delta Cap / Bitcoin-Menge (vorher fälschlich Tages-Kursänderung)
   ].map((q) => ({ ...q, d: null, at: 0, err: null }));
   const OCS = { busy: false, try: 0, block: 0 };
+  function ocSetDelta() {
+    const q = OC.find((o) => o.k === "dlt2");
+    if (q && RP.dl) Object.assign(q, { d: RP.dl, at: Date.now(), err: null });
+  }
+  ocSetDelta();
   try {
     OCS.block = +localStorage.getItem("chartwerk:ocblk") || 0; // v141: Pause übersteht Neustarts
   } catch (e) {}
@@ -15192,7 +15222,7 @@ canvas {
   });
   async function ocLoad() {
     if (OCS.busy || Date.now() - OCS.try < 5 * 60000 || Date.now() < OCS.block) return;
-    const need = OC.filter((q, k) => ocOn[k] && (!q.d || Date.now() - q.at > 24 * 36e5));
+    const need = OC.filter((q, k) => ocOn[k] && !(q.k === "dlt2" && RP.dl) && (!q.d || Date.now() - q.at > 24 * 36e5));
     if (!need.length) return;
     OCS.busy = true;
     OCS.try = Date.now();
@@ -15286,6 +15316,7 @@ canvas {
     return d[lo][1];
   };
   function ocDraw(w, i0, i1, bot) {
+    if (!RP.d || (!RP.dl && !RP.noDl) || Date.now() - RP.at > 6 * 36e5) rpLoad(); // v142: Delta Price kommt aus den Coin-Metrics-Daten
     ocLoad();
     const n = data.length,
       a = Math.max(0, i0 - 1),
@@ -15776,7 +15807,7 @@ canvas {
     return d[lo][1];
   }
   function rpDraw(w, i0, i1, bot) {
-    if (!RP.d || Date.now() - RP.at > 6 * 36e5) rpLoad();
+    if (!RP.d || (!RP.dl && !RP.noDl) || Date.now() - RP.at > 6 * 36e5) rpLoad();
     ctx.save();
     ctx.font = '600 11px "IBM Plex Sans",system-ui';
     ctx.textAlign = "right";
