@@ -1831,6 +1831,7 @@ canvas {
   <button class="chip ic" id="krb" aria-pressed="false" title="Kerzen-Regel (eigene Regel für neues Kapital, getrennt von ★ Fib): grüne Heikin-Ashi- bzw. glatte Kerze = drinnen, rote = draußen. Zeigt Kauf-/Verkaufszonen und die Schwelle für den nächsten Wochenschluss. Welche Kerzen: Knopf „Kerzen“ (normal = Glatt)">Kerzen-Regel</button><button class="chip ic" id="ksb" aria-pressed="false" title="Kauf-Stufen für neues Kapital (getestet 06.12.: Bitcoin und Gold): 3 Stufen unter dem Rekordhoch je ¼ (Bitcoin −70/−77/−81 %, Gold −33/−39/−45 %), Rest und nicht erreichte Stufen bei der ersten grünen Glatt-Kerze, nachdem Stufe 1 erreicht ist">Kauf-Stufen</button>
   <button class="chip ic" id="rpb" aria-pressed="false" title="Realized Price (Durchschnitts-Einstand aller Bitcoin, On-Chain, Coin Metrics) und seine Bänder −20 / −30 / −40 %. Historisch lagen die Bärenmarkt-Tiefs grob zwischen −20 und −40 %. Nur Bitcoin.">RP-Bänder</button>
   <button class="chip ic" id="ocb" aria-pressed="false" title="On-Chain-Linien von bitcoin-data.com (kostenlos, letzte 4 Jahre, täglich): LTH Realized Price (Einstand Langfrist-Halter), True Market Mean (Einstand aktiver Anleger), Delta Price (tiefer historischer Boden). Nur Bitcoin.">On-Chain</button><button class="chip ic" id="oc0" aria-pressed="true" title="LTH Realized Price ein/aus">LTH</button><button class="chip ic" id="oc1" aria-pressed="true" title="True Market Mean ein/aus">TMM</button><button class="chip ic" id="oc2" aria-pressed="true" title="Delta Price ein/aus">Delta</button>
+  <button class="chip ic" id="bcb" aria-pressed="false" title="Boden-Check: drei Boden-Szenarien aus Realized Price, LTH-Einstand, Delta Price und Kauf-Stufe 1 – zeigt, welches gerade gilt. Nur Bitcoin. Orientierung, keine Empfehlung.">Boden-Check</button>
   <button class="chip ic" id="bgb" aria-pressed="true" title="Farbige Hintergründe von Regel-Zonen (investiert) und Kerzen-Regel (drinnen/draußen) ein- und ausblenden">Hintergrund</button>
   <button class="chip ic" id="trb" aria-pressed="true">Trend</button>
   <button class="chip ic" id="znb" aria-pressed="true">Zonen</button>
@@ -2134,7 +2135,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 137,
+  const VERSION = 138,
     VDATE = "12.12.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -2813,6 +2814,10 @@ canvas {
   let showKS = false; // v117: Kauf-Stufen für neues Kapital (Staffel + Rest bei grüner Glatt-Kerze)
   try {
     showKS = localStorage.getItem("chartwerk:ks") === "1";
+  } catch (e) {}
+  let showBC = false; // v138: Boden-Check (drei Szenarien)
+  try {
+    showBC = localStorage.getItem("chartwerk:bc") === "1";
   } catch (e) {}
   let showOC = false, // v136: On-Chain-Linien (LTH Realized Price, True Market Mean, Delta Price)
     ocOn = [true, true, true];
@@ -5497,6 +5502,7 @@ canvas {
       ctx.textAlign = "left";
       ctx.fillText(s, tx + 7, H - BX / 2 + 1);
     }
+    if (showBC && sym.id === "BTC" && data.length > 3) bcDraw(w, bot); // v138: zuletzt, damit nichts darüber liegt
     legend();
   }
   // Legende kompakt (nur Kurs und Kurzstatus der Signale) oder mit allen Details. Standard: kompakt auf dem Handy.
@@ -5874,6 +5880,8 @@ canvas {
     $("#ksb").setAttribute("aria-pressed", showKS);
     $("#rpb").setAttribute("aria-pressed", showRP);
     $("#ocb").setAttribute("aria-pressed", showOC);
+    $("#bcb").setAttribute("aria-pressed", showBC);
+    $("#bcb").style.display = sym.id === "BTC" ? "" : "none";
     $("#ocb").style.display = sym.id === "BTC" ? "" : "none";
     [0, 1, 2].forEach((k) => {
       $("#oc" + k).setAttribute("aria-pressed", ocOn[k]);
@@ -15299,6 +15307,100 @@ canvas {
     }
     ctx.restore();
   }
+  // v138: Boden-Check – drei Szenarien aus den On-Chain-Linien (alle Werte in USD gerechnet, Anzeige in Chart-Währung)
+  //  1 „Boden drin“: Zyklustief hält, Kurs über LTH-Einstand (bestätigt, wenn auch über Realized Price)
+  //  2 „Typisch“: RP −30 % bis Kauf-Stufe 1 – gilt, sobald eine Wochenkerze unter dem LTH-Einstand schließt
+  //  3 „Extrem“: RP −40 % bis Delta Price – gilt, wenn eine Wochenkerze unter RP −30 % schließt
+  function bcDraw(w, bot) {
+    if (!RP.d) rpLoad();
+    ocLoad();
+    const WD = ksWeek(),
+      now = Date.now(),
+      fx = bdFx(now),
+      rp = rpAt(now),
+      lth = serAt(OC[0].d, now),
+      dlt = serAt(OC[2].d, now),
+      px = data[data.length - 1].c / fx;
+    const L = [];
+    if (rp == null || !WD || WD.length < 10) L.push(["Boden-Check: Daten werden geladen …", "#d1d4dc", 0]);
+    else {
+      // Zyklus: Rekord-Schlusskurs der Wochen und tiefstes Tief danach (Wochenkerzen sind in Chart-Währung → zurück in USD)
+      let a = 0;
+      WD.forEach((b, i) => b.c > WD[a].c && (a = i));
+      let lo = Infinity,
+        li = a;
+      for (let i = a + 1; i < WD.length; i++) if (WD[i].l < lo) (lo = WD[i].l), (li = i);
+      lo = lo / bdFx(WD[li].t);
+      const wkDone = WD[WD.length - 1].t + 7 * 864e5 <= now,
+        lastC = (wkDone ? WD[WD.length - 1] : WD[WD.length - 2]) || WD[WD.length - 1],
+        wc = lastC.c / bdFx(lastC.t),
+        ks1 = WD[a].c / bdFx(WD[a].t) * 0.3,
+        r30 = rp * 0.7,
+        r40 = rp * 0.6,
+        mv = px / rp,
+        k = (v) => fmt(v * fx);
+      let act = 1;
+      if (lth != null && wc < lth) act = 2;
+      if (wc < Math.min(r30, ks1)) act = 3;
+      const st1 =
+          lth == null ? "LTH-Einstand fehlt (On-Chain)" : px > rp && px > lth ? "bestätigt: Kurs über Realized Price" : px > lth ? "hält: Kurs über LTH-Einstand " + k(lth) : "wackelt: Kurs unter LTH-Einstand " + k(lth),
+        hit2 = lo <= Math.max(r30, ks1),
+        st2 = hit2 ? "erreicht" : `noch ${Math.round((1 - Math.max(r30, ks1) / px) * 100)} % entfernt`,
+        st3 = dlt != null ? `Delta Price ${k(dlt)}` : "Delta Price lädt …";
+      L.push([`Boden-Check · MVRV ${mv.toFixed(2).replace(".", ",")} · Wochenschluss ${k(wc)}`, "#d1d4dc", 0]);
+      L.push([`${act === 1 ? "▶" : "  "} 1 Boden drin: ${k(lo)} (RP ${Math.round((lo / rp - 1) * 100)} %) · ${st1}`, act === 1 ? "#26a69a" : "#8a8f98", act === 1]);
+      L.push([`${act === 2 ? "▶" : "  "} 2 Typisch: ${k(Math.min(r30, ks1))} – ${k(Math.max(r30, ks1))} (RP −30 % / Kauf-Stufe 1) · ${st2}`, act === 2 ? "#f2c94c" : "#8a8f98", act === 2]);
+      L.push([`${act === 3 ? "▶" : "  "} 3 Extrem: unter ${k(r40)} (RP −40 %) · ${st3}`, act === 3 ? "#ef5350" : "#8a8f98", act === 3]);
+      L.push([
+        act === 1 ? "Wechsel zu 2: Wochenschluss unter " + (lth != null ? k(lth) : "LTH-Einstand") : act === 2 ? "Zurück zu 1: Wochenschluss über " + (lth != null ? k(lth) : "LTH-Einstand") + " · zu 3: unter " + k(Math.min(r30, ks1)) : "Zurück zu 2: Wochenschluss über " + k(Math.min(r30, ks1)),
+        "#8a8f98",
+        0,
+      ]);
+    }
+    ctx.save();
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    const fs = (i) => (i === 0 ? '600 11px "IBM Plex Sans",system-ui' : L[i][2] ? '600 11px "IBM Plex Sans",system-ui' : '11px "IBM Plex Sans",system-ui');
+    let bw = 0;
+    L.forEach((q, i) => {
+      ctx.font = fs(i);
+      bw = Math.max(bw, ctx.measureText(q[0]).width);
+    });
+    // unter die Legende; rechts neben schwebende Kästen links (Prognose, EMA usw.) und die Werkzeugleiste
+    const cr = ctx.canvas.getBoundingClientRect(),
+      bh = L.length * 17 + 10,
+      lg = $("#legend");
+    let x0 = W < 520 ? 52 : 70,
+      y0 = TOP + 40,
+      yb = y0;
+    if (lg && lg.getClientRects().length) y0 = yb = Math.max(y0, lg.getBoundingClientRect().bottom - cr.top + 8);
+    document.querySelectorAll(".pg, .emb, .tools").forEach((t) => {
+      if (!t.getClientRects().length || t.hidden) return;
+      const a = t.getBoundingClientRect(),
+        l = a.left - cr.left;
+      if (l > w * 0.5 || a.bottom - cr.top < y0) return;
+      x0 = Math.max(x0, a.right - cr.left + 8);
+      if (!t.classList.contains("tools")) yb = Math.max(yb, a.bottom - cr.top + 8);
+    });
+    // zu wenig Platz rechts daneben → links unter die Kästen
+    if (x0 + Math.min(bw + 20, 520) > w - 20) {
+      x0 = W < 520 ? 52 : 70;
+      y0 = yb;
+    }
+    y0 = Math.min(y0, bot - bh - 8);
+    bw = Math.min(bw + 20, w - x0 - 10);
+    ctx.fillStyle = "rgba(19,23,34,.9)";
+    ctx.strokeStyle = "rgba(255,255,255,.12)";
+    ctx.lineWidth = 1;
+    ctx.fillRect(x0, y0, bw, bh);
+    ctx.strokeRect(x0 + 0.5, y0 + 0.5, bw - 1, bh - 1);
+    L.forEach((q, i) => {
+      ctx.font = fs(i);
+      ctx.fillStyle = q[1];
+      ctx.fillText(q[0], x0 + 10, y0 + 14 + i * 17, bw - 20);
+    });
+    ctx.restore();
+  }
   // Realized Price an einem Zeitpunkt (ms); nach dem letzten Tag gilt der letzte Wert
   function rpAt(t) {
     const d = RP.d,
@@ -15969,6 +16071,14 @@ canvas {
     showBG = !showBG;
     try {
       localStorage.setItem("chartwerk:bg", showBG ? "1" : "0");
+    } catch (e) {}
+    ui();
+    draw();
+  };
+  $("#bcb").onclick = () => {
+    showBC = !showBC;
+    try {
+      localStorage.setItem("chartwerk:bc", showBC ? "1" : "0");
     } catch (e) {}
     ui();
     draw();
