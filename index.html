@@ -2136,7 +2136,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 143,
+  const VERSION = 144,
     VDATE = "12.12.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -4776,18 +4776,14 @@ canvas {
     }
   }
 
+  // v144: Stift (S Pen) wie eine Maus: feine Treffer, Fadenkreuz läuft beim Schweben mit
+  const isMouse = (e) => e.pointerType === "mouse" || e.pointerType === "pen";
   function crossPt() {
     const p = hover || cross;
     if (!p || p[0] < 0 || p[0] >= pw() || p[1] < 0 || p[1] >= H - BX) return null;
     const i = Math.round(idx(p[0]));
-    let cy = p[1];
-    if (magnet && p[1] < TOP + ph() && i >= 0 && i < data.length) {
-      const b = data[i];
-      let best = b.c;
-      for (const q of [b.o, b.h, b.l, b.c]) if (Math.abs(y(q) - cy) < Math.abs(y(best) - cy)) best = q;
-      if (magnet === 2 || Math.abs(y(best) - cy) < 34) cy = y(best);
-    }
-    return [x(i), cy, i];
+    // v144: Fadenkreuz bleibt genau unter Stift/Maus – der Magnet wirkt nur noch beim Zeichnen
+    return [x(i), p[1], i];
   }
   function draw() {
     if (!W) return;
@@ -13779,7 +13775,7 @@ canvas {
     const p = pos(e);
     mp = p;
     ptrs.set(e.pointerId, p);
-    if (e.pointerType === "mouse") hover = p;
+    if (isMouse(e)) hover = p;
     if (ptrs.size === 2) {
       if (act && act.lp) clearTimeout(act.lp);
       if (act && act.k === "new") {
@@ -13791,7 +13787,7 @@ canvas {
     }
     if (ptrs.size > 2) return;
     const [px, py] = p,
-      tol = e.pointerType === "mouse" ? 7 : 14;
+      tol = isMouse(e) ? 7 : 14;
     if (px > pw() && py < TOP + ph()) {
       if (Date.now() - lastTap < 320 && lastTapA) {
         view.man = null;
@@ -13819,19 +13815,19 @@ canvas {
       return;
     }
     chanP = -1;
-    if (tool === "cross" && e.pointerType !== "mouse") {
+    if (tool === "cross" && !isMouse(e)) {
       cross = p;
       act = { k: "cross" };
       draw();
       return;
     }
-    if (cross && e.pointerType !== "mouse") {
+    if (cross && !isMouse(e)) {
       cross = null;
     }
     if (tool === "cursor" || tool === "cross") {
       const hh = handleHit(px, py, tol);
       if (hh >= 0) {
-        act = { k: "pt", h: hh, s: snap(), sx: px, sy: py, th: e.pointerType === "mouse" ? 4 : 12 };
+        act = { k: "pt", h: hh, s: snap(), sx: px, sy: py, th: isMouse(e) ? 4 : 12 };
         return;
       }
       const k = hit(px, py, tol);
@@ -13850,7 +13846,7 @@ canvas {
           y0: py,
           o: JSON.parse(JSON.stringify(drawings[k].pts)),
           s: snap(),
-          th: e.pointerType === "mouse" ? 4 : 12,
+          th: isMouse(e) ? 4 : 12,
         };
         ui();
         draw();
@@ -13873,7 +13869,7 @@ canvas {
       lastTapY = py;
       const a = { k: "pan", x0: px, y0: py, e0: view.end, m0: view.man ? { ...view.man } : null };
       act = a;
-      if (e.pointerType !== "mouse")
+      if (!isMouse(e))
         a.lp = setTimeout(() => {
           if (act === a && !a.mv) {
             act = { k: "cross" };
@@ -13908,8 +13904,8 @@ canvas {
     if (!data.length) return;
     const p = pos(e);
     mp = p;
-    if (e.pointerType === "mouse") hover = p;
-    if (chanP >= 0 && !ptrs.size && e.pointerType === "mouse" && drawings[chanP]) {
+    if (isMouse(e)) hover = p;
+    if (chanP >= 0 && !ptrs.size && isMouse(e) && drawings[chanP]) {
       drawings[chanP].pts[2] = snapPt(...p);
     }
     if (!ptrs.has(e.pointerId) || !act) {
@@ -14014,7 +14010,7 @@ canvas {
   cv.addEventListener("pointerup", up);
   cv.addEventListener("pointercancel", up);
   cv.addEventListener("pointerleave", (e) => {
-    if (e.pointerType === "mouse" && !ptrs.size) {
+    if (isMouse(e) && !ptrs.size) {
       hover = null;
       draw();
     }
