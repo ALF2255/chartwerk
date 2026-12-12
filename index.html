@@ -2136,7 +2136,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 144,
+  const VERSION = 145,
     VDATE = "12.12.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -2425,7 +2425,7 @@ canvas {
     for (const q of lv) if (q.a) tot += q.v * G;
     return { img: c2, t0: T[0], t1: T[N - 1] + 36e5, pLo, pHi, N, R, tot };
   }
-  const LQS = { BTC: "BTCUSDT", XAU: "XAUUSDT", XAG: "XAGUSDT", OIL: "BZUSDT" };
+  const LQS = { BTC: "BTCUSDT", ETH: "ETHUSDT", SOL: "SOLUSDT", ZEC: "ZECUSDT", XAU: "XAUUSDT", XAG: "XAGUSDT", OIL: "BZUSDT" }; // v145: + ETH, SOL, ZEC
   async function loadLQ(force) {
     const sid = sym.id,
       fs = LQS[sid];
