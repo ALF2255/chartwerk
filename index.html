@@ -2136,7 +2136,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 142,
+  const VERSION = 143,
     VDATE = "12.12.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -15076,118 +15076,121 @@ canvas {
       RP.d = c.d;
       RP.at = c.at || 0;
       RP.src = c.src || "";
-      RP.dl = JSON.parse(localStorage.getItem("chartwerk:rpdl") || "null");
+      const dc = JSON.parse(localStorage.getItem("chartwerk:rpdl") || "null"); // v143: {d, at}
+      if (dc && Array.isArray(dc.d)) (RP.dl = dc.d), (RP.dlAt = dc.at || 0);
     }
   } catch (e) {}
+  // v143: Realized Price von bitcoin-data.com (Coin Metrics gibt den Realized Cap gratis nicht frei),
+  // Delta Price = Realized Price − Average Cap / Menge, Average Cap aus der Coin-Metrics-Marktwert-Historie ab 18.07.2010 (gratis)
   async function rpLoad() {
     if (RP.busy || Date.now() - RP.try < 60000) return;
+    const blocked = Date.now() < OCS.block;
+    if (blocked && !RP.d) {
+      RP.err = "bitcoin-data.com: Pause bis " + new Date(OCS.block).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) + " (Gratis-Grenze 8 Abrufe/Std.)";
+      return;
+    }
     RP.busy = true;
     RP.try = Date.now();
-    // v135: zwei Quellen, je direkt und über Umwege; jede Fehlerursache wird gemerkt und angezeigt
-    const day = (s) => Math.floor(Date.parse(String(s).slice(0, 10) + "T00:00:00Z") / 864e5);
-    const SRC = [
-      {
-        k: "Coin Metrics",
-        u: "https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?assets=btc&metrics=CapRealUSD,SplyCur,CapMrktCurUSD&frequency=1d&page_size=10000&start_time=2010-07-18",
-        rows: (j, add) => {
-          if (!j || !Array.isArray(j.data)) throw new Error("Format");
-          j.data.forEach((q) => {
-            const c = parseFloat(q.CapRealUSD),
-              s = parseFloat(q.SplyCur),
-              mc = parseFloat(q.CapMrktCurUSD);
-            if (c > 0 && s > 0) {
-              add(day(q.time), c / s);
-              if (mc > 0) RAW.push([day(q.time), c, s, mc]); // v142: für den selbst gerechneten Delta Price
-            }
-          });
-          return j.next_page_url || null;
-        },
-      },
-      {
-        k: "bitcoin-data",
-        u: "https://bitcoin-data.com/v1/realized-price",
-        rows: (j, add) => {
-          if (!Array.isArray(j)) throw new Error("Format");
-          j.forEach((q) => {
-            const vk = Object.keys(q).find((x) => /realized/i.test(x)),
-              v = parseFloat(q[vk]),
-              t = q.unixTs != null ? Math.floor((+q.unixTs > 1e11 ? +q.unixTs / 1000 : +q.unixTs) / 86400) : day(q.d || q.date || q.theDay);
-            if (v > 0 && isFinite(t)) add(t, v);
-          });
-          return null;
-        },
-      },
-    ];
-    const relays = [
-      ["", "direkt"],
-      ["https://kalshi.moberlaender71.workers.dev/?url=", "Worker"],
-      ["https://corsproxy.io/?url=", "corsproxy"],
-      ["https://api.allorigins.win/raw?url=", "allorigins"],
-    ];
-    const errs = [];
-    let out = null,
-      src = "";
-    const RAW = [];
-    outer: for (const S of SRC)
-      for (const [pr, nm] of relays) {
+    const fresh = RP.d && Date.now() - RP.at < 6 * 36e5;
+    if (!fresh && !blocked) // bei Pause mit dem gespeicherten Realized Price weiterrechnen; Coin Metrics hat keine Grenze
+      try {
+        const out = await bdGet("realized-price");
+        RP.d = out;
+        RP.at = Date.now();
+        RP.err = null;
+        RP.src = "bitcoin-data";
         try {
-          const m = new Map();
-          let u = S.u,
-            guard = 0;
-          while (u && guard++ < 5) {
-            const ac = new AbortController(),
-              to = setTimeout(() => ac.abort(), 25000);
-            let j;
-            try {
-              const r = await fetch(pr ? pr + encodeURIComponent(u) : u, { cache: "no-store", signal: ac.signal });
-              if (!r.ok) throw new Error("HTTP " + r.status);
-              j = await r.json();
-            } finally {
-              clearTimeout(to);
-            }
-            u = S.rows(j, (t, v) => m.set(t, Math.round(v * 100) / 100));
+          localStorage.setItem("chartwerk:rpd", JSON.stringify({ d: out, at: RP.at, src: RP.src }));
+        } catch (e) {}
+      } catch (e) {
+        if (Date.now() >= OCS.block) ocBlock(65);
+        RP.err = "bitcoin-data.com: " + ((e && e.message) || "Fehler") + " · neuer Versuch ab " + new Date(OCS.block).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+      }
+    if (RP.d && (!RP.dl || Date.now() - (RP.dlAt || 0) > 24 * 36e5))
+      try {
+        const u = "https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?assets=btc&metrics=CapMrktCurUSD,SplyCur&frequency=1d&page_size=10000&start_time=2010-07-18",
+          day = (s) => Math.floor(Date.parse(String(s).slice(0, 10) + "T00:00:00Z") / 864e5),
+          errs = [];
+        let rows = null;
+        for (const pr of ["", "https://kalshi.moberlaender71.workers.dev/?url=", "https://corsproxy.io/?url=", "https://api.allorigins.win/raw?url="]) {
+          try {
+            const j = await getJSON(pr ? pr + encodeURIComponent(u) : u, 25000);
+            if (!j || !Array.isArray(j.data) || j.data.length < 1000) throw new Error("Format");
+            rows = j.data.map((q) => [day(q.time), +q.CapMrktCurUSD, +q.SplyCur]).filter((q) => q[1] > 0 && q[2] > 0);
+            break;
+          } catch (e) {
+            errs.push((pr ? "Umweg" : "direkt") + " " + (e && e.name === "AbortError" ? "Zeit" : e instanceof TypeError ? "gesperrt" : (e && e.message) || "Fehler"));
           }
-          if (m.size > 100) {
-            out = [...m.entries()].sort((a, b) => a[0] - b[0]);
-            src = S.k + (pr ? " über " + nm : "");
-            break outer;
-          }
-          throw new Error("zu wenig Daten");
-        } catch (e) {
-          const why = e && e.name === "AbortError" ? "Zeit" : e instanceof TypeError ? "gesperrt" : (e && e.message) || "Fehler";
-          errs.push([S.k, `${nm} ${why}`]);
         }
+        if (!rows) throw new Error(errs.join(", "));
+        rows.sort((a, b) => a[0] - b[0]);
+        const dl = [];
+        let cum = 0;
+        rows.forEach(([t, mc, s], i) => {
+          cum += mc;
+          const r = rpAt(t * 864e5);
+          if (r == null) return;
+          const v = r - cum / (i + 1) / s;
+          if (v > 0) dl.push([t, Math.round(v * 100) / 100]);
+        });
+        if (dl.length < 30 || dl[dl.length - 1][1] < 1000) throw new Error("unplausibel " + (dl.length ? Math.round(dl[dl.length - 1][1]) : "–"));
+        RP.dl = dl;
+        RP.dlAt = Date.now();
+        RP.noDl = false;
+        RP.dlErr = null;
+        ocSetDelta();
+        try {
+          localStorage.setItem("chartwerk:rpdl", JSON.stringify({ d: dl, at: RP.dlAt }));
+        } catch (e) {}
+      } catch (e) {
+        RP.noDl = true; // dann holt On-Chain den Delta Price als Ersatz von bitcoin-data.com
+        RP.dlErr = "Coin Metrics: " + ((e && e.message) || "Fehler");
       }
     RP.busy = false;
-    if (out) {
-      RP.d = out;
-      RP.at = Date.now();
-      RP.err = null;
-      RP.src = src;
-      try {
-        localStorage.setItem("chartwerk:rpd", JSON.stringify({ d: out, at: RP.at, src }));
-      } catch (e) {}
-      // v142: Delta Price selbst rechnen (Willy Woo): (Realized Cap − Average Cap) / Menge,
-      // Average Cap = Summe aller Tages-Marktkapitalisierungen seit Juli 2010 / Anzahl Tage
-      if (RAW.length > 1000) {
-        const R = [...new Map(RAW.map((q) => [q[0], q])).values()].sort((a, b) => a[0] - b[0]),
-          dl = [];
-        let cum = 0;
-        R.forEach(([t, c, s, mc], i) => {
-          cum += mc;
-          const v = (c - cum / (i + 1)) / s;
-          if (t >= R[0][0] + 1460 && v > 0) dl.push([t, Math.round(v * 100) / 100]);
-        });
-        if (dl.length > 100) {
-          RP.dl = dl;
-          ocSetDelta();
-          try {
-            localStorage.setItem("chartwerk:rpdl", JSON.stringify(dl));
-          } catch (e) {}
-        }
-      } else RP.noDl = true; // Ersatzquelle ohne Marktkapitalisierung: nicht ständig neu laden
-    } else RP.err = SRC.map((S) => S.k + ": " + errs.filter((q) => q[0] === S.k).map((q) => q[1]).join(", ")).join("\n");
     draw();
+  }
+  // v143: eine Reihe von bitcoin-data.com holen – nur über den zuletzt funktionierenden Weg, bei 429 Pause
+  async function bdGet(path) {
+    const relays = ["", "https://kalshi.moberlaender71.workers.dev/?url=", "https://corsproxy.io/?url=", "https://api.allorigins.win/raw?url="];
+    let route = null;
+    try {
+      route = localStorage.getItem("chartwerk:ocr");
+    } catch (e) {}
+    if (route != null && relays.includes(route)) relays.splice(0, relays.length, route);
+    const u = "https://bitcoin-data.com/v1/" + path,
+      errs = [];
+    for (const pr of relays) {
+      const ac = new AbortController(),
+        to = setTimeout(() => ac.abort(), 25000);
+      try {
+        const r = await fetch(pr ? pr + encodeURIComponent(u) : u, { cache: "no-store", signal: ac.signal });
+        if (r.status === 429) {
+          ocBlock(65);
+          throw new Error("Grenze erreicht");
+        }
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        const j = await r.json();
+        if (!Array.isArray(j)) throw new Error("Format");
+        const m = new Map();
+        j.forEach((o) => {
+          const vk = Object.keys(o).find((x) => !/^(d|unixTs|date|theDay)$/i.test(x) && isFinite(parseFloat(o[x]))),
+            v = parseFloat(o[vk]),
+            t = o.unixTs != null ? Math.floor((+o.unixTs > 1e11 ? +o.unixTs / 1000 : +o.unixTs) / 86400) : Math.floor(Date.parse(String(o.d).slice(0, 10) + "T00:00:00Z") / 864e5);
+          if (v > 0 && isFinite(t)) m.set(t, Math.round(v * 100) / 100);
+        });
+        if (m.size < 10) throw new Error("zu wenig Daten");
+        try {
+          localStorage.setItem("chartwerk:ocr", pr);
+        } catch (e) {}
+        return [...m.entries()].sort((a, b) => a[0] - b[0]);
+      } catch (e) {
+        errs.push((pr ? (pr.match(/^https?:\/\/([^./]+)/) || [, "Umweg"])[1] : "direkt") + " " + (e && e.name === "AbortError" ? "Zeit" : e instanceof TypeError ? "gesperrt" : (e && e.message) || "Fehler"));
+      } finally {
+        clearTimeout(to);
+      }
+      if (Date.now() < OCS.block) break;
+    }
+    throw new Error(errs.join(", "));
   }
   // v136: On-Chain-Linien von bitcoin-data.com (kostenlos: 8 Abrufe/Stunde, letzte 4 Jahre). Jede Linie wird höchstens
   // einmal am Tag geladen und im Browser gespeichert; der Weg, der funktioniert hat, wird gemerkt (spart Abrufe).
@@ -15316,7 +15319,7 @@ canvas {
     return d[lo][1];
   };
   function ocDraw(w, i0, i1, bot) {
-    if (!RP.d || (!RP.dl && !RP.noDl) || Date.now() - RP.at > 6 * 36e5) rpLoad(); // v142: Delta Price kommt aus den Coin-Metrics-Daten
+    if (!RP.d || (!RP.dl && !RP.noDl) || Date.now() - RP.at > 6 * 36e5 || (RP.dl && Date.now() - (RP.dlAt || 0) > 24 * 36e5)) rpLoad(); // v143: Delta Price kommt aus den Coin-Metrics-Daten
     ocLoad();
     const n = data.length,
       a = Math.max(0, i0 - 1),
@@ -15327,7 +15330,7 @@ canvas {
     OC.forEach((q, k) => {
       if (!ocOn[k]) return;
       if (!q.d) {
-        miss.push(q.nm + (q.err ? ": " + q.err : " wird geladen …"));
+        miss.push(q.nm + (q.err ? ": " + q.err : q.k === "dlt2" && RP.busy ? " wird aus Coin-Metrics-Daten gerechnet …" : " wird geladen …") + (q.k === "dlt2" && RP.dlErr ? " (" + RP.dlErr + ")" : ""));
         return;
       }
       ctx.beginPath();
@@ -15807,7 +15810,7 @@ canvas {
     return d[lo][1];
   }
   function rpDraw(w, i0, i1, bot) {
-    if (!RP.d || (!RP.dl && !RP.noDl) || Date.now() - RP.at > 6 * 36e5) rpLoad();
+    if (!RP.d || (!RP.dl && !RP.noDl) || Date.now() - RP.at > 6 * 36e5 || (RP.dl && Date.now() - (RP.dlAt || 0) > 24 * 36e5)) rpLoad();
     ctx.save();
     ctx.font = '600 11px "IBM Plex Sans",system-ui';
     ctx.textAlign = "right";
