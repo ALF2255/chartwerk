@@ -2136,7 +2136,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 139,
+  const VERSION = 140,
     VDATE = "12.12.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -15572,13 +15572,16 @@ canvas {
     if (c) {
       ctx.font = '600 11px "IBM Plex Sans",system-ui';
       ctx.textAlign = "left";
-      ctx.textBaseline = "top";
-      ctx.fillStyle = "#ba68c8";
+      ctx.textBaseline = "bottom"; // v140: unten in den Streifen, oben steht die Kauf-Stufen-Zeile
       const xl = (W < 520 ? 52 : 70) + 4;
+      const ct = `COT Spekulanten netto ${c.v >= 0 ? "+" : ""}${String(c.v).replace(".", ",")} % · Index ${c.idx} %`;
+      ctx.fillStyle = "rgba(19,23,34,.85)";
+      ctx.fillRect(xl - 4, y1 - 17, ctx.measureText(ct).width + 220, 16);
+      ctx.fillStyle = "#ba68c8";
       ctx.fillText(
         `COT Spekulanten netto ${c.v >= 0 ? "+" : ""}${String(c.v).replace(".", ",")} % · Index ${c.idx} % (${c.idx <= 10 ? "extrem pessimistisch" : c.idx >= 90 ? "extrem optimistisch" : "neutral"}) · ${new Date(c.t).toLocaleDateString("de-DE")}`,
         xl,
-        y0 + 2,
+        y1 - 2,
       );
     }
     ctx.restore();
