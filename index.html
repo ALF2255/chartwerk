@@ -2134,7 +2134,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 136,
+  const VERSION = 137,
     VDATE = "12.12.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -15144,7 +15144,7 @@ canvas {
   const OC = [
     { k: "lth", u: "lth-realized-price", nm: "LTH Realized Price", col: "#b388ff" },
     { k: "tmm", u: "true-market-mean", nm: "True Market Mean", col: "#42a5f5" },
-    { k: "dlt", u: "delta-price-usd", nm: "Delta Price", col: "#ef5350" },
+    { k: "dlt2", u: "delta-cap", div: "supply-current", nm: "Delta Price", col: "#ef5350" }, // v137: Delta Cap / Bitcoin-Menge (vorher fälschlich Tages-Kursänderung)
   ].map((q) => ({ ...q, d: null, at: 0, err: null }));
   const OCS = { busy: false, try: 0, block: 0 };
   OC.forEach((q) => {
@@ -15168,10 +15168,9 @@ canvas {
       route = localStorage.getItem("chartwerk:ocr");
     } catch (e) {}
     if (route != null && relays.includes(route)) relays.splice(relays.indexOf(route), 1), relays.unshift(route);
-    for (const q of need) {
-      const u = "https://bitcoin-data.com/v1/" + q.u,
+    const one = async (path) => {
+      const u = "https://bitcoin-data.com/v1/" + path,
         errs = [];
-      let ok = false;
       for (const pr of relays) {
         const ac = new AbortController(),
           to = setTimeout(() => ac.abort(), 25000);
@@ -15192,23 +15191,40 @@ canvas {
             if (v > 0 && isFinite(t)) m.set(t, Math.round(v * 100) / 100);
           });
           if (m.size < 10) throw new Error("zu wenig Daten");
-          q.d = [...m.entries()].sort((a, b) => a[0] - b[0]);
-          q.at = Date.now();
-          q.err = null;
           try {
-            localStorage.setItem("chartwerk:oc:" + q.k, JSON.stringify({ d: q.d, at: q.at }));
             localStorage.setItem("chartwerk:ocr", pr);
           } catch (e) {}
           if (relays[0] !== pr) relays.splice(relays.indexOf(pr), 1), relays.unshift(pr);
-          ok = true;
+          return [...m.entries()].sort((a, b) => a[0] - b[0]);
         } catch (e) {
           errs.push((pr ? (pr.match(/^https?:\/\/([^./]+)/) || [, "Umweg"])[1] : "direkt") + " " + (e && e.name === "AbortError" ? "Zeit" : e instanceof TypeError ? "gesperrt" : (e && e.message) || "Fehler"));
         } finally {
           clearTimeout(to);
         }
-        if (ok || Date.now() < OCS.block) break;
+        if (Date.now() < OCS.block) break;
       }
-      if (!ok) q.err = errs.join(", ");
+      throw new Error(errs.join(", "));
+    };
+    for (const q of need) {
+      try {
+        let d = await one(q.u);
+        if (q.div) {
+          const s = await one(q.div);
+          d = d.map(([t, v]) => [t, Math.round((v / serAt(s, t * 864e5)) * 100) / 100]).filter(([, v]) => isFinite(v) && v > 0);
+        }
+        // Plausibilität: Preis-Linien unter 1.000 $ sind sicher falsch gelesen
+        const lv = d.length ? d[d.length - 1][1] : 0;
+        if (d.length < 10 || lv < 1000) throw new Error("unplausibler Wert " + Math.round(lv));
+        q.d = d;
+        q.at = Date.now();
+        q.err = null;
+        try {
+          localStorage.setItem("chartwerk:oc:" + q.k, JSON.stringify({ d: q.d, at: q.at }));
+          localStorage.removeItem("chartwerk:oc:dlt");
+        } catch (e) {}
+      } catch (e) {
+        q.err = (e && e.message) || "Fehler";
+      }
       draw();
       if (Date.now() < OCS.block) break;
     }
