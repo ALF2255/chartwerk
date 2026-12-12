@@ -1830,6 +1830,7 @@ canvas {
   <button class="chip ic" id="hab" aria-pressed="false" title="Kerzen-Darstellung: normal → Heikin Ashi → Glatt (eigene Variante: Heikin Ashi aus geglätteten Kursen). Nur Anzeige, Marken ▲▼ beim Farbwechsel">Kerzen: normal</button>
   <button class="chip ic" id="krb" aria-pressed="false" title="Kerzen-Regel (eigene Regel für neues Kapital, getrennt von ★ Fib): grüne Heikin-Ashi- bzw. glatte Kerze = drinnen, rote = draußen. Zeigt Kauf-/Verkaufszonen und die Schwelle für den nächsten Wochenschluss. Welche Kerzen: Knopf „Kerzen“ (normal = Glatt)">Kerzen-Regel</button><button class="chip ic" id="ksb" aria-pressed="false" title="Kauf-Stufen für neues Kapital (getestet 06.12.: Bitcoin und Gold): 3 Stufen unter dem Rekordhoch je ¼ (Bitcoin −70/−77/−81 %, Gold −33/−39/−45 %), Rest und nicht erreichte Stufen bei der ersten grünen Glatt-Kerze, nachdem Stufe 1 erreicht ist">Kauf-Stufen</button>
   <button class="chip ic" id="rpb" aria-pressed="false" title="Realized Price (Durchschnitts-Einstand aller Bitcoin, On-Chain, Coin Metrics) und seine Bänder −20 / −30 / −40 %. Historisch lagen die Bärenmarkt-Tiefs grob zwischen −20 und −40 %. Nur Bitcoin.">RP-Bänder</button>
+  <button class="chip ic" id="ocb" aria-pressed="false" title="On-Chain-Linien von bitcoin-data.com (kostenlos, letzte 4 Jahre, täglich): LTH Realized Price (Einstand Langfrist-Halter), True Market Mean (Einstand aktiver Anleger), Delta Price (tiefer historischer Boden). Nur Bitcoin.">On-Chain</button><button class="chip ic" id="oc0" aria-pressed="true" title="LTH Realized Price ein/aus">LTH</button><button class="chip ic" id="oc1" aria-pressed="true" title="True Market Mean ein/aus">TMM</button><button class="chip ic" id="oc2" aria-pressed="true" title="Delta Price ein/aus">Delta</button>
   <button class="chip ic" id="bgb" aria-pressed="true" title="Farbige Hintergründe von Regel-Zonen (investiert) und Kerzen-Regel (drinnen/draußen) ein- und ausblenden">Hintergrund</button>
   <button class="chip ic" id="trb" aria-pressed="true">Trend</button>
   <button class="chip ic" id="znb" aria-pressed="true">Zonen</button>
@@ -2133,7 +2134,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 135,
+  const VERSION = 136,
     VDATE = "12.12.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -2812,6 +2813,13 @@ canvas {
   let showKS = false; // v117: Kauf-Stufen für neues Kapital (Staffel + Rest bei grüner Glatt-Kerze)
   try {
     showKS = localStorage.getItem("chartwerk:ks") === "1";
+  } catch (e) {}
+  let showOC = false, // v136: On-Chain-Linien (LTH Realized Price, True Market Mean, Delta Price)
+    ocOn = [true, true, true];
+  try {
+    showOC = localStorage.getItem("chartwerk:oc") === "1";
+    const q = JSON.parse(localStorage.getItem("chartwerk:ocon") || "null");
+    if (Array.isArray(q) && q.length === 3) ocOn = q.map(Boolean);
   } catch (e) {}
   let showRP = false; // v134: Realized-Price-Bänder (On-Chain, nur Bitcoin)
   try {
@@ -5055,6 +5063,7 @@ canvas {
     }
     if (showKR && data.length > 3) krDraw(w, i0, i1, bot);
     if (showKS && data.length > 3) ksDraw(w, i0, i1, bot);
+    if (showOC && sym.id === "BTC" && data.length > 3) ocDraw(w, i0, i1, bot);
     if (showRP && sym.id === "BTC" && data.length > 3) rpDraw(w, i0, i1, bot);
     if (HA && !showKR) {
       // Marken beim Farbwechsel (erste grüne nach roter bzw. erste rote nach grüner Kerze)
@@ -5864,6 +5873,12 @@ canvas {
     $("#krb").setAttribute("aria-pressed", showKR);
     $("#ksb").setAttribute("aria-pressed", showKS);
     $("#rpb").setAttribute("aria-pressed", showRP);
+    $("#ocb").setAttribute("aria-pressed", showOC);
+    $("#ocb").style.display = sym.id === "BTC" ? "" : "none";
+    [0, 1, 2].forEach((k) => {
+      $("#oc" + k).setAttribute("aria-pressed", ocOn[k]);
+      $("#oc" + k).style.display = showOC && sym.id === "BTC" ? "" : "none";
+    });
     $("#rpb").style.display = sym.id === "BTC" ? "" : "none";
     $("#bgb").setAttribute("aria-pressed", showBG);
     $("#swf").textContent = swMin ? `H/T: ab ${swMin} %` : "H/T: alle";
@@ -15124,6 +15139,150 @@ canvas {
     } else RP.err = SRC.map((S) => S.k + ": " + errs.filter((q) => q[0] === S.k).map((q) => q[1]).join(", ")).join("\n");
     draw();
   }
+  // v136: On-Chain-Linien von bitcoin-data.com (kostenlos: 8 Abrufe/Stunde, letzte 4 Jahre). Jede Linie wird höchstens
+  // einmal am Tag geladen und im Browser gespeichert; der Weg, der funktioniert hat, wird gemerkt (spart Abrufe).
+  const OC = [
+    { k: "lth", u: "lth-realized-price", nm: "LTH Realized Price", col: "#b388ff" },
+    { k: "tmm", u: "true-market-mean", nm: "True Market Mean", col: "#42a5f5" },
+    { k: "dlt", u: "delta-price-usd", nm: "Delta Price", col: "#ef5350" },
+  ].map((q) => ({ ...q, d: null, at: 0, err: null }));
+  const OCS = { busy: false, try: 0, block: 0 };
+  OC.forEach((q) => {
+    try {
+      const c = JSON.parse(localStorage.getItem("chartwerk:oc:" + q.k) || "null");
+      if (c && Array.isArray(c.d) && c.d.length > 10) {
+        q.d = c.d;
+        q.at = c.at || 0;
+      }
+    } catch (e) {}
+  });
+  async function ocLoad() {
+    if (OCS.busy || Date.now() - OCS.try < 5 * 60000 || Date.now() < OCS.block) return;
+    const need = OC.filter((q, k) => ocOn[k] && (!q.d || Date.now() - q.at > 24 * 36e5));
+    if (!need.length) return;
+    OCS.busy = true;
+    OCS.try = Date.now();
+    const relays = ["", "https://kalshi.moberlaender71.workers.dev/?url=", "https://corsproxy.io/?url=", "https://api.allorigins.win/raw?url="];
+    let route = null;
+    try {
+      route = localStorage.getItem("chartwerk:ocr");
+    } catch (e) {}
+    if (route != null && relays.includes(route)) relays.splice(relays.indexOf(route), 1), relays.unshift(route);
+    for (const q of need) {
+      const u = "https://bitcoin-data.com/v1/" + q.u,
+        errs = [];
+      let ok = false;
+      for (const pr of relays) {
+        const ac = new AbortController(),
+          to = setTimeout(() => ac.abort(), 25000);
+        try {
+          const r = await fetch(pr ? pr + encodeURIComponent(u) : u, { cache: "no-store", signal: ac.signal });
+          if (r.status === 429) {
+            OCS.block = Date.now() + 60 * 60000; // Gratis-Grenze erreicht: eine Stunde Pause
+            throw new Error("Grenze erreicht");
+          }
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          const j = await r.json();
+          if (!Array.isArray(j)) throw new Error("Format");
+          const m = new Map();
+          j.forEach((o) => {
+            const vk = Object.keys(o).find((x) => !/^(d|unixTs|date|theDay)$/i.test(x) && isFinite(parseFloat(o[x]))),
+              v = parseFloat(o[vk]),
+              t = o.unixTs != null ? Math.floor((+o.unixTs > 1e11 ? +o.unixTs / 1000 : +o.unixTs) / 86400) : Math.floor(Date.parse(String(o.d).slice(0, 10) + "T00:00:00Z") / 864e5);
+            if (v > 0 && isFinite(t)) m.set(t, Math.round(v * 100) / 100);
+          });
+          if (m.size < 10) throw new Error("zu wenig Daten");
+          q.d = [...m.entries()].sort((a, b) => a[0] - b[0]);
+          q.at = Date.now();
+          q.err = null;
+          try {
+            localStorage.setItem("chartwerk:oc:" + q.k, JSON.stringify({ d: q.d, at: q.at }));
+            localStorage.setItem("chartwerk:ocr", pr);
+          } catch (e) {}
+          if (relays[0] !== pr) relays.splice(relays.indexOf(pr), 1), relays.unshift(pr);
+          ok = true;
+        } catch (e) {
+          errs.push((pr ? (pr.match(/^https?:\/\/([^./]+)/) || [, "Umweg"])[1] : "direkt") + " " + (e && e.name === "AbortError" ? "Zeit" : e instanceof TypeError ? "gesperrt" : (e && e.message) || "Fehler"));
+        } finally {
+          clearTimeout(to);
+        }
+        if (ok || Date.now() < OCS.block) break;
+      }
+      if (!ok) q.err = errs.join(", ");
+      draw();
+      if (Date.now() < OCS.block) break;
+    }
+    OCS.busy = false;
+    draw();
+  }
+  const serAt = (d, t) => {
+    const k = Math.floor(t / 864e5);
+    if (!d || !d.length || k < d[0][0]) return null;
+    let lo = 0,
+      hi = d.length - 1;
+    if (k >= d[hi][0]) return d[hi][1];
+    while (lo < hi) {
+      const m = (lo + hi + 1) >> 1;
+      if (d[m][0] <= k) lo = m;
+      else hi = m - 1;
+    }
+    return d[lo][1];
+  };
+  function ocDraw(w, i0, i1, bot) {
+    ocLoad();
+    const n = data.length,
+      a = Math.max(0, i0 - 1),
+      b = Math.min(n - 1, i1 + 1),
+      shift = (showKS && KS_OK.includes(sym.id) ? 210 : 0) + (showRP ? 170 : 0),
+      miss = [];
+    ctx.save();
+    OC.forEach((q, k) => {
+      if (!ocOn[k]) return;
+      if (!q.d) {
+        miss.push(q.nm + (q.err ? ": " + q.err : " wird geladen …"));
+        return;
+      }
+      ctx.beginPath();
+      let on = false;
+      for (let i = a; i <= b; i++) {
+        const v = serAt(q.d, data[i].t);
+        if (v == null) {
+          on = false;
+          continue;
+        }
+        const yy = y(v * bdFx(data[i].t));
+        on ? ctx.lineTo(x(i), yy) : ctx.moveTo(x(i), yy);
+        on = true;
+      }
+      ctx.strokeStyle = q.col;
+      ctx.globalAlpha = 0.9;
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash(k === 2 ? [2, 4] : []);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.globalAlpha = 1;
+      const v = serAt(q.d, data[n - 1].t) * bdFx(data[n - 1].t),
+        yy = y(v);
+      if (yy < TOP || yy > bot) return;
+      ctx.font = "600 10px system-ui";
+      ctx.textAlign = "right";
+      const t = `${q.nm} · ${fmt(v)}`,
+        xx = freeR(w, yy - 4) - 10 - shift,
+        tw = ctx.measureText(t).width;
+      ctx.fillStyle = "rgba(19,23,34,.8)";
+      ctx.fillRect(xx - tw - 6, yy - 15, tw + 12, 14);
+      ctx.fillStyle = q.col;
+      ctx.fillText(t, xx, yy - 4);
+    });
+    if (miss.length) {
+      ctx.font = "10px system-ui";
+      ctx.textAlign = "right";
+      ctx.fillStyle = "#b388ff";
+      const y0 = TOP + 18;
+      miss.forEach((t, k) => ctx.fillText("On-Chain · " + t, freeR(w, y0 + k * 14) - 10, y0 + k * 14));
+    }
+    ctx.restore();
+  }
   // Realized Price an einem Zeitpunkt (ms); nach dem letzten Tag gilt der letzte Wert
   function rpAt(t) {
     const d = RP.d,
@@ -15223,13 +15382,13 @@ canvas {
         yy = bot - 44 * (1 + (showKR ? 1 : 0) + (showKS ? 1 : 0));
       ctx.font = '600 11px "IBM Plex Sans",system-ui';
       const sx = freeR(w, yy) - 10,
-        stt = `RP-Bänder: Kurs ${dd >= 0 ? "+" : "−"}${Math.abs(dd * 100).toFixed(1).replace(".", ",")} % zum Realized Price`,
+        stt = `RP-Bänder: Kurs ${dd >= 0 ? "+" : "−"}${Math.abs(dd * 100).toFixed(1).replace(".", ",")} % zum Realized Price · MVRV ${(1 + dd).toFixed(2).replace(".", ",")}`,
         sw = ctx.measureText(stt).width;
       ctx.fillStyle = "rgba(19,23,34,.85)";
       ctx.fillRect(sx - sw - 6, yy - 13, sw + 12, 18);
       ctx.fillStyle = "#f7931a";
       ctx.fillText(
-        `RP-Bänder: Kurs ${dd >= 0 ? "+" : "−"}${Math.abs(dd * 100).toFixed(1).replace(".", ",")} % zum Realized Price`,
+        stt,
         freeR(w, yy) - 10,
         yy,
       );
@@ -15798,6 +15957,24 @@ canvas {
     ui();
     draw();
   };
+  $("#ocb").onclick = () => {
+    showOC = !showOC;
+    try {
+      localStorage.setItem("chartwerk:oc", showOC ? "1" : "0");
+    } catch (e) {}
+    ui();
+    draw();
+  };
+  [0, 1, 2].forEach((k) => {
+    $("#oc" + k).onclick = () => {
+      ocOn[k] = !ocOn[k];
+      try {
+        localStorage.setItem("chartwerk:ocon", JSON.stringify(ocOn));
+      } catch (e) {}
+      ui();
+      draw();
+    };
+  });
   $("#rpb").onclick = () => {
     showRP = !showRP;
     try {
