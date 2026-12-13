@@ -1956,6 +1956,7 @@ canvas {
   <h2 id="fph">Fibonacci</h2>
   <div class="tplrow"><select id="tpl-fib" aria-label="Vorlage laden"><option value="">Vorlage laden …</option></select><button class="chip" id="tpld-fib">Löschen</button></div>
   <div class="tplrow"><input id="tpln-fib" maxlength="30" autocomplete="off" placeholder="Name für neue Vorlage"><button class="chip" id="tpls-fib">Speichern</button></div>
+  <div class="prow" style="margin:0 0 8px"><button class="chip" id="fapm" title="Diese Einstellungen auf alle Fib-Zeichnungen in diesem Markt übernehmen (gesperrte bleiben)">Auf alle Fibs hier</button><button class="chip" id="fapa" title="Diese Einstellungen auf alle Fib-Zeichnungen in allen Märkten und Layouts übernehmen und als Standard für neue Fibs setzen (gesperrte bleiben)">Auf alle Fibs überall</button></div>
   <div class="prow" style="margin:0 0 8px"><button class="chip" id="fall">Alle an</button><button class="chip" id="fbase">Nur 0 bis 1</button><button class="chip" id="fext">Mit Ausdehnungen</button></div>
   <div class="fgrid" id="flv"></div>
   <div class="opts">
@@ -2154,7 +2155,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 150,
+  const VERSION = 151,
     VDATE = "12.12.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -12792,6 +12793,71 @@ canvas {
     };
   });
   ["#fibset"].forEach((id) => $(id).addEventListener("click", () => Object.keys(TPL).forEach(tplFill)));
+  // v151: Fib-Einstellungen auf alle Fibs übernehmen – hier oder in allen Märkten/Layouts; zweimal tippen zur Sicherheit
+  const fibAll = (everywhere) => {
+    const src = JSON.parse(JSON.stringify(fo(ftarget()))),
+      mk = () => Object.assign(JSON.parse(JSON.stringify(FIBDEF)), JSON.parse(JSON.stringify(src))),
+      now = Date.now();
+    let n = 0,
+      skip = 0;
+    const touch = (arr) =>
+      arr.forEach((d) => {
+        if (!d || d.k !== "fib") return;
+        if (d.lk || lockAll) return skip++;
+        d.o = mk();
+        d.m = now;
+        n++;
+      });
+    undo.push(snap());
+    touch(drawings);
+    save();
+    if (everywhere) {
+      const cur = key(),
+        ids = new Set(SYMS.map((s) => s.id));
+      for (const k of Object.keys(localStorage)) {
+        // Schlüssel vorher einsammeln – neue Einträge beim Schreiben würden die Reihenfolge verschieben
+        if (!k || k === cur || !k.startsWith("chartwerk:")) continue;
+        const e = k.slice(10);
+        if (!ids.has(e.split("@")[0])) continue;
+        try {
+          const a = JSON.parse(localStorage.getItem(k) || "[]");
+          if (!Array.isArray(a)) continue;
+          const b = n;
+          touch(a);
+          if (n > b) {
+            localStorage.setItem(k, JSON.stringify(a));
+            localStorage.setItem("chartwerk:u:" + e, now);
+          }
+        } catch (x) {}
+      }
+      Object.keys(fib).forEach((q) => delete fib[q]);
+      Object.assign(fib, mk());
+      lsSet("chartwerk:fib", JSON.stringify(fib));
+    }
+    ui();
+    draw();
+    fibUI();
+    toast(`${n} Fib${n === 1 ? "" : "s"} ${everywhere ? "in allen Märkten" : "in diesem Markt"} umgestellt${skip ? ` · ${skip} gesperrte unverändert` : ""}${everywhere ? " · auch Standard für neue" : ""}`);
+  };
+  [
+    ["#fapm", false],
+    ["#fapa", true],
+  ].forEach(([q, ev]) => {
+    let armed = 0;
+    const b = $(q),
+      t0 = b.textContent;
+    b.onclick = () => {
+      if (Date.now() - armed > 3000) {
+        armed = Date.now();
+        b.textContent = "Sicher? Nochmal tippen";
+        setTimeout(() => (b.textContent = t0), 3000);
+        return;
+      }
+      armed = 0;
+      b.textContent = t0;
+      fibAll(ev);
+    };
+  });
   $("#fall").onclick = () =>
     setOpt((o) => {
       o.lv = lvList(o).map((l) => ({ ...l, on: +l.v >= 0 ? 1 : 0 }));
