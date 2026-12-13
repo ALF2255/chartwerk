@@ -2155,7 +2155,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 151,
+  const VERSION = 152,
     VDATE = "12.12.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -2314,6 +2314,7 @@ canvas {
     tool = "cursor",
     color = COLORS[0],
     drawings = [],
+    known = null, // v152: Zeichnungs-IDs, die dieses Gerät für den aktuellen Markt kennt
     sel = -1,
     undo = [],
     showMA = true,
@@ -5828,6 +5829,14 @@ canvas {
         if (!q || dStrip(q) !== dStrip(d)) d.m = now;
         pm.delete(d.id);
       });
+      // v152: Zeichnungen, die der Abgleich im Hintergrund dazugeschrieben hat und die dieses Gerät noch nie geladen hat,
+      // sind nicht gelöscht – behalten statt als Löschung an alle Geräte zu schicken
+      if (known)
+        [...pm.values()].forEach((d) => {
+          if (known.has(d.id)) return;
+          pm.delete(d.id);
+          drawings.push(d);
+        });
       if (pm.size) {
         const x = mergeTombs(
           tombs(e),
@@ -5837,6 +5846,7 @@ canvas {
       }
       localStorage.setItem(key(), snap());
       localStorage.setItem("chartwerk:u:" + e, now);
+      known = new Set(drawings.map((d) => d.id));
     } catch (e) {}
     queueSync();
   }
@@ -5846,6 +5856,7 @@ canvas {
     } catch (e) {
       drawings = [];
     }
+    known = new Set(withIds(drawings).map((d) => d.id));
   }
   function toast(s) {
     const t = $("#toast");
@@ -14570,6 +14581,121 @@ canvas {
       localStorage.setItem("chartwerk:us", rs.u || 0);
     } catch (e) {}
   }
+  // v152: Einstellungen je Feld mit eigener Zeit. Vorher gewann das ganze Paket des neueren Geräts – eine Kleinigkeit
+  // am PC überschrieb so z. B. die Zickzack-Farbe vom Tablet.
+  const stH = (s) => {
+    let x = 2166136261;
+    for (let i = 0; i < s.length; i++) {
+      x ^= s.charCodeAt(i);
+      x = Math.imul(x, 16777619);
+    }
+    return (x >>> 0).toString(36);
+  };
+  const stFields = () => ["fib", "magnet", "lockAll", "zz", "tpl.fib", "tpl.chan", "tpl.fan"].concat(syncKeys().map((k) => "ind." + k));
+  function stGet(f) {
+    if (f === "fib") return JSON.stringify(fib);
+    if (f === "magnet") return String(magnet);
+    if (f === "lockAll") return lockAll ? "1" : "0";
+    if (f === "zz") return JSON.stringify(zzo);
+    if (f.startsWith("tpl.")) return JSON.stringify(tplGet(f.slice(4)));
+    if (f.startsWith("ind.")) return lsGet("chartwerk:" + f.slice(4));
+    return null;
+  }
+  function stRemote(rs, f) {
+    if (!rs) return undefined;
+    if (f === "fib") return rs.fib;
+    if (f === "magnet") return rs.magnet;
+    if (f === "lockAll") return rs.lockAll;
+    if (f === "zz") return rs.zz;
+    if (f.startsWith("tpl.")) return rs.tpl ? rs.tpl[f.slice(4)] : undefined;
+    if (f.startsWith("ind.")) return rs.ind ? rs.ind[f.slice(4)] : undefined;
+  }
+  // lokale Zeiten je Feld: geändert seit dem letzten Abgleich → jetzt; neue Grundeinstellungen (Version) gelten als alt
+  function stTimes() {
+    let H = null,
+      T = {};
+    try {
+      H = JSON.parse(localStorage.getItem("chartwerk:sth") || "null");
+      T = JSON.parse(localStorage.getItem("chartwerk:stt") || "{}") || {};
+    } catch (e) {}
+    const first = !H,
+      base = +lsGet("chartwerk:us") || 0,
+      now = Date.now();
+    H = H || {};
+    stFields().forEach((f) => {
+      const v = stGet(f);
+      if (v == null) return;
+      const x = stH(v);
+      if (first) (H[f] = x), (T[f] = T[f] || base);
+      // Anzeige-Schalter werden erst beim ersten Umschalten gespeichert → neu aufgetaucht = gerade geändert
+      else if (!(f in H)) (H[f] = x), (T[f] = f.startsWith("ind.") ? now : T[f] || 0);
+      else if (H[f] !== x) (H[f] = x), (T[f] = now);
+    });
+    return { H, T };
+  }
+  function stSave(H, T) {
+    try {
+      localStorage.setItem("chartwerk:sth", JSON.stringify(H));
+      localStorage.setItem("chartwerk:stt", JSON.stringify(T));
+    } catch (e) {}
+  }
+  function mergeSettings(rs) {
+    const { H, T } = stTimes();
+    let push = !rs || !rs.t,
+      reload = false;
+    stFields().forEach((f) => {
+      const lt = T[f] || 0,
+        rt = rs ? (rs.t && rs.t[f] != null ? +rs.t[f] : +rs.u || 0) : 0,
+        rv = stRemote(rs, f);
+      if (rv !== undefined && rt > lt) {
+        if (stApply(f, rv)) reload = true;
+        T[f] = rt;
+        const v = stGet(f);
+        if (v != null) H[f] = stH(v);
+      } else if (lt > rt || (rv === undefined && stGet(f) != null)) push = true;
+    });
+    stSave(H, T);
+    const S = localState().settings,
+      u = Math.max(0, ...Object.values(T).map((x) => +x || 0));
+    S.t = T;
+    S.u = u;
+    try {
+      localStorage.setItem("chartwerk:us", u);
+      localStorage.setItem("chartwerk:indh", JSON.stringify(indSnap()));
+    } catch (e) {}
+    if (reload) {
+      try {
+        toast("Einstellungen vom anderen Gerät übernommen");
+      } catch (e) {}
+      setTimeout(() => location.reload(), 900);
+    }
+    return { S, push };
+  }
+  // ein Feld vom anderen Gerät übernehmen; true = Seite neu laden (Anzeigen/Indikatoren)
+  function stApply(f, v) {
+    try {
+      if (f === "fib" && v && Array.isArray(v.on)) {
+        fib = Object.assign(JSON.parse(JSON.stringify(FIBDEF)), v);
+        localStorage.setItem("chartwerk:fib", JSON.stringify(fib));
+      } else if (f === "magnet" && [0, 1, 2].includes(v)) {
+        magnet = v;
+        localStorage.setItem("chartwerk:mag", magnet);
+      } else if (f === "lockAll") {
+        lockAll = !!v && v !== "0";
+        localStorage.setItem("chartwerk:lockall", lockAll ? "1" : "0");
+      } else if (f === "zz" && v && isFinite(v.dev)) {
+        zzo = Object.assign(JSON.parse(JSON.stringify(ZZDEF)), v);
+        localStorage.setItem("chartwerk:zz", JSON.stringify(zzo));
+        zz = calcZZ();
+      } else if (f.startsWith("tpl.") && Array.isArray(v)) {
+        localStorage.setItem("chartwerk:tpl:" + f.slice(4), JSON.stringify(v));
+      } else if (f.startsWith("ind.") && typeof v === "string" && localStorage.getItem("chartwerk:" + f.slice(4)) !== v) {
+        localStorage.setItem("chartwerk:" + f.slice(4), v);
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  }
   async function sync() {
     if (!ghTok) return;
     if (Date.now() < ghPause) {
@@ -14583,14 +14709,6 @@ canvas {
     }
     syncing = true;
     syncErr = "";
-    // lokal geänderte Indikator-/Strategie-Einstellungen erkennen → als neueste Einstellungen hochladen
-    try {
-      const h = JSON.stringify(indSnap());
-      if (h !== localStorage.getItem("chartwerk:indh")) {
-        localStorage.setItem("chartwerk:indh", h);
-        localStorage.setItem("chartwerk:us", Date.now());
-      }
-    } catch (e) {}
     syncUI();
     try {
       const ids = await findGists();
@@ -14680,12 +14798,10 @@ canvas {
           if (!r || l.u > (r.u || 0)) push = true;
         }
       });
-      let S = L.settings;
-      const rs = R && R.settings;
-      if (rs && (rs.u || 0) > S.u) {
-        applySettings(rs);
-        S = rs;
-      } else if (!rs || S.u > (rs.u || 0)) push = true;
+      // v152: Einstellungen je Feld abgleichen (Zickzack, Fib-Standard, Vorlagen, jede Anzeige einzeln) statt als ganzes Paket
+      const sm = mergeSettings(R && R.settings);
+      const S = sm.S;
+      if (sm.push) push = true;
       if (push)
         await gh("/gists/" + gistId, {
           method: "PATCH",
