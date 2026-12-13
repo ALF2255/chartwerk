@@ -351,3 +351,12 @@ des neuesten sichtbaren Parallelkanals; ohne Kanal der Langfrist-Trend aus dem l
 Bei „beides“ steht vorne neutral, hinten mit Trend (z. B. 1W 32/41 %). Ohne ausgewählte Fahne gilt die Einstellung für neue Fahnen.
 Dasselbe gibt es bei den Fibonacci-Wahrscheinlichkeiten: Fibonacci-Einstellungen → „Rechnung“ (gleicher Trend wie bei der Preisfahne).
 - v133: Kauf-Stufen nur noch bei Bitcoin und Gold (getestet); bei anderen Märkten (z. B. Silber: −68 % in 2026, Daten erst ab 2026) Hinweis statt falscher Stufen
+
+## Test Fib + FVG (v150)
+
+Im Fenster „Nachfrage“ die Knöpfe „Fib + FVG 4 Std“ und „Fib + FVG Tag“: prüft die Strategie aus einem Instagram-Reel
+(Fibonacci-Zone plus Fair Value Gap) über rund 54 Coins und Gold. Regeln: Impuls vom letzten Wendepunkt-Tief zum neuen
+Wendepunkt-Hoch (je 5 Kerzen davor und danach, mindestens 4 × ATR); im Impuls eine Fair Value Gap (Tief der dritten Kerze
+über dem Hoch der ersten), die in der Zone 0,618–0,786 (vom Hoch gemessen) liegt. Kauf mit Limit an der Oberkante der
+Überlappung, Stopp bei 0,85, Ziel altes Hoch (Variante: 1,272). Vergleich „nur Fib 0,618 ohne FVG“ und Zufall (dieselben
+Abstände zu zufälligen Zeitpunkten). t je Woche gemittelt, Urteil ab t ≥ 2,5. Nur Test, keine Anzeige im Chart.
