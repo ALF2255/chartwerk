@@ -2154,7 +2154,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 148,
+  const VERSION = 149,
     VDATE = "12.12.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -15451,14 +15451,22 @@ canvas {
     } catch (e) {}
     let blob = null;
     try {
-      blob = await new Promise((r) => cv.toBlob(r, "image/png"));
+      // v149: Hintergrund mitmalen – sonst ist das Bild durchsichtig und erscheint in anderen Apps weiß
+      const c2 = document.createElement("canvas");
+      c2.width = cv.width;
+      c2.height = cv.height;
+      const g = c2.getContext("2d");
+      g.fillStyle = getComputedStyle(cv).backgroundColor !== "rgba(0, 0, 0, 0)" ? getComputedStyle(cv).backgroundColor : getComputedStyle(document.body).getPropertyValue("--bg").trim() || "#0b0e13";
+      g.fillRect(0, 0, c2.width, c2.height);
+      g.drawImage(cv, 0, 0);
+      blob = await new Promise((r) => c2.toBlob(r, "image/png"));
     } catch (e) {}
     const name = `chartwerk-${sym.id}-${new Date().toISOString().slice(0, 16).replace(/[-:T]/g, "")}.png`;
     try {
       const file = blob ? new File([blob], name, { type: "image/png" }) : null;
       if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
         await navigator.share({ files: [file], text: txt, title: "Chartwerk " + sym.pair });
-        toast(copied ? "Geteilt – die Zahlen sind auch kopiert, falls die App nur das Bild übernimmt" : "Geteilt");
+        toast(copied ? "Geteilt – die Zahlen liegen in der Zwischenablage: in Claude lange tippen → Einfügen" : "Geteilt");
         return;
       }
       if (navigator.share) {
