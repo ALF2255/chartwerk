@@ -1554,6 +1554,7 @@ canvas {
   text-transform: uppercase;
 }
 /* v73: selten genutzte Anzeigen und Tests stecken unter „Weitere ▾“ */
+.bar:not(.more) .ic.cz, /* v146: kompakt – ausgeschaltete Knöpfe nur bei „Alle“ */
 .bar:not(.more) .ic.mv {
   display: none !important;
 }
@@ -2136,7 +2137,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 145,
+  const VERSION = 146,
     VDATE = "12.12.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -13395,7 +13396,7 @@ canvas {
   (function moreMenu() {
     // v109 aufgeräumt: vorne bleiben ★ Fib, MACD-Kauf, MA 200 T, Zickzack, Liquidationen, Zyklus, Kerzen, Kerzen-Regel, Trend, Zonen,
     // Regel-Zonen, Tage H/T, Nachfrage, Szenarien, Hoch/Tief-Wetten, Spot, Gaps – alles andere unter „Weitere“ (nichts gelöscht)
-    const MV = ["ma", "ma1b", "emb", "ems", "pgb", "pgtb", "rsib", "mcb", "mcf", "msb", "msf", "msx", "dvb", "dvs", "pib", "hrb", "mwb", "kxb", "fxb", "spc", "amb", "cmpb", "spm", "sps", "spq", "spz", "spsl", "spx", "spnb", "spf"],
+    const MV = ["oc0", "oc1", "oc2", "ma", "ma1b", "emb", "ems", "pgb", "pgtb", "rsib", "mcb", "mcf", "msb", "msf", "msx", "dvb", "dvs", "pib", "hrb", "mwb", "kxb", "fxb", "spc", "amb", "cmpb", "spm", "sps", "spq", "spz", "spsl", "spx", "spnb", "spf"],
       bar = $(".bar"),
       btn = $("#moreb");
     MV.forEach((id) => {
@@ -13406,14 +13407,25 @@ canvas {
     try {
       on = localStorage.getItem("chartwerk:more") === "1";
     } catch (e) {}
+    // v146: Kompakt – zugeklappt zeigt die Leiste nur eingeschaltete Anzeigen; „Alle ▾“ klappt alles auf
+    const offN = () => {
+      let k = 0;
+      bar.querySelectorAll(".chip.ic[aria-pressed]").forEach((c) => {
+        const z = c.getAttribute("aria-pressed") === "false";
+        c.classList.toggle("cz", z);
+        if (z && !c.classList.contains("mv") && c.style.display !== "none") k++;
+      });
+      return k;
+    };
     const upd = () => {
       bar.classList.toggle("more", on);
+      const k = offN();
       btn.setAttribute("aria-expanded", on);
       const n = MV.filter((id) => {
         const c = $("#" + id);
         return c && c.style.display !== "none" && c.getAttribute("aria-pressed") === "true";
       }).length;
-      btn.innerHTML = on ? "Weniger ▴" : "Weitere ▾" + (n ? `<b>${n} an</b>` : "");
+      btn.innerHTML = on ? "Weniger ▴" : `Alle ▾${n ? `<b>${n} an</b>` : ""}${k ? ` <small style="opacity:.6">+${k} aus</small>` : ""}`;
     };
     btn.onclick = () => {
       on = !on;
