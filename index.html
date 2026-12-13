@@ -1880,6 +1880,7 @@ canvas {
   <button class="chip ic" id="dvs" title="Divergenzen aus RSI oder MACD" style="padding:0 10px">Div: RSI</button>
   <button class="chip ic" id="cmpb" title="Aktuelle Einstellung (MACD-Signale, Divergenzen) für alle Märkte durchrechnen" style="padding:0 10px">Vergleich alle Märkte</button>
   <button class="chip ic" id="gpb" aria-pressed="false" title="Kurslücken übers Wochenende (wie an der Börse): offene Lücken als Zonen und wie oft sie geschlossen werden">Gaps</button>
+  <button class="chip" id="askb" title="Frag Claude: Chart als Bild und alle Zahlen (Kurs, Boden-Check, Kauf-Stufen, On-Chain, Prognose) über das Teilen-Menü an die Claude-App – die Zahlen landen zusätzlich in der Zwischenablage" style="color:#e8a87c">✦ Frag Claude</button>
   <button class="chip" id="moreb" aria-expanded="false" title="Selten genutzte Anzeigen und Tests ein- oder ausblenden">Weitere ▾</button>
   <button class="chip" id="fit" title="Ansicht zurücksetzen (Taste R)">↺ Ansicht</button></div>
  </div>
@@ -2153,7 +2154,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 147,
+  const VERSION = 148,
     VDATE = "12.12.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -15398,6 +15399,89 @@ canvas {
     }
     ctx.restore();
   }
+  // v148: „Frag Claude“ – Chart als Bild plus alle Zahlen als Text über das Teilen-Menü an die Claude-App (kostenlos, eigenes Abo)
+  let lastBC = null;
+  function askText() {
+    const n = data.length,
+      b = data[n - 1],
+      now = Date.now(),
+      fx = bdFx(now),
+      tfN = ($("#tfs [aria-pressed='true']") || {}).textContent || "",
+      L = [];
+    const f = (v) => (v == null || !isFinite(v) ? "–" : fmt(v));
+    L.push(`Chartwerk v${VERSION} · ${sym.pair} · ${tfN.trim()} · ${new Date().toLocaleString("de-DE")}`);
+    L.push(`Kurs ${f(b.c)} · letzte Kerze O ${f(b.o)} H ${f(b.h)} L ${f(b.l)} C ${f(b.c)}`);
+    const WD = ksWeek();
+    if (WD && WD.length > 10) {
+      let a = 0;
+      WD.forEach((q, i) => q.c > WD[a].c && (a = i));
+      const top = WD[a].c,
+        LV = sym.m ? [-0.33, -0.39, -0.45] : [-0.7, -0.77, -0.81];
+      L.push(`Rekord-Wochenschluss ${f(top)} (jetzt ${((b.c / top - 1) * 100).toFixed(1).replace(".", ",").replace("-", "−")} %) · Kauf-Stufen ${LV.map((p, i) => `${i + 1}: ${f(top * (1 + p))} (${Math.round(p * 100)} %)`).join(" · ")}`);
+      const S = w2Ser();
+      if (S) L.push(`200-Wochen-Linie ${f(S[S.length - 1][1])} (−10 %: ${f(S[S.length - 1][1] * 0.9)}, −20 %: ${f(S[S.length - 1][1] * 0.8)})`);
+    }
+    if (sym.id === "BTC") {
+      const rp = rpAt(now);
+      if (rp != null) L.push(`Realized Price ${f(rp * fx)} · MVRV ${(b.c / (rp * fx)).toFixed(2).replace(".", ",")} · RP −20 %: ${f(rp * 0.8 * fx)} · −30 %: ${f(rp * 0.7 * fx)} · −40 %: ${f(rp * 0.6 * fx)}`);
+      const oc = OC.map((q) => [q.nm, serAt(q.d, now)]).filter((q) => q[1] != null);
+      if (oc.length) L.push(oc.map(([nm, v]) => `${nm} ${f(v * fx)}`).join(" · "));
+    }
+    if (sym.id === "XAU") {
+      if (GV.d) L.push(`VWAP (PAXG) ab ${new Date(GV.anc).toLocaleDateString("de-DE")}: ${f(GV.d[GV.d.length - 1][1] * fx)}`);
+      const c = coIdx();
+      if (c) L.push(`COT Managed Money netto ${c.v} % des OI · COT-Index ${c.idx} % (Bericht ${new Date(c.t).toLocaleDateString("de-DE")})`);
+    }
+    if (lastBC && showBC) L.push("Boden-Check:", ...lastBC.map((q) => "  " + q[0].replace(/^▶\s*/, "→ ").trim()));
+    const pg = $("#pg");
+    if (pg && !pg.hidden) L.push("Prognose: " + pg.innerText.replace(/\s+/g, " ").replace(/^Prognose\s*/, "").split("Backtest:")[0].trim().slice(0, 400));
+    const lg = $("#legend");
+    if (lg) L.push("Legende: " + lg.innerText.replace(/\s+/g, " ").trim().slice(0, 900));
+    const onN = [...document.querySelectorAll(".bar .chip.ic[aria-pressed='true']")].filter((c) => c.style.display !== "none").map((c) => c.textContent.trim());
+    if (onN.length) L.push("Eingeschaltet: " + onN.join(", "));
+    L.push("", "Frage: ");
+    return L.join("\n");
+  }
+  async function askClaude() {
+    const txt = askText();
+    let copied = false;
+    try {
+      await navigator.clipboard.writeText(txt);
+      copied = true;
+    } catch (e) {}
+    let blob = null;
+    try {
+      blob = await new Promise((r) => cv.toBlob(r, "image/png"));
+    } catch (e) {}
+    const name = `chartwerk-${sym.id}-${new Date().toISOString().slice(0, 16).replace(/[-:T]/g, "")}.png`;
+    try {
+      const file = blob ? new File([blob], name, { type: "image/png" }) : null;
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], text: txt, title: "Chartwerk " + sym.pair });
+        toast(copied ? "Geteilt – die Zahlen sind auch kopiert, falls die App nur das Bild übernimmt" : "Geteilt");
+        return;
+      }
+      if (navigator.share) {
+        await navigator.share({ text: txt, title: "Chartwerk " + sym.pair });
+        toast("Text geteilt");
+        return;
+      }
+    } catch (e) {
+      if (e && e.name === "AbortError") {
+        toast(copied ? "Abgebrochen – die Zahlen liegen in der Zwischenablage" : "Abgebrochen");
+        return;
+      }
+    }
+    if (blob) {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      document.body.append(a);
+      a.click();
+      setTimeout(() => (URL.revokeObjectURL(a.href), a.remove()), 1000);
+    }
+    toast(copied ? "Bild gespeichert, Zahlen kopiert – beides in Claude einfügen" : "Bild gespeichert");
+  }
   // v139: Werte-Reihe [[ms, wert], ...] am Zeitpunkt t (letzter Wert davor)
   function tsAt(a, t) {
     if (!a || !a.length || t < a[0][0]) return null;
@@ -15774,6 +15858,7 @@ canvas {
     bcBox(w, bot, L);
   }
   function bcBox(w, bot, L) {
+    lastBC = L;
     ctx.save();
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
@@ -16506,6 +16591,7 @@ canvas {
       draw();
     };
   });
+  $("#askb").onclick = () => askClaude();
   $("#bcb").onclick = () => {
     showBC = !showBC;
     try {
