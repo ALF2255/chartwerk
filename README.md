@@ -370,3 +370,12 @@ geprüft: kein Vorteil gegen Zufall, Volumenfilter t ≈ −0,5. Knöpfe und Cod
 
 SuperTrend 10 / 3 und 10 / 2 im Tages- und Wochenchart gegen Halten, MACD-Kauf und ★ Fib geprüft: kein Vorteil
 (gegen MACD-Kauf schlechter, gegen Halten nicht belegt). Knöpfe und Code in v156 entfernt (Git-Verlauf, Commit bf8e2ae).
+
+## Test Fib-Rücksetzer (v157)
+
+Im Fenster „Nachfrage“ die Knöpfe „Fib-Rücksetzer 4 Std / Tag / Woche“: prüft die Beobachtung, dass nach einem Anstieg
+(Fib vom Tief = 0 zum Hoch = 1) die 0,5 angelaufen wird und hält; bricht sie, geht ein starker Trend (höheres Tief) bis
+0,236, ein schwacher bis 0. Teil 1: Wo enden die Rücksetzer (stark/schwach)? Teil 2: Häufen sich Wendepunkte genau an
+0,5 / 0,236 / 0 (±0,03) gegenüber der Nachbarschaft (±0,12)? Teil 3: Kauf mit Limit an der Marke, Ziel altes Hoch, gegen
+Zufall (dieselbe Fib-Form zu zufälligen Zeitpunkten, gleiche Limit-Regeln). Bei Zufallskursen wird die 0,5 vor einem neuen
+Hoch in rund zwei Dritteln der Fälle angelaufen. Nur Test, keine Anzeige im Chart.
