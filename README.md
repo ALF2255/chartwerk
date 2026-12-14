@@ -365,3 +365,10 @@ Abstände zu zufälligen Zeitpunkten). t je Woche gemittelt, Urteil ab t ≥ 2,5
 
 Volumen-Ausbruch aus einem X-Post (Volumen ≥ 2,5 × Ø, BTC-Filter, Stopp auf Einstieg; Long und Short, 1 Std und 4 Std, 54 Coins)
 geprüft: kein Vorteil gegen Zufall, Volumenfilter t ≈ −0,5. Knöpfe und Code in v154 entfernt (Git-Verlauf, Commit babbcdd).
+
+## Test SuperTrend (v155)
+
+Im Fenster „Nachfrage“ die Knöpfe „SuperTrend Tag“ und „SuperTrend Woche“: drinnen bei grünem, draußen bei rotem
+SuperTrend (10 / 3 Standard und 10 / 2 enger, ATR wie bei TradingView), Entscheid zum Kerzenschluss, nur Käufe, 0,1 %
+Gebühr je Seite, rund 54 Coins und Gold. Vergleich gegen Halten, gegen MACD-Kauf (MACD-Linie über 0) und im Wochenchart
+gegen die ★ Fib-Regel; t je Woche über die Märkte gemittelt, Urteil ab t ≥ 2,5. Nur Test, keine Anzeige im Chart.
