@@ -360,3 +360,13 @@ Wendepunkt-Hoch (je 5 Kerzen davor und danach, mindestens 4 × ATR); im Impuls e
 über dem Hoch der ersten), die in der Zone 0,618–0,786 (vom Hoch gemessen) liegt. Kauf mit Limit an der Oberkante der
 Überlappung, Stopp bei 0,85, Ziel altes Hoch (Variante: 1,272). Vergleich „nur Fib 0,618 ohne FVG“ und Zufall (dieselben
 Abstände zu zufälligen Zeitpunkten). t je Woche gemittelt, Urteil ab t ≥ 2,5. Nur Test, keine Anzeige im Chart.
+
+## Test Volumen-Ausbruch (v153)
+
+Im Fenster „Nachfrage“ die Knöpfe „Volumen-Ausbruch 1 Std“ und „Volumen-Ausbruch 4 Std“: prüft die Strategie aus einem
+X-Post (Grok-Bot) über rund 54 Coins, Long und Short. Regeln: Kerzenschluss über dem Hoch bzw. unter dem Tief der 4 Kerzen
+davor, Volumen mindestens 2,5 × Durchschnitt der 20 Kerzen davor, die gleichzeitige BTC-Kerze läuft nicht gegen den Trade.
+Stopp 1 × ATR 14, Ziel 2 × ATR, nach +0,5 R Stopp auf den Einstieg, spätestens nach 48 Kerzen raus. Varianten ohne
+Volumenfilter, ohne BTC-Filter und ohne Stopp auf Einstieg; Vergleich mit Zufall (gleiche Richtung, Abstände und
+Stopp-Regel). „Was bringt jeder Baustein?“ vergleicht den Vorsprung gegen Zufall mit und ohne Baustein. Gold fehlt (kein
+Volumen), 15-Minuten-Kerzen gibt es nicht. t je Woche gemittelt, Urteil ab t ≥ 2,5. Nur Test, keine Anzeige im Chart.
