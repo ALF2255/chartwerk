@@ -379,3 +379,10 @@ Im Fenster „Nachfrage“ die Knöpfe „Fib-Rücksetzer 4 Std / Tag / Woche“
 0,5 / 0,236 / 0 (±0,03) gegenüber der Nachbarschaft (±0,12)? Teil 3: Kauf mit Limit an der Marke, Ziel altes Hoch, gegen
 Zufall (dieselbe Fib-Form zu zufälligen Zeitpunkten, gleiche Limit-Regeln). Bei Zufallskursen wird die 0,5 vor einem neuen
 Hoch in rund zwei Dritteln der Fälle angelaufen. Nur Test, keine Anzeige im Chart.
+
+## Test 0,786 überwunden (v158)
+
+Im Fenster „Nachfrage“ die Knöpfe „0,786 überwunden 4 Std“, „0,786 Tag“ und „0,786 Woche“: Signal = zwei Kerzenschlüsse
+in Folge über der 0,786, Kauf zum Schluss, Ziel altes Hoch. A nach einem Fall (Fib Hoch = 0 → Tief = 1, Stopp altes Tief),
+B nach einem Anstieg (Fib Tief = 0 → Hoch = 1, erst Schluss unter der Linie, dann zwei darüber; Stopp Tief des
+Rücksetzers). Vergleich mit 0,618, 0,5 und Zufall (Kauf zu zufälligen Kerzen, gleiche Abstände). Nur Test.
