@@ -2155,7 +2155,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 162,
+  const VERSION = 163,
     VDATE = "14.12.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -12571,10 +12571,14 @@ canvas {
     );
   };
   const ftarget = () => (sel >= 0 && !hidden && drawings[sel].k === "fib" ? drawings[sel] : null);
-  function fibUI() {
+  function fibUI(force) {
     const d = ftarget(),
       o = fo(d);
     $("#fph").textContent = d ? "Fibonacci · ausgewählte Zeichnung" : "Fibonacci · Standard für neue";
+    // v163: Tippt der Nutzer gerade einen Levelwert, die Liste nicht neu aufbauen – sonst verschwindet das Feld
+    // samt Tastatur (z. B. bei jedem Nachladen der Liquidationen, das ui() aufruft)
+    const ae = document.activeElement;
+    if (!force && ae && ae.classList && ae.classList.contains("lvv") && $("#flv").contains(ae)) return;
     $("#flv").innerHTML =
       lvList(o)
         .map(
@@ -12843,7 +12847,7 @@ canvas {
       const v = parseFloat(String(t.value).replace(",", "."));
       if (!isFinite(v) || v < -10 || v > 20) {
         toast("Bitte eine Zahl zwischen −10 und 20 eingeben");
-        fibUI();
+        fibUI(true);
         return;
       }
       setOpt((o) => {
@@ -12853,6 +12857,9 @@ canvas {
       });
     }
   };
+  $("#flv").addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && e.target.classList.contains("lvv")) e.target.blur(); // löst „change“ aus
+  });
   $("#flv").addEventListener("click", (e) => {
     const x = e.target.closest("[data-x]");
     if (x) {
@@ -12869,6 +12876,15 @@ canvas {
         const mx = Math.max(1, ...o.lv.map((l) => +l.v));
         o.lv.push({ v: Math.round((mx + 0.5) * 1000) / 1000, c: "#9aa0ab", on: 1 });
       });
+      // v163: neues Level gleich zum Eintippen öffnen
+      const all = $("#flv").querySelectorAll(".lvv"),
+        nw = all[all.length - 1];
+      if (nw) {
+        nw.focus();
+        try {
+          nw.select();
+        } catch (er) {}
+      }
     }
   });
   const tplGet = (k) => {
