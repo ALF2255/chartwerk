@@ -371,18 +371,8 @@ geprüft: kein Vorteil gegen Zufall, Volumenfilter t ≈ −0,5. Knöpfe und Cod
 SuperTrend 10 / 3 und 10 / 2 im Tages- und Wochenchart gegen Halten, MACD-Kauf und ★ Fib geprüft: kein Vorteil
 (gegen MACD-Kauf schlechter, gegen Halten nicht belegt). Knöpfe und Code in v156 entfernt (Git-Verlauf, Commit bf8e2ae).
 
-## Test Fib-Rücksetzer (v157)
+## Tests Fib-Rücksetzer (v157) und 0,786 überwunden (v158), in v159 wieder entfernt
 
-Im Fenster „Nachfrage“ die Knöpfe „Fib-Rücksetzer 4 Std / Tag / Woche“: prüft die Beobachtung, dass nach einem Anstieg
-(Fib vom Tief = 0 zum Hoch = 1) die 0,5 angelaufen wird und hält; bricht sie, geht ein starker Trend (höheres Tief) bis
-0,236, ein schwacher bis 0. Teil 1: Wo enden die Rücksetzer (stark/schwach)? Teil 2: Häufen sich Wendepunkte genau an
-0,5 / 0,236 / 0 (±0,03) gegenüber der Nachbarschaft (±0,12)? Teil 3: Kauf mit Limit an der Marke, Ziel altes Hoch, gegen
-Zufall (dieselbe Fib-Form zu zufälligen Zeitpunkten, gleiche Limit-Regeln). Bei Zufallskursen wird die 0,5 vor einem neuen
-Hoch in rund zwei Dritteln der Fälle angelaufen. Nur Test, keine Anzeige im Chart.
-
-## Test 0,786 überwunden (v158)
-
-Im Fenster „Nachfrage“ die Knöpfe „0,786 überwunden 4 Std“, „0,786 Tag“ und „0,786 Woche“: Signal = zwei Kerzenschlüsse
-in Folge über der 0,786, Kauf zum Schluss, Ziel altes Hoch. A nach einem Fall (Fib Hoch = 0 → Tief = 1, Stopp altes Tief),
-B nach einem Anstieg (Fib Tief = 0 → Hoch = 1, erst Schluss unter der Linie, dann zwei darüber; Stopp Tief des
-Rücksetzers). Vergleich mit 0,618, 0,5 und Zufall (Kauf zu zufälligen Kerzen, gleiche Abstände). Nur Test.
+Fib-Rücksetzer nach Anstiegen (0,5 angelaufen / hält; stark bis 0,236, schwach bis 0) und „zwei Schlüsse über der 0,786“
+(nach Fall und nach Anstieg) in 4 Std, Tag und Woche geprüft: keine Häufung der Wendepunkte an den Fib-Marken, kein
+Vorteil gegen Zufall, 0,786 nicht besser als 0,618 / 0,5. Knöpfe und Code in v159 entfernt (Git-Verlauf, Commits 5e89cbf, 52832f1).
