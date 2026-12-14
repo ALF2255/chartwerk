@@ -376,3 +376,10 @@ SuperTrend 10 / 3 und 10 / 2 im Tages- und Wochenchart gegen Halten, MACD-Kauf u
 Fib-Rücksetzer nach Anstiegen (0,5 angelaufen / hält; stark bis 0,236, schwach bis 0) und „zwei Schlüsse über der 0,786“
 (nach Fall und nach Anstieg) in 4 Std, Tag und Woche geprüft: keine Häufung der Wendepunkte an den Fib-Marken, kein
 Vorteil gegen Zufall, 0,786 nicht besser als 0,618 / 0,5. Knöpfe und Code in v159 entfernt (Git-Verlauf, Commits 5e89cbf, 52832f1).
+
+## Test Risiko-Steuerung (v160)
+
+Im Fenster „Nachfrage“ der Knopf „Fib + Risiko-Steuerung“: ★ Fib-Regel im Wochenchart mit schwankungsabhängigem Einsatz
+(Einsatz = min(100 %, Median der bisherigen Schwankung ÷ Schwankung der letzten 12 bzw. 26 Wochen), umgeschichtet erst ab
+10 Prozentpunkten Änderung, 0,1 % Gebühr auf Änderungen), dazu Halten mit und ohne Steuerung. Vergleich von Ergebnis,
+größtem Rückgang und Ertrag je Risiko (Sharpe ohne Zins) über alle Coins und Gold, Vorzeichentest, beide Hälften. Nur Test.
