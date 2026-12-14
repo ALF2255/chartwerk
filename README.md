@@ -381,3 +381,10 @@ Vorteil gegen Zufall, 0,786 nicht besser als 0,618 / 0,5. Knöpfe und Code in v1
 
 ★ Fib-Regel (Woche) mit schwankungsabhängigem Einsatz (12 / 26 Wochen) gegen ohne, dazu Halten mit und ohne Steuerung:
 Rückgang meist etwas kleiner, Ertrag je Risiko aber nicht besser (z −1,91 / −0,27). Knopf und Code in v161 entfernt (Commit 3c0b7af).
+
+## Test neues Kapital (v162)
+
+Im Fenster „Nachfrage“ der Knopf „Test neues Kapital“: jeden Monat derselbe Betrag, Bitcoin (Tageskurse seit 2010 →
+Wochenschlüsse) und Gold (Wochenkurse). Vergleich: Sparplan (sofort kaufen), Kauf-Stufen (wartet immer bzw. nach der
+Bestätigung sofort), unter der 200-Wochen-Linie, unter der 200-Tage-Linie (Mayer < 1). Start jedes Jahr bis heute und
+alle 4-Jahres- (Gold 8-Jahres-) Zeiträume: Endwert ÷ eingezahlt, gegen Sparplan, ungenutztes Geld. Nur Test.
