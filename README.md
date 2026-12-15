@@ -388,3 +388,11 @@ Im Fenster „Nachfrage“ der Knopf „Test neues Kapital“: jeden Monat derse
 Wochenschlüsse) und Gold (Wochenkurse). Vergleich: Sparplan (sofort kaufen), Kauf-Stufen (wartet immer bzw. nach der
 Bestätigung sofort), unter der 200-Wochen-Linie, unter der 200-Tage-Linie (Mayer < 1). Start jedes Jahr bis heute und
 alle 4-Jahres- (Gold 8-Jahres-) Zeiträume: Endwert ÷ eingezahlt, gegen Sparplan, ungenutztes Geld. Nur Test.
+
+## Test Zyklus-Boden (v164)
+
+Im Fenster „Nachfrage“ der Knopf „Test Zyklus-Boden“: Wo drehen Rücksetzer vom Rekordhoch (ab −30 %, Gold −15 %) im
+Zyklus-Fib (0 = Rekordhoch, 1 = Boden des letzten großen Bärenmarkts)? Prüft die Beobachtung „entweder über der 0,5 oder
+in 0,786–0,887“, mit Dichte je Fib-Breite und Zufallskursen (gleiche Wochenkerzen gemischt, je 10 Durchläufe). Für große
+Bärenmärkte (ab −60 %, Gold −30 %) zusätzlich: streut die Fib-Lage enger als Rückgang in % oder Boden ÷ voriges Hoch?
+Bitcoin seit 2010, Coins von Binance, Gold. Nur Test.
