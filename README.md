@@ -462,3 +462,9 @@ gegen USDT) in 4 Std (bis 2000 Kerzen), Tag (bis 3000) und Woche (bis 1000). Je 
 10 Kerzen später in Signalrichtung) gegen „sonst“ (alle Kerzen desselben Coins), „Vorsprung“ (Log-Rendite minus
 Durchschnitt aller Kerzen desselben Coins, bei Verkauf umgekehrt), t, ältere | neuere Hälfte, Ergebnis als Trade mit
 Gebühren. „besser als Zufall ✓“ ab 30 Signalen, t > 2 und beide Hälften positiv. Darunter dieselbe Tabelle nur für Bitcoin.
+
+## Wellen-Bereiche (v178)
+
+Im Wellen-Fenster sind die Bereiche farbig markiert: rote Linie bei +60 mit leicht roter Fläche darüber (überkauft,
+großer Verkaufspunkt), grüne Linie bei −60 mit leicht grüner Fläche darunter (überverkauft, großer Kaufpunkt). Die
+Nulllinie bleibt grau gestrichelt.

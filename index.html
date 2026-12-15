@@ -2155,7 +2155,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 177,
+  const VERSION = 178,
     VDATE = "15.12.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -9568,6 +9568,14 @@ canvas {
           Y = (v) => T0 + 6 + ((100 - Math.max(-100, Math.min(100, v))) / 200) * (pH - 12),
           z = Math.round(Y(0)) + 0.5,
           bw2 = Math.max(1, view.bw * 0.8);
+        // v178: Bereiche farbig – über +60 überkauft (rot, Verkauf), unter −60 überverkauft (grün, Kauf)
+        {
+          const yo = Math.round(Y(WT_OB)), yu = Math.round(Y(-WT_OB));
+          ctx.fillStyle = "rgba(239,83,80,.07)";
+          ctx.fillRect(0, T0 + 1, w, Math.max(0, yo - T0 - 1));
+          ctx.fillStyle = "rgba(38,208,124,.07)";
+          ctx.fillRect(0, yu, w, Math.max(0, T0 + pH - yu));
+        }
         // Geldfluss-Fläche (grün = Zufluss, rot = Abfluss)
         for (let i = i0; i <= i1; i++) {
           const v = D.mf[i];
@@ -9578,8 +9586,13 @@ canvas {
         }
         ctx.strokeStyle = "#3a4550";
         ctx.setLineDash([3, 4]);
-        [WT_OB, 0, -WT_OB].forEach((v) => seg(0, Math.round(Y(v)) + 0.5, w, Math.round(Y(v)) + 0.5));
+        seg(0, z, w, z);
         ctx.setLineDash([]);
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = "rgba(239,83,80,.75)";
+        seg(0, Math.round(Y(WT_OB)) + 0.5, w, Math.round(Y(WT_OB)) + 0.5);
+        ctx.strokeStyle = "rgba(38,208,124,.75)";
+        seg(0, Math.round(Y(-WT_OB)) + 0.5, w, Math.round(Y(-WT_OB)) + 0.5);
         // Welle 1 als blaue Fläche, Welle 2 als Linie
         ctx.beginPath();
         let st = 0,
