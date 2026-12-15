@@ -1865,7 +1865,7 @@ canvas {
   <button class="chip ic" id="msb" aria-pressed="true" title="BUY/SELL bei MACD-Kreuzung, Position mit Ziel und Stop (2×/3× ATR) und Check">MACD-Signale</button>
   <button class="chip ic" id="msf" title="Welche MACD-Signale: alle Kreuzungen / mit Trend (BUY nur bei MACD über null, SELL nur unter null, ohne Wackler) / nur Nulllinien-Durchgänge" style="padding:0 10px">Signale: alle</button>
   <button class="chip ic" id="msx" title="Ausstieg: bei Ziel oder Stop / erst beim Gegensignal (Stop bleibt als Notbremse)" style="padding:0 10px">Ausstieg: Ziel/Stop</button>
-  <button class="chip ic" id="spb" aria-pressed="false" title="Spot-Strategie nur für eigene Käufe: KAUF möglichst tief, VERKAUF möglichst hoch, keine Shorts">Spot</button><button class="chip ic" id="ofb" aria-pressed="true" title="Deine selbst gezeichneten Fibonacci ein- und ausblenden (andere Zeichnungen bleiben)">Meine Fibs</button><button class="chip ic" id="fmrb" aria-pressed="false" title="Bilanz der ★ Fib-Regel in der Legende: Ergebnis gegen Halten, größter Rückgang und alle Trades – nur Rückblick, nur mit ★ Fib-Käufe im Wochenchart">Fib-Bilanz</button><button class="chip ic" id="fmfb" aria-pressed="false" title="Die Fibs, die die ★ Fib-Regel selbst zieht (Hoch → erstes Tief: Fib 0, 0,65 ↑, 0,5, Fib 1, 1,236), gestrichelt einzeichnen – nur mit ★ Fib-Käufe im Wochenchart">Regel-Fibs</button><button class="chip ic" id="fmb" aria-pressed="false" title="Käufe und Verkäufe deiner ★ Fib-Regel einzeichnen – nur im Wochenchart, mit deinen Einstellungen (Zickzack · Zyklus · Stopp 1,236 · 3 Wochen · Nach Boden A · ohne 200 T · ohne Staffel), unabhängig von der Spot-Einstellung">★ Fib-Käufe</button>
+  <button class="chip ic" id="spb" aria-pressed="false" title="Spot-Strategie nur für eigene Käufe: KAUF möglichst tief, VERKAUF möglichst hoch, keine Shorts">Spot</button><button class="chip ic" id="ofb" aria-pressed="true" title="Deine selbst gezeichneten Fibonacci ein- und ausblenden (andere Zeichnungen bleiben)">Meine Fibs</button><button class="chip ic" id="fmrb" aria-pressed="false" title="Bilanz der ★ Fib-Regel in der Legende: Ergebnis gegen Halten, größter Rückgang und alle Trades – nur Rückblick, nur mit ★ Fib-Käufe im Wochenchart">Fib-Bilanz</button><button class="chip ic" id="spmvb" aria-pressed="true" title="Nur Bitcoin, ★ Fib: Der Stopp-Verkauf an der 1,236 zählt nur Wochenschlüsse über dem Realized Price (MVRV über 1). Darunter – in der Kauf-Zone von Boden-Check und Kauf-Stufen – ruht der Stopp. Ungetestet: in den Daten seit 2018 hat er nie in dieser Lage gegriffen.">Stopp ruht unter RP</button><button class="chip ic" id="fmfb" aria-pressed="false" title="Die Fibs, die die ★ Fib-Regel selbst zieht (Hoch → erstes Tief: Fib 0, 0,65 ↑, 0,5, Fib 1, 1,236), gestrichelt einzeichnen – nur mit ★ Fib-Käufe im Wochenchart">Regel-Fibs</button><button class="chip ic" id="fmb" aria-pressed="false" title="Käufe und Verkäufe deiner ★ Fib-Regel einzeichnen – nur im Wochenchart, mit deinen Einstellungen (Zickzack · Zyklus · Stopp 1,236 · 3 Wochen · Nach Boden A · ohne 200 T · ohne Staffel), unabhängig von der Spot-Einstellung">★ Fib-Käufe</button>
   <button class="chip ic" id="spm" title="Welche Spot-Regel: Überverkauft (RSI) / Trendfolge (MACD-Nulllinie mit Notbremse – im Tageschart die bisher einzige getestete Kaufregel mit Vorteil) / Rücksetzer im Aufwärtstrend / Zyklus (nur Bitcoin) / Bewertung (Mayer-Multiple) / ★ Fib (deine eigene Methode)" style="padding:0 10px">Spot: Rücksetzer</button>
   <button class="chip ic" id="sps" title="Staffelkauf: aus / 1/3 beim Kaufsignal, 1/3 bei −15 %, 1/3 bei −30 % unter dem ersten Kaufkurs / zusätzlich Rest kaufen, wenn der Kurs 10 % über dem ersten Kauf schließt" style="padding:0 10px">Staffel: aus</button>
   <button class="chip ic" id="spq" title="Nur für ★ Fib (eigene): Fibs vom Zickzack suchen lassen oder deine selbst gezogenen Fibonacci-Zeichnungen (Hoch → Tief) nehmen" style="padding:0 10px">Fibs: Zickzack</button>
@@ -2140,7 +2140,7 @@ canvas {
 {
   const $ = (s) => document.querySelector(s);
   // Einstellungen, die beim Abgleich zwischen Geräten mitgehen (Schlüssel „chartwerk:…“)
-  const SYNC_IND = ["rsi", "mc", "ms", "mcf", "msf", "msx", "dv", "dvs", "sp", "fm", "fmf", "fmr", "ofh", "spm", "sps", "spf", "spq", "spxn", "spz", "spsl", "spnb", "allsame",
+  const SYNC_IND = ["rsi", "mc", "ms", "mcf", "msf", "msx", "dv", "dvs", "sp", "fm", "fmf", "fmr", "spmv", "ofh", "spm", "sps", "spf", "spq", "spxn", "spz", "spsl", "spnb", "allsame",
     "ema", "zn", "tr", "sc", "pg", "mw", "lq", "ht", "gp", "cy", "pi", "hr", "gpw", "gpmin", "ssk"];
   // dazu je Markt die eigene EMA-Strategie („EMA-Strategie einstellen und optimieren“)
   const syncKeys = () => SYNC_IND.concat(SYMS.map((s) => "emap:" + s.id));
@@ -2155,7 +2155,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 174,
+  const VERSION = 175,
     VDATE = "15.12.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -5092,6 +5092,7 @@ canvas {
       ctx.fillRect(xx - cw / 2, Math.min(yo, yc), cw, Math.max(1, Math.abs(yc - yo)));
     }
     if (showKR && data.length > 3) krDraw(w, i0, i1, bot);
+    ksLbl = [];
     if (showKS && data.length > 3) ksDraw(w, i0, i1, bot);
     if (showOC && sym.id === "BTC" && data.length > 3) ocDraw(w, i0, i1, bot);
     if (showW2 && data.length > 3) w2Draw(w, i0, i1, bot);
@@ -5485,6 +5486,11 @@ canvas {
     lblPlaced = [];
     msDraw(w, i0, i1);
     spDraw(w, i0, i1);
+    if (ksLbl.length) {
+      ctx.save();
+      drawLbls(ksLbl);
+      ctx.restore();
+    }
     dvDraw(w, i0, i1);
     if (!hidden)
       drawings.forEach((d, k) => {
@@ -6218,6 +6224,8 @@ canvas {
        (von unten gemessen) schließt (bestätigt). Dazwischen halten. Hoch/Tief findet ein
        Zickzack ohne Blick in die Zukunft; seine Schwelle richtet sich nach der Schwankung des Marktes (3,5 × Wochen-Schwankung, 12–45 %). */
   let showFMR = false, // v174: Bilanz der ★ Fib-Regel in der Legende
+    spMV = true, // v175: Bitcoin – 1,236-Stopp ruht, solange der Wochenschluss unter dem Realized Price liegt (MVRV < 1)
+    MVF = false, // v175: fmCalc rechnet für Bitcoin (Markt im Test-Lauf heißt TEST)
     showFMF = false, // v172: Fibs der ★ Fib-Regel einzeichnen (zu ★ Fib-Käufe)
     ofHide = false, // v172: eigene Fib-Zeichnungen ausblenden
     showFM = false, // v166: Käufe/Verkäufe der ★ Fib-Regel zusätzlich einzeichnen (nur Woche)
@@ -6239,6 +6247,7 @@ canvas {
     showFM = localStorage.getItem("chartwerk:fm") === "1";
     showFMF = localStorage.getItem("chartwerk:fmf") === "1";
     showFMR = localStorage.getItem("chartwerk:fmr") === "1";
+    spMV = localStorage.getItem("chartwerk:spmv") !== "0";
     ofHide = localStorage.getItem("chartwerk:ofh") === "1";
     const v = localStorage.getItem("chartwerk:spm");
     if (/^[0-5]$/.test(v || "")) spM = +v;
@@ -6296,7 +6305,11 @@ canvas {
       hold = Math.max(1, Math.round(4 * cnt)),
       brkN = Math.max(spXN, Math.round(spXN * cnt)), // Stopp-Schalter: 1–4 Wochenschlüsse bzw. Kerzen in Folge
       s1 = [0],
-      s2 = [0];
+      s2 = [0],
+      // v175: Realized Price je Kerze (Chart-Währung) für den MVRV-Schutz des Stopps; null = keine Daten → Stopp wie bisher
+      mvOn = spMV && !FR && (sym.id === "BTC" || MVF),
+      mvRP = (i) => (mvOn ? rpChart(data[i].t) : null);
+    if (mvOn && !rpReady()) rpWant();
     for (let i = 1; i < n; i++) {
       const r = Math.log(cl[i] / cl[i - 1]);
       s1[i] = s1[i - 1] + r;
@@ -6363,7 +6376,10 @@ canvas {
       // Bruch der 1,236: je nach Schalter schon 1 Wochenschluss darunter oder erst 3 Wochenschlüsse in Folge
       // (der Kurs testet die Marke oft zweimal – ein knapper einzelner Schluss darunter ist häufig ein Fehlsignal)
       const need = brkN;
-      st.xb = c < f.x ? (st.xb || 0) + 1 : 0;
+      const rpi = mvRP(i);
+      // v175: unter dem Realized Price (MVRV < 1) zählt kein Schluss unter der Stopp-Linie – dort liegt die Kauf-Zone
+      st.xb = c < f.x && !(rpi != null && c < rpi) ? (st.xb || 0) + 1 : 0;
+      if (c < f.x && rpi != null && c < rpi) st.mvh = i;
       // Abverkauf: war der Kurs schon über der 0,5 und schließt wieder darunter → Verkauf (Fib bleibt gültig bis zum nächsten,
       // daher greift das auch nach der Bestätigung, z. B. 2022 mit dem Fib 2021: Rückfall unter 46.830)
       // Vergleich „Nach Boden“: B = nach einem Boden-Kauf zählt bis zur 0,65 erst ein Schluss unter Fib 1 als Abverkauf
@@ -6749,7 +6765,9 @@ canvas {
       }
       if (armed) L.push([f.m, "#f2a33a", "★ nächster VERKAUF: {n} in Folge unter 0,5"]);
       else L.push([f.k, "#9aa0ab", "★ 0,5-Verkauf erst nach einem Schluss über 0,65"]);
-      L.push([f.x, "#ef5350", "★ VERKAUF: {n} in Folge unter " + (f.xl || "1,236")]);
+      const rpn = spMV && sym.id === "BTC" ? rpChart(data[n - 1].t) : null;
+      if (rpn != null && f.x < rpn) L.push([f.x, "#ef5350", "★ VERKAUF: {n} in Folge unter " + (f.xl || "1,236") + " – ruht, solange unter Realized Price " + fmt(rpn)]);
+      else L.push([f.x, "#ef5350", "★ VERKAUF: {n} in Folge unter " + (f.xl || "1,236")]);
     } else {
       L.push([f.k, "#26d07c", "★ nächster KAUF (bestätigt): 4 Wochenschlüsse über 0,65"]);
       L.push([f.L, "#26d07c", "★ KAUF (Boden): erst Schluss unter Fib 1, dann wieder darüber"]);
@@ -6764,7 +6782,7 @@ canvas {
       P = (v) => (v >= 0 ? "+" : "−") + Math.abs(Math.round(v * 100)).toLocaleString("de-DE") + " %",
       yr = (t) => new Date(t).getUTCFullYear(),
       tr = S.T.map((q) => (q.x == null ? `offen seit ${yr(data[q.i].t)} ${P(data[data.length - 1].c / data[q.i].c - 1)}` : `${yr(data[q.i].t)}→${yr(data[q.x].t)} ${P(q.r)}`)).join(" · ");
-    return `<span><b style="color:#26d07c">★ Fib-Bilanz</b> seit ${S.from ? yr(S.from) : "?"}: <b class="${S.res >= S.hold ? "up" : "dn"}">${P(S.res)}</b> (Halten ${P(S.hold)}) · größter Rückgang ${P(S.dd)} (Halten ${P(S.hdd)}) · ${S.T.length} Käufe: ${tr || "–"} <span class="m">· Rückblick, nicht dein echtes Ergebnis</span></span>`;
+    return `<span><b style="color:#26d07c">★ Fib-Bilanz</b> seit ${S.from ? yr(S.from) : "?"}: <b class="${S.res >= S.hold ? "up" : "dn"}">${P(S.res)}</b> (Halten ${P(S.hold)}) · größter Rückgang ${P(S.dd)} (Halten ${P(S.hdd)}) · ${S.T.length} Käufe: ${tr || "–"} <span class="m">· nach 0,1 % Gebühr je Kauf/Verkauf · Rückblick, nicht dein echtes Ergebnis</span></span>`;
   }
   function fmShort(i) {
     if (!showFM) return "";
@@ -6854,6 +6872,7 @@ canvas {
       localStorage.setItem("chartwerk:fm", showFM ? "1" : "0");
       localStorage.setItem("chartwerk:fmf", showFMF ? "1" : "0");
       localStorage.setItem("chartwerk:fmr", showFMR ? "1" : "0");
+      localStorage.setItem("chartwerk:spmv", spMV ? "1" : "0");
       localStorage.setItem("chartwerk:ofh", ofHide ? "1" : "0");
       localStorage.setItem("chartwerk:spm", String(spM));
       localStorage.setItem("chartwerk:sps", String(spS));
@@ -6886,6 +6905,7 @@ canvas {
       showFM = g("fm") === "1";
       showFMF = g("fmf") === "1";
       showFMR = g("fmr") === "1";
+      spMV = g("spmv") !== "0";
       ofHide = g("ofh") === "1";
       if (/^[0-5]$/.test(g("spm") || "")) spM = +g("spm");
       spS = Math.max(0, Math.min(2, +g("sps") || 0));
@@ -8688,11 +8708,13 @@ canvas {
   function fmCalc() {
     const keep = FX_M;
     FX_M = sym.m ? 1 : 0;
+    MVF = sym.id === "BTC";
     try {
       return fxOne(data, null, 5, false, "1W", 1, false, null, false, 0, false, false);
     } catch (e) {
       return null;
     } finally {
+      MVF = false;
       FX_M = keep;
     }
   }
@@ -8834,6 +8856,9 @@ canvas {
     $("#fmfb").style.display = showFM ? "" : "none";
     $("#fmrb").setAttribute("aria-pressed", showFMR);
     $("#fmrb").style.display = showFM ? "" : "none";
+    $("#spmvb").style.display = sym.id === "BTC" && (showFM || (showSP && spM === SPOWN)) ? "" : "none";
+    $("#spmvb").setAttribute("aria-pressed", spMV);
+    $("#spmvb").textContent = spMV ? "Stopp ruht unter RP" : "Stopp immer";
     $("#ofb").setAttribute("aria-pressed", !ofHide);
     $("#spm").style.display = $("#spc").style.display = $("#sps").style.display = showSP ? "" : "none";
     $("#sps").textContent = "Staffel: " + ["aus", "1/3 · −15 % · −30 %", "1/3 · −15 % · −30 % · Rest bei +10 %"][spS];
@@ -8876,6 +8901,7 @@ canvas {
       if (showFM && tf.id !== "1W") toast("★ Fib-Käufe werden nur im Wochenchart eingezeichnet");
     } else if (k === "fmf") showFMF = !showFMF;
     else if (k === "fmr") showFMR = !showFMR;
+    else if (k === "spmv") spMV = !spMV;
     else if (k === "ofh") {
       ofHide = !ofHide;
       if (ofHide && sel >= 0 && drawings[sel] && drawings[sel].k === "fib") sel = -1;
@@ -8888,7 +8914,7 @@ canvas {
     else if (k === "spsl") spSL = !spSL;
     else if (k === "spnb") spNB = (spNB + 1) % 4;
     indSave();
-    if (k === "mcf" || k === "msf" || k === "mc" || k === "msx" || k === "dvs" || k === "sp" || k === "fm" || k === "spm" || k === "sps" || k === "spf" || k === "spq" || k === "spx" || k === "spz" || k === "spsl" || k === "spnb") indCalc();
+    if (k === "mcf" || k === "msf" || k === "mc" || k === "msx" || k === "dvs" || k === "sp" || k === "fm" || k === "spm" || k === "sps" || k === "spf" || k === "spq" || k === "spx" || k === "spz" || k === "spsl" || k === "spnb" || k === "spmv") indCalc();
     clampView();
     ui();
     draw();
@@ -8905,6 +8931,7 @@ canvas {
   $("#fmb").onclick = () => indTog("fm");
   $("#fmfb").onclick = () => indTog("fmf");
   $("#fmrb").onclick = () => indTog("fmr");
+  $("#spmvb").onclick = () => indTog("spmv");
   $("#ofb").onclick = () => indTog("ofh");
   $("#pfib").onclick = () => pstSet("fib");
   $("#pmacd").onclick = () => pstSet("macd");
@@ -9001,7 +9028,8 @@ canvas {
     spCheck();
   });
   // Schilder im Kurschart ohne Überlappung platzieren (gemeinsam für MACD-Signale und Spot-Strategie, je Bild neu)
-  let lblPlaced = [];
+  let lblPlaced = [],
+    ksLbl = []; // v175: Kauf-Stufen-Marken, nach den Signal-Schildern gezeichnet
   function drawLbls(L) {
     const placed = lblPlaced,
       hit = (r) => placed.some((p) => r.x0 < p.x1 + 2 && r.x1 > p.x0 - 2 && r.y0 < p.y1 + 2 && r.y1 > p.y0 - 2);
@@ -9036,7 +9064,7 @@ canvas {
       }
       ctx.fillStyle = o.bg;
       ctx.fillRect(r.x0, r.y0, tw, o.h);
-      ctx.fillStyle = "#fff";
+      ctx.fillStyle = o.fg || "#fff";
       ctx.fillText(o.t, o.x, yy);
     });
   }
@@ -9061,8 +9089,9 @@ canvas {
           });
       });
     // v172: Fibs der ★ Fib-Regel (Schalter „Regel-Fibs“), nur wenn die Spot-Regel sie nicht ohnehin zeichnet
+    const fTx = []; // v175: Beschriftungen der Regel-Fibs sammeln
     if (showFM && showFMF && tf.id === "1W" && IN && IN.fm && IN.fm.fib && !(showSP && IN.sp && spM === SPOWN))
-      IN.fm.fib.forEach((f) => {
+      IN.fm.fib.forEach((f, fi) => {
         const a = f.hi,
           e = f.end != null ? f.end : data.length - 1;
         if (e < i0 || a > i1) return;
@@ -9089,10 +9118,26 @@ canvas {
           ctx.moveTo(xa, yy);
           ctx.lineTo(xe, yy);
           ctx.stroke();
-          ctx.fillText(`${lb} (${fmt(v)})`, Math.max(xa + 60, xe - 3), yy - 2);
+          fTx.push({ fi, t: `${lb} (${fmt(v)})`, x: Math.max(xa + 60, xe - 3), y: yy - 2, col });
         });
         ctx.restore();
       });
+    if (fTx.length) {
+      ctx.save();
+      ctx.font = '10px "IBM Plex Sans",system-ui';
+      ctx.textAlign = "right";
+      ctx.textBaseline = "bottom";
+      const pl = [];
+      fTx.sort((a, b) => b.fi - a.fi).forEach((o) => {
+        const tw = ctx.measureText(o.t).width,
+          r = { x0: o.x - tw - 2, x1: o.x + 2, y0: o.y - 12, y1: o.y + 1 };
+        if (pl.some((p) => r.x0 < p.x1 && r.x1 > p.x0 && r.y0 < p.y1 && r.y1 > p.y0)) return;
+        pl.push(r);
+        ctx.fillStyle = o.col;
+        ctx.fillText(o.t, o.x, o.y);
+      });
+      ctx.restore();
+    }
     // v167: zukünftige Signale der ★ Fib-Regel – Kurslinien, an denen der nächste Kauf bzw. Verkauf ausgelöst würde
     const FN = fmNext();
     if (FN) {
@@ -14440,6 +14485,7 @@ canvas {
     ["fmb", "★ Fib-Käufe und -Verkäufe (nur Woche)"],
     ["fmfb", "Regel-Fibs (zu ★ Fib-Käufe)"],
     ["fmrb", "Fib-Bilanz (zu ★ Fib-Käufe)"],
+    ["spmvb", "Stopp ruht unter RP (★ Fib, Bitcoin)"],
     ["ofb", "Meine Fibs (eigene Fib-Zeichnungen)"],
   ];
   const EYE = (on) =>
@@ -16159,6 +16205,12 @@ canvas {
         RP.dlErr = "Coin Metrics: " + ((e && e.message) || "Fehler");
       }
     RP.busy = false;
+    // v175: der Stopp der ★ Fib-Regel braucht den Realized Price → nach dem Laden neu rechnen
+    if (RP.want && RP.d) {
+      RP.want = false;
+      indCalc();
+      ui();
+    }
     draw();
   }
   // v143: eine Reihe von bitcoin-data.com holen – nur über den zuletzt funktionierenden Weg, bei 429 Pause
@@ -16898,6 +16950,28 @@ canvas {
     });
     ctx.restore();
   }
+  // v175: Realized Price in Chart-Währung für den MVRV-Schutz der ★ Fib-Regel
+  function rpReady() {
+    try {
+      return !!(RP.d && RP.d.length);
+    } catch (e) {
+      return false;
+    }
+  }
+  function rpChart(t) {
+    try {
+      const r = rpAt(t);
+      return r == null ? null : r * bdFx(t);
+    } catch (e) {
+      return null;
+    }
+  }
+  function rpWant() {
+    try {
+      RP.want = true;
+      setTimeout(() => rpLoad(), 0);
+    } catch (e) {}
+  }
   // Realized Price an einem Zeitpunkt (ms); nach dem letzten Tag gilt der letzte Wert
   function rpAt(t) {
     const d = RP.d,
@@ -17069,20 +17143,31 @@ canvas {
     ctx.save();
     ctx.font = "600 10px system-ui";
     ctx.textAlign = "center";
-    // Marken in allen Bärenmärkten, in denen Stufe 1 erreicht wurde
+    // Marken in allen Bärenmärkten, in denen Stufe 1 erreicht wurde. v175: nahe beieinander liegende Marken eines Bärenmarkts
+    // zu einem Schild zusammenfassen; gezeichnet wird nach den Kauf-/Verkaufsschildern (ksLblDraw), ohne Überlappung
     if (wk) K.P.forEach((q) => {
-      q.fill.forEach((f, k) => {
-        if (!f || f.i < i0 || f.i > i1) return;
-        ctx.fillStyle = "#f2c94c";
-        // mehrere Stufen in derselben Kerze untereinander
-        const same = q.fill.slice(0, k).filter((g) => g && g.i === f.i).length;
-        ctx.fillText(`Kauf-Stufe ${k + 1}`, x(f.i), y(data[f.i].l) + 26 + same * 12);
+      const M = [];
+      q.fill.forEach((f, k) => f && f.i >= i0 && f.i <= i1 && M.push({ i: f.i, s: String(k + 1) }));
+      if (q.conf != null && q.conf >= i0 && q.conf <= i1) M.push({ i: q.conf, s: "REST" });
+      M.sort((a, b) => a.i - b.i);
+      let g = null;
+      const out = () => {
+        if (!g) return;
+        const st = g.s.filter((s) => s !== "REST"),
+          t = (st.length ? (st.length > 1 ? "Kauf-Stufen " + st.join("+") : "Kauf-Stufe " + st[0]) : "Kauf-Stufen") + (g.s.includes("REST") ? (st.length ? " · REST ▲" : ": REST ▲") : "");
+        ksLbl.push({ x: (x(g.a) + x(g.b)) / 2, ay: Math.max(...g.ii.map((j) => y(data[j].l))), below: true, t, bg: "rgba(14,17,22,.85)", fg: "#f2c94c", f: 10, h: 15, gap: 22 });
+      };
+      M.forEach((m) => {
+        if (g && x(m.i) - x(g.b) < 70) {
+          g.b = m.i;
+          g.ii.push(m.i);
+          g.s.push(m.s);
+        } else {
+          out();
+          g = { a: m.i, b: m.i, ii: [m.i], s: [m.s] };
+        }
       });
-      if (q.conf != null && q.conf >= i0 && q.conf <= i1) {
-        ctx.fillStyle = "#f2c94c";
-        const sm = q.fill.filter((g) => g && g.i === q.conf).length;
-        ctx.fillText("Kauf-Stufen: REST ▲", x(q.conf), y(data[q.conf].l) + 26 + sm * 12);
-      }
+      out();
     });
     // Linien des laufenden Abschnitts
     const xr = freeR(w, TOP + 20);

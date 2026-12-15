@@ -432,3 +432,16 @@ Schalter werden gespeichert und abgeglichen; „Meine Ansicht“ lässt sie unve
 Schalter „Fib-Bilanz“ (sichtbar mit ★ Fib-Käufe, nur Wochenchart): Zeile in der Legende mit dem Rückblick-Ergebnis der
 ★ Fib-Regel gegen Halten, größtem Rückgang beider und allen Trades (Jahr Kauf → Jahr Verkauf, Ergebnis; offener Trade zum
 aktuellen Kurs). Hinweis „Rückblick, nicht dein echtes Ergebnis“.
+
+## Stopp ruht unter RP · aufgeräumte Beschriftungen (v175)
+
+Schalter „Stopp ruht unter RP“ (nur Bitcoin, sichtbar mit ★ Fib-Käufe oder Spot ★ Fib, Standard an): Der Stopp-Verkauf
+an der 1,236 zählt nur Wochenschlüsse über dem Realized Price. Unter dem Realized Price (MVRV < 1) – dort, wo Boden-Check
+und Kauf-Stufen kaufen wollen – ruht er. Abverkauf unter 0,5 und gescheiterte Erholung bleiben unverändert. Ungetestet: in
+den Daten seit 2018 lag der Kurs nie zugleich unter 1,236 und Realized Price, während die Regel investiert war. Ohne
+Realized-Price-Daten gilt der Stopp wie bisher. Aus = „Stopp immer“. Fib-Test und Varianten-Vergleich rechnen ohne.
+
+Kauf-Stufen-Marken im Chart: nahe beieinander liegende Marken eines Bärenmarkts werden zu einem Schild zusammengefasst
+(z. B. „Kauf-Stufen 1+2+3 · REST ▲“) und weichen den Kauf-/Verkaufsschildern aus. Regel-Fibs: Beschriftungen, die
+sich überdecken würden, entfallen (neuester Fib zuerst), die Linien bleiben. Fib-Bilanz nennt die 0,1 % Gebühr je Kauf
+und Verkauf.
