@@ -426,3 +426,9 @@ Zwei Schalter neben „★ Fib-Käufe“: „Meine Fibs“ blendet die eigenen F
 Zeichnungen bleiben; ausgeblendete Fibs lassen sich auch nicht anklicken). „Regel-Fibs“ (nur sichtbar, wenn ★ Fib-Käufe an
 ist) zeichnet die Fibs der ★ Fib-Regel gestrichelt ein: Fib 0, 0,65 ↑, 0,5, Fib 1, 1,236 – nur im Wochenchart. Beide
 Schalter werden gespeichert und abgeglichen; „Meine Ansicht“ lässt sie unverändert.
+
+## Fib-Bilanz (v174)
+
+Schalter „Fib-Bilanz“ (sichtbar mit ★ Fib-Käufe, nur Wochenchart): Zeile in der Legende mit dem Rückblick-Ergebnis der
+★ Fib-Regel gegen Halten, größtem Rückgang beider und allen Trades (Jahr Kauf → Jahr Verkauf, Ergebnis; offener Trade zum
+aktuellen Kurs). Hinweis „Rückblick, nicht dein echtes Ergebnis“.
