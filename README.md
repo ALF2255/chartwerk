@@ -406,3 +406,9 @@ v167: Dazu die **zukünftigen Signale**: gestrichelte Linien ab der letzten Kerz
 (nicht investiert: 4 Wochenschlüsse über 0,65 = bestätigt; Schluss unter Fib 1 und wieder darüber = Boden) bzw. Verkauf
 (investiert: 3 Wochenschlüsse in Folge unter 0,5 – nach einem Boden-Kauf erst nach einem Schluss über 0,65 –, oder unter
 der 1,236). Legende nennt den laufenden Fib mit 0,5 und 0,65.
+
+## Meine Ansicht (v168)
+
+Knopf „Meine Ansicht“ neben den Strategie-Knöpfen: schaltet mit einem Tipp nur Wochenchart, ★ Fib-Käufe, Kauf-Stufen und
+Boden-Check ein und alle anderen Anzeigen aus. Die vorherige Ansicht (Zeitrahmen und eingeschaltete Anzeigen) wird
+gespeichert (`chartwerk:myv`); nochmal tippen stellt sie wieder her. LED leuchtet, solange „Meine Ansicht“ aktiv ist.
