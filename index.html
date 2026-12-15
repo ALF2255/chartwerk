@@ -1865,7 +1865,7 @@ canvas {
   <button class="chip ic" id="msb" aria-pressed="true" title="BUY/SELL bei MACD-Kreuzung, Position mit Ziel und Stop (2×/3× ATR) und Check">MACD-Signale</button>
   <button class="chip ic" id="msf" title="Welche MACD-Signale: alle Kreuzungen / mit Trend (BUY nur bei MACD über null, SELL nur unter null, ohne Wackler) / nur Nulllinien-Durchgänge" style="padding:0 10px">Signale: alle</button>
   <button class="chip ic" id="msx" title="Ausstieg: bei Ziel oder Stop / erst beim Gegensignal (Stop bleibt als Notbremse)" style="padding:0 10px">Ausstieg: Ziel/Stop</button>
-  <button class="chip ic" id="spb" aria-pressed="false" title="Spot-Strategie nur für eigene Käufe: KAUF möglichst tief, VERKAUF möglichst hoch, keine Shorts">Spot</button><button class="chip ic" id="fmb" aria-pressed="false" title="Käufe und Verkäufe deiner ★ Fib-Regel einzeichnen – nur im Wochenchart, mit deinen Einstellungen (Zickzack · Zyklus · Stopp 1,236 · 3 Wochen · Nach Boden A · ohne 200 T · ohne Staffel), unabhängig von der Spot-Einstellung">★ Fib-Käufe</button>
+  <button class="chip ic" id="spb" aria-pressed="false" title="Spot-Strategie nur für eigene Käufe: KAUF möglichst tief, VERKAUF möglichst hoch, keine Shorts">Spot</button><button class="chip ic" id="ofb" aria-pressed="true" title="Deine selbst gezeichneten Fibonacci ein- und ausblenden (andere Zeichnungen bleiben)">Meine Fibs</button><button class="chip ic" id="fmfb" aria-pressed="false" title="Die Fibs, die die ★ Fib-Regel selbst zieht (Hoch → erstes Tief: Fib 0, 0,65 ↑, 0,5, Fib 1, 1,236), gestrichelt einzeichnen – nur mit ★ Fib-Käufe im Wochenchart">Regel-Fibs</button><button class="chip ic" id="fmb" aria-pressed="false" title="Käufe und Verkäufe deiner ★ Fib-Regel einzeichnen – nur im Wochenchart, mit deinen Einstellungen (Zickzack · Zyklus · Stopp 1,236 · 3 Wochen · Nach Boden A · ohne 200 T · ohne Staffel), unabhängig von der Spot-Einstellung">★ Fib-Käufe</button>
   <button class="chip ic" id="spm" title="Welche Spot-Regel: Überverkauft (RSI) / Trendfolge (MACD-Nulllinie mit Notbremse – im Tageschart die bisher einzige getestete Kaufregel mit Vorteil) / Rücksetzer im Aufwärtstrend / Zyklus (nur Bitcoin) / Bewertung (Mayer-Multiple) / ★ Fib (deine eigene Methode)" style="padding:0 10px">Spot: Rücksetzer</button>
   <button class="chip ic" id="sps" title="Staffelkauf: aus / 1/3 beim Kaufsignal, 1/3 bei −15 %, 1/3 bei −30 % unter dem ersten Kaufkurs / zusätzlich Rest kaufen, wenn der Kurs 10 % über dem ersten Kauf schließt" style="padding:0 10px">Staffel: aus</button>
   <button class="chip ic" id="spq" title="Nur für ★ Fib (eigene): Fibs vom Zickzack suchen lassen oder deine selbst gezogenen Fibonacci-Zeichnungen (Hoch → Tief) nehmen" style="padding:0 10px">Fibs: Zickzack</button>
@@ -2140,7 +2140,7 @@ canvas {
 {
   const $ = (s) => document.querySelector(s);
   // Einstellungen, die beim Abgleich zwischen Geräten mitgehen (Schlüssel „chartwerk:…“)
-  const SYNC_IND = ["rsi", "mc", "ms", "mcf", "msf", "msx", "dv", "dvs", "sp", "fm", "spm", "sps", "spf", "spq", "spxn", "spz", "spsl", "spnb", "allsame",
+  const SYNC_IND = ["rsi", "mc", "ms", "mcf", "msf", "msx", "dv", "dvs", "sp", "fm", "fmf", "ofh", "spm", "sps", "spf", "spq", "spxn", "spz", "spsl", "spnb", "allsame",
     "ema", "zn", "tr", "sc", "pg", "mw", "lq", "ht", "gp", "cy", "pi", "hr", "gpw", "gpmin", "ssk"];
   // dazu je Markt die eigene EMA-Strategie („EMA-Strategie einstellen und optimieren“)
   const syncKeys = () => SYNC_IND.concat(SYMS.map((s) => "emap:" + s.id));
@@ -2155,7 +2155,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 171,
+  const VERSION = 172,
     VDATE = "15.12.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -5488,7 +5488,7 @@ canvas {
     dvDraw(w, i0, i1);
     if (!hidden)
       drawings.forEach((d, k) => {
-        if (!d.hd) shape(d, k === sel);
+        if (!d.hd && !(ofHide && d.k === "fib")) shape(d, k === sel);
       });
     if (magnet && mp && tool !== "brush" && (tool !== "cursor" || (act && act.k === "pt")) && (hover || act)) {
       const sn = snapInfo(...mp);
@@ -5690,7 +5690,7 @@ canvas {
     if (hidden) return -1;
     for (let k = drawings.length - 1; k >= 0; k--) {
       const d = drawings[k];
-      if (d.hd) continue;
+      if (d.hd || (ofHide && d.k === "fib")) continue;
       const ps = d.pts.map(P);
       let dd = Infinity;
       if (d.k === "trend" || d.k === "info") dd = distSeg(px, py, ...ps[0], ...ps[1]);
@@ -6215,7 +6215,9 @@ canvas {
        Steigen: Kauf, wenn der Kurs nach einem Rutsch unter das erste Tief wieder darüber schließt (Boden) oder 4 Wochen über der 0,65
        (von unten gemessen) schließt (bestätigt). Dazwischen halten. Hoch/Tief findet ein
        Zickzack ohne Blick in die Zukunft; seine Schwelle richtet sich nach der Schwankung des Marktes (3,5 × Wochen-Schwankung, 12–45 %). */
-  let showFM = false, // v166: Käufe/Verkäufe der ★ Fib-Regel zusätzlich einzeichnen (nur Woche)
+  let showFMF = false, // v172: Fibs der ★ Fib-Regel einzeichnen (zu ★ Fib-Käufe)
+    ofHide = false, // v172: eigene Fib-Zeichnungen ausblenden
+    showFM = false, // v166: Käufe/Verkäufe der ★ Fib-Regel zusätzlich einzeichnen (nur Woche)
     showSP = false,
     spM = 2,
     spSL = false, // Fib-Regel: Stopp-Linie 1,618 statt 1,236
@@ -6232,6 +6234,8 @@ canvas {
   try {
     showSP = localStorage.getItem("chartwerk:sp") === "1";
     showFM = localStorage.getItem("chartwerk:fm") === "1";
+    showFMF = localStorage.getItem("chartwerk:fmf") === "1";
+    ofHide = localStorage.getItem("chartwerk:ofh") === "1";
     const v = localStorage.getItem("chartwerk:spm");
     if (/^[0-5]$/.test(v || "")) spM = +v;
     spS = Math.max(0, Math.min(2, +localStorage.getItem("chartwerk:sps") || 0));
@@ -6835,6 +6839,8 @@ canvas {
       localStorage.setItem("chartwerk:dvs", String(dvSrc));
       localStorage.setItem("chartwerk:sp", showSP ? "1" : "0");
       localStorage.setItem("chartwerk:fm", showFM ? "1" : "0");
+      localStorage.setItem("chartwerk:fmf", showFMF ? "1" : "0");
+      localStorage.setItem("chartwerk:ofh", ofHide ? "1" : "0");
       localStorage.setItem("chartwerk:spm", String(spM));
       localStorage.setItem("chartwerk:sps", String(spS));
       localStorage.setItem("chartwerk:spf", spF ? "1" : "0");
@@ -6864,6 +6870,8 @@ canvas {
       dvSrc = g("dvs") === "1" ? 1 : 0;
       showSP = g("sp") === "1";
       showFM = g("fm") === "1";
+      showFMF = g("fmf") === "1";
+      ofHide = g("ofh") === "1";
       if (/^[0-5]$/.test(g("spm") || "")) spM = +g("spm");
       spS = Math.max(0, Math.min(2, +g("sps") || 0));
       spF = g("spf") === "1";
@@ -8807,6 +8815,9 @@ canvas {
     $("#cmpb").style.display = showMS || showDV ? "" : "none";
     $("#spb").setAttribute("aria-pressed", showSP);
     $("#fmb").setAttribute("aria-pressed", showFM);
+    $("#fmfb").setAttribute("aria-pressed", showFMF);
+    $("#fmfb").style.display = showFM ? "" : "none";
+    $("#ofb").setAttribute("aria-pressed", !ofHide);
     $("#spm").style.display = $("#spc").style.display = $("#sps").style.display = showSP ? "" : "none";
     $("#sps").textContent = "Staffel: " + ["aus", "1/3 · −15 % · −30 %", "1/3 · −15 % · −30 % · Rest bei +10 %"][spS];
     $("#sps").setAttribute("aria-pressed", spS > 0);
@@ -8846,6 +8857,10 @@ canvas {
     else if (k === "fm") {
       showFM = !showFM;
       if (showFM && tf.id !== "1W") toast("★ Fib-Käufe werden nur im Wochenchart eingezeichnet");
+    } else if (k === "fmf") showFMF = !showFMF;
+    else if (k === "ofh") {
+      ofHide = !ofHide;
+      if (ofHide && sel >= 0 && drawings[sel] && drawings[sel].k === "fib") sel = -1;
     } else if (k === "spm") spM = (spM + 1) % SPN;
     else if (k === "sps") spS = (spS + 1) % 3;
     else if (k === "spf") spF = !spF;
@@ -8870,6 +8885,8 @@ canvas {
   $("#dvs").onclick = () => indTog("dvs");
   $("#spb").onclick = () => indTog("sp");
   $("#fmb").onclick = () => indTog("fm");
+  $("#fmfb").onclick = () => indTog("fmf");
+  $("#ofb").onclick = () => indTog("ofh");
   $("#pfib").onclick = () => pstSet("fib");
   $("#pmacd").onclick = () => pstSet("macd");
   $("#pnk").onclick = () => pstSet("nk");
@@ -9023,6 +9040,38 @@ canvas {
             h: 15,
             gap: 15,
           });
+      });
+    // v172: Fibs der ★ Fib-Regel (Schalter „Regel-Fibs“), nur wenn die Spot-Regel sie nicht ohnehin zeichnet
+    if (showFM && showFMF && tf.id === "1W" && IN && IN.fm && IN.fm.fib && !(showSP && IN.sp && spM === SPOWN))
+      IN.fm.fib.forEach((f) => {
+        const a = f.hi,
+          e = f.end != null ? f.end : data.length - 1;
+        if (e < i0 || a > i1) return;
+        const xa = Math.max(0, x(a)),
+          xe = Math.min(w, x(e));
+        ctx.save();
+        ctx.setLineDash([5, 4]);
+        ctx.lineWidth = 1;
+        ctx.font = '10px "IBM Plex Sans",system-ui';
+        ctx.textAlign = "left";
+        ctx.textBaseline = "bottom";
+        [
+          [f.H, "#8d98a1", "Fib 0"],
+          [f.k, "#26a69a", "0,65 ↑"],
+          [f.m, "#c0a060", "0,5"],
+          [f.L, "#8d98a1", "Fib 1"],
+          [f.x, "#ef5350", f.xl || "1,236"],
+        ].forEach(([v, col, lb]) => {
+          if (!(v > 0)) return;
+          const yy = Math.round(y(v)) + 0.5;
+          ctx.strokeStyle = ctx.fillStyle = col;
+          ctx.beginPath();
+          ctx.moveTo(xa, yy);
+          ctx.lineTo(xe, yy);
+          ctx.stroke();
+          ctx.fillText(`${lb} (${fmt(v)})`, xa + 3, yy - 2);
+        });
+        ctx.restore();
       });
     // v167: zukünftige Signale der ★ Fib-Regel – Kurslinien, an denen der nächste Kauf bzw. Verkauf ausgelöst würde
     const FN = fmNext();
@@ -14369,6 +14418,8 @@ canvas {
     ["dvb", "Divergenzen (RSI/MACD)"],
     ["spb", "Spot-Strategie (nur Kauf/Verkauf)"],
     ["fmb", "★ Fib-Käufe und -Verkäufe (nur Woche)"],
+    ["fmfb", "Regel-Fibs (zu ★ Fib-Käufe)"],
+    ["ofb", "Meine Fibs (eigene Fib-Zeichnungen)"],
   ];
   const EYE = (on) =>
     '<svg viewBox="0 0 22 22"><path d="M2 11s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><circle cx="11" cy="11" r="2.5"/>' +

@@ -419,3 +419,10 @@ Im Fenster „Nachfrage“ der Knopf „Markt-Scanner“: für alle Coins und Go
 (Woche, eigene Einstellungen: investiert/wartet, nächstes Signal mit Kurs und Abstand, Ergebnis der Regel gegen Halten),
 MACD-Kauf (Tag: MACD-Linie über/unter 0 und seit wie vielen Tagen) und Kauf-Stufen (Rückgang vom Rekord-Wochenschluss,
 erreichte Stufe, nächste Stufe). Sortiert: nahe an einem ★ Fib-Kauf, MACD neu über 0, Kauf-Stufe erreicht. Nur Information.
+
+## Meine Fibs / Regel-Fibs (v172)
+
+Zwei Schalter neben „★ Fib-Käufe“: „Meine Fibs“ blendet die eigenen Fibonacci-Zeichnungen aus und ein (andere
+Zeichnungen bleiben; ausgeblendete Fibs lassen sich auch nicht anklicken). „Regel-Fibs“ (nur sichtbar, wenn ★ Fib-Käufe an
+ist) zeichnet die Fibs der ★ Fib-Regel gestrichelt ein: Fib 0, 0,65 ↑, 0,5, Fib 1, 1,236 – nur im Wochenchart. Beide
+Schalter werden gespeichert und abgeglichen; „Meine Ansicht“ lässt sie unverändert.
