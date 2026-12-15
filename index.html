@@ -1860,7 +1860,7 @@ canvas {
   <button class="chip ic" id="mwb" aria-pressed="false" title="Kalshi/Polymarket: was der Markt für feste Termine einpreist">Marktwetten</button>
   <button class="chip ic" id="htb" aria-pressed="false" title="Kalshi/Polymarket: Welche Hochs und Tiefs werden bis zum Termin erreicht?">Hoch/Tief-Wetten</button>
   <button class="chip ic" id="rsib" aria-pressed="true" title="Ultimate RSI (14) mit Signallinie und 80/20-Zonen, eigenes Fenster unter dem Chart">RSI</button>
-  <button class="chip ic" id="mcb" aria-pressed="true" title="MACD 12/26/9 mit Farbwechsel, eigenes Fenster unter dem Chart">MACD</button>
+  <button class="chip ic" id="mcb" aria-pressed="true" title="MACD 12/26/9 mit Farbwechsel, eigenes Fenster unter dem Chart">MACD</button><button class="chip ic" id="wtb" aria-pressed="false" title="Wellen: WaveTrend 10/21 mit Geldfluss-Fläche (Prinzip wie Market Cipher B / „Wellenanker“), eigenes Fenster. Kleine Punkte = Kreuzungen, große Punkte = Kreuzung unter −60 (Kauf) bzw. über +60 (Verkauf). Mit Check: wie oft der Kurs 10 Kerzen später höher bzw. tiefer war.">Wellen</button>
   <button class="chip ic" id="mcf" title="MACD-Zeitrahmen: wie Chart oder nächsthöherer (MTF)" style="padding:0 10px">TF: Chart</button>
   <button class="chip ic" id="msb" aria-pressed="true" title="BUY/SELL bei MACD-Kreuzung, Position mit Ziel und Stop (2×/3× ATR) und Check">MACD-Signale</button>
   <button class="chip ic" id="msf" title="Welche MACD-Signale: alle Kreuzungen / mit Trend (BUY nur bei MACD über null, SELL nur unter null, ohne Wackler) / nur Nulllinien-Durchgänge" style="padding:0 10px">Signale: alle</button>
@@ -2140,7 +2140,7 @@ canvas {
 {
   const $ = (s) => document.querySelector(s);
   // Einstellungen, die beim Abgleich zwischen Geräten mitgehen (Schlüssel „chartwerk:…“)
-  const SYNC_IND = ["rsi", "mc", "ms", "mcf", "msf", "msx", "dv", "dvs", "sp", "fm", "fmf", "fmr", "spmv", "ofh", "spm", "sps", "spf", "spq", "spxn", "spz", "spsl", "spnb", "allsame",
+  const SYNC_IND = ["rsi", "wt", "mc", "ms", "mcf", "msf", "msx", "dv", "dvs", "sp", "fm", "fmf", "fmr", "spmv", "ofh", "spm", "sps", "spf", "spq", "spxn", "spz", "spsl", "spnb", "allsame",
     "ema", "zn", "tr", "sc", "pg", "mw", "lq", "ht", "gp", "cy", "pi", "hr", "gpw", "gpmin", "ssk"];
   // dazu je Markt die eigene EMA-Strategie („EMA-Strategie einstellen und optimieren“)
   const syncKeys = () => SYNC_IND.concat(SYMS.map((s) => "emap:" + s.id));
@@ -2155,7 +2155,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 175,
+  const VERSION = 176,
     VDATE = "15.12.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -5680,6 +5680,7 @@ canvas {
         : "") +
       msText(i) +
       dvText(i) +
+      wtText(i) +
       spText(i) +
       fmShort(i) +
       fmBil()
@@ -6186,6 +6187,7 @@ canvas {
   }
   /* Indikatoren-Fenster unter dem Chart: Ultimate RSI, MACD (wahlweise nächsthöherer Zeitrahmen), MACD-Signale. Nachgerechnet nach den bekannten Formeln. */
   let showRSI = true,
+    showWT = false, // v176: Wellen (WaveTrend + Geldfluss), eigenes Fenster
     showMC = true,
     showMS = true,
     mcUp = false,
@@ -6201,6 +6203,7 @@ canvas {
   } catch (e) {}
   try {
     showRSI = localStorage.getItem("chartwerk:rsi") !== "0";
+    showWT = localStorage.getItem("chartwerk:wt") === "1";
     showMC = localStorage.getItem("chartwerk:mc") !== "0";
     showMS = localStorage.getItem("chartwerk:ms") !== "0";
     mcUp = localStorage.getItem("chartwerk:mcf") === "1";
@@ -6861,6 +6864,7 @@ canvas {
   function indSave() {
     try {
       localStorage.setItem("chartwerk:rsi", showRSI ? "1" : "0");
+      localStorage.setItem("chartwerk:wt", showWT ? "1" : "0");
       localStorage.setItem("chartwerk:mc", showMC ? "1" : "0");
       localStorage.setItem("chartwerk:ms", showMS ? "1" : "0");
       localStorage.setItem("chartwerk:mcf", mcUp ? "1" : "0");
@@ -6896,6 +6900,7 @@ canvas {
       msF = [0, 1, 2].includes(+g("msf")) ? +g("msf") : 0;
       msX = g("msx") === "1" ? 1 : 0;
       showRSI = g("rsi") !== "0";
+      showWT = g("wt") === "1";
       showMC = g("mc") !== "0";
       showMS = g("ms") !== "0";
       mcUp = g("mcf") === "1";
@@ -6927,7 +6932,7 @@ canvas {
     MS_SL = 2,
     MS_TP = 3;
   function paneN() {
-    return (showRSI ? 1 : 0) + (showMC ? 1 : 0);
+    return (showRSI ? 1 : 0) + (showMC ? 1 : 0) + (showWT ? 1 : 0);
   }
   function paneH() {
     const k = paneN();
@@ -7269,6 +7274,67 @@ canvas {
     DV_MIN = 5,
     DV_MAX = 60,
     DV_N = 10;
+  // v176: Wellen = WaveTrend (LazyBear 10/21) + Geldfluss-Fläche wie bei Market Cipher B. Nur Kerzen bis i (kein Blick voraus).
+  // Signal an der Kerze, an der wt1 wt2 kreuzt; groß = Kreuzung nach oben mit wt2 ≤ −60 bzw. nach unten mit wt2 ≥ +60.
+  // Check: Kurs DV_N Kerzen später höher/tiefer als im Durchschnitt aller Kerzen, als Trade mit 2 × Gebühr.
+  const WT_N1 = 10,
+    WT_N2 = 21,
+    WT_OB = 60,
+    WT_MF = 60;
+  function wtCalc() {
+    const n = data.length,
+      ap = data.map((b) => (b.h + b.l + b.c) / 3),
+      esa = emaA(ap, WT_N1),
+      dd = emaA(ap.map((v, i) => (esa[i] == null ? null : Math.abs(v - esa[i]))), WT_N1),
+      ci = ap.map((v, i) => (esa[i] == null || !dd[i] ? null : (v - esa[i]) / (0.015 * dd[i]))),
+      w1 = emaA(ci, WT_N2),
+      w2 = smaA(w1, 4),
+      mf = smaA(data.map((b) => (b.h > b.l ? ((b.c - b.o) / (b.h - b.l)) * 150 : 0)), WT_MF),
+      sg = [];
+    for (let i = 1; i < n; i++) {
+      if (w1[i] == null || w2[i] == null || w1[i - 1] == null || w2[i - 1] == null) continue;
+      const up = w1[i - 1] <= w2[i - 1] && w1[i] > w2[i],
+        dn = w1[i - 1] >= w2[i - 1] && w1[i] < w2[i];
+      if (up || dn) sg.push({ i, d: up ? 1 : -1, big: up ? w2[i] <= -WT_OB : w2[i] >= WT_OB });
+    }
+    const C = data.map((b) => b.c);
+    let upN = 0,
+      tot = 0,
+      sum = 0;
+    for (let i = 0; i + DV_N < n; i++) {
+      tot++;
+      sum += C[i + DV_N] / C[i] - 1;
+      if (C[i + DV_N] > C[i]) upN++;
+    }
+    const st = { 1: { n: 0, h: 0, r: 0, R: [] }, [-1]: { n: 0, h: 0, r: 0, R: [] }, base: tot ? upN / tot : 0.5, baseR: tot ? sum / tot : 0 };
+    sg.forEach((q) => {
+      if (!q.big || q.i + DV_N >= n) return;
+      const r = C[q.i + DV_N] / C[q.i] - 1,
+        s = st[q.d];
+      s.n++;
+      s.r += r;
+      s.R.push(q.d * r - 2 * FEE);
+      if (q.d > 0 ? r > 0 : r < 0) s.h++;
+    });
+    st[1].E = edgeOf(st[1].R);
+    st[-1].E = edgeOf(st[-1].R);
+    return { w1, w2, mf, sg, st };
+  }
+  function wtText(i) {
+    if (!showWT || !IN || !IN.wt) return "";
+    const D = IN.wt,
+      st = D.st,
+      q = D.sg.filter((z) => z.big && z.i <= i).pop(),
+      pc = (v) => Math.round(v * 100) + " %",
+      pr = (v) => (v >= 0 ? "+" : "") + (v * 100).toLocaleString("de-DE", { maximumFractionDigits: 1 }) + " %";
+    const one = (d, lb) => {
+      const s = st[d];
+      if (!s || !s.n) return `${lb} noch kein Signal`;
+      const exp = d > 0 ? st.base : 1 - st.base;
+      return `${lb} ${s.n}× · danach ${DV_N} Kerzen ${d > 0 ? "höher" : "tiefer"}: <b>${pc(s.h / s.n)}</b> (sonst ${pc(exp)}) · Ø ${pr(s.r / s.n)} (sonst ${pr(st.baseR)}) · als Trade: ${edgeTxt(s.E)}`;
+    };
+    return `<span><b style="color:#4fa3ff">Wellen</b> ${WT_N1}/${WT_N2}${q ? ` · letztes großes Signal <b class="${q.d > 0 ? "up" : "dn"}">${q.d > 0 ? "KAUF ●" : "VERKAUF ●"}</b> ${tfull(data[q.i].t)}` : ""} · Check: ${one(1, "● Kauf")} · ${one(-1, "● Verkauf")}</span>`;
+  }
   function dvCalc(R, MC) {
     const n = data.length,
       I = dvSrc ? MC.m : R,
@@ -8728,7 +8794,7 @@ canvas {
       M = T ? macdUp(T) : macdOf(data.map((b) => b.c)),
       MS = msSignals(T ? M.c : M, T),
       MC = T ? macdOf(data.map((b) => b.c)) : M;
-    IN = { rsi: R.r, rsig: R.s, m: M.m, g: M.g, h: M.h, T, ms: MS, dv: dvCalc(R.r, MC), sp: showSP ? spCalc(spM) : null, fm: showFM && tf.id === "1W" ? fmCalc() : null, rz: showRZ ? spCalc(5) : null, ...(showSW ? (() => { const P = swCalc(); return { sw: swFilt(P, swMin / 100), swA: P }; })() : { sw: null, swA: null }) };
+    IN = { rsi: R.r, rsig: R.s, m: M.m, g: M.g, h: M.h, T, ms: MS, dv: dvCalc(R.r, MC), wt: showWT ? wtCalc() : null, sp: showSP ? spCalc(spM) : null, fm: showFM && tf.id === "1W" ? fmCalc() : null, rz: showRZ ? spCalc(5) : null, ...(showSW ? (() => { const P = swCalc(); return { sw: swFilt(P, swMin / 100), swA: P }; })() : { sw: null, swA: null }) };
   }
   // empfohlene Einstellung der eigenen Fib-Methode (Spot-Check 29.11.: BTC, ETH, Gold, ZEC)
   const REC = [
@@ -8844,6 +8910,7 @@ canvas {
   function indUI() {
     recUI();
     $("#rsib").setAttribute("aria-pressed", showRSI);
+    $("#wtb").setAttribute("aria-pressed", showWT);
     $("#mcb").setAttribute("aria-pressed", showMC);
     $("#msb").setAttribute("aria-pressed", showMS);
     $("#dvb").setAttribute("aria-pressed", showDV);
@@ -8888,6 +8955,7 @@ canvas {
   }
   function indTog(k) {
     if (k === "rsi") showRSI = !showRSI;
+    else if (k === "wt") showWT = !showWT;
     else if (k === "mc") showMC = !showMC;
     else if (k === "ms") showMS = !showMS;
     else if (k === "mcf") mcUp = !mcUp;
@@ -8914,13 +8982,14 @@ canvas {
     else if (k === "spsl") spSL = !spSL;
     else if (k === "spnb") spNB = (spNB + 1) % 4;
     indSave();
-    if (k === "mcf" || k === "msf" || k === "mc" || k === "msx" || k === "dvs" || k === "sp" || k === "fm" || k === "spm" || k === "sps" || k === "spf" || k === "spq" || k === "spx" || k === "spz" || k === "spsl" || k === "spnb" || k === "spmv") indCalc();
+    if (k === "wt" || k === "mcf" || k === "msf" || k === "mc" || k === "msx" || k === "dvs" || k === "sp" || k === "fm" || k === "spm" || k === "sps" || k === "spf" || k === "spq" || k === "spx" || k === "spz" || k === "spsl" || k === "spnb" || k === "spmv") indCalc();
     clampView();
     ui();
     draw();
   }
   $("#rsib").onclick = () => indTog("rsi");
   $("#mcb").onclick = () => indTog("mc");
+  $("#wtb").onclick = () => indTog("wt");
   $("#msb").onclick = () => indTog("ms");
   $("#mcf").onclick = () => indTog("mcf");
   $("#msf").onclick = () => indTog("msf");
@@ -9311,6 +9380,7 @@ canvas {
     const panes = [];
     if (showRSI) panes.push("rsi");
     if (showMC) panes.push("mc");
+    if (showWT && IN.wt) panes.push("wt");
     panes.forEach((p, pi) => {
       const T0 = y0 + pi * pH,
         B0 = T0 + pH;
@@ -9344,7 +9414,69 @@ canvas {
         ctx.rect(0, T0 + 1, w, pH - 1);
         ctx.clip();
       };
-      if (p === "rsi") {
+      if (p === "wt") {
+        const D = IN.wt,
+          Y = (v) => T0 + 6 + ((100 - Math.max(-100, Math.min(100, v))) / 200) * (pH - 12),
+          z = Math.round(Y(0)) + 0.5,
+          bw2 = Math.max(1, view.bw * 0.8);
+        // Geldfluss-Fläche (grün = Zufluss, rot = Abfluss)
+        for (let i = i0; i <= i1; i++) {
+          const v = D.mf[i];
+          if (v == null) continue;
+          ctx.fillStyle = v >= 0 ? "rgba(38,166,154,.35)" : "rgba(239,83,80,.35)";
+          const yy = Y(v * 2);
+          ctx.fillRect(x(i) - bw2 / 2, Math.min(yy, z), bw2, Math.max(1, Math.abs(yy - z)));
+        }
+        ctx.strokeStyle = "#3a4550";
+        ctx.setLineDash([3, 4]);
+        [WT_OB, 0, -WT_OB].forEach((v) => seg(0, Math.round(Y(v)) + 0.5, w, Math.round(Y(v)) + 0.5));
+        ctx.setLineDash([]);
+        // Welle 1 als blaue Fläche, Welle 2 als Linie
+        ctx.beginPath();
+        let st = 0,
+          lx = 0;
+        for (let i = i0; i <= i1; i++) {
+          if (D.w1[i] == null) continue;
+          if (!st) {
+            ctx.moveTo(x(i), z);
+            st = 1;
+          }
+          ctx.lineTo(x(i), Y(D.w1[i]));
+          lx = x(i);
+        }
+        if (st) {
+          ctx.lineTo(lx, z);
+          ctx.closePath();
+          ctx.fillStyle = "rgba(79,163,255,.45)";
+          ctx.fill();
+        }
+        ctx.strokeStyle = "#e6f1ff";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        st = 0;
+        for (let i = i0; i <= i1; i++) {
+          if (D.w2[i] == null) continue;
+          if (!st) {
+            ctx.moveTo(x(i), Y(D.w2[i]));
+            st = 1;
+          } else ctx.lineTo(x(i), Y(D.w2[i]));
+        }
+        ctx.stroke();
+        D.sg.forEach((q) => {
+          if (q.i < i0 || q.i > i1) return;
+          ctx.beginPath();
+          ctx.arc(x(q.i), Y(D.w2[q.i]), q.big ? 4.5 : 2, 0, 7);
+          ctx.fillStyle = q.d > 0 ? (q.big ? "#26d07c" : "rgba(38,208,124,.7)") : q.big ? "#ff5252" : "rgba(255,82,82,.7)";
+          ctx.fill();
+        });
+        const v1 = D.w1[hi],
+          v2 = D.w2[hi],
+          f = (v) => (v == null ? "–" : Math.round(v).toLocaleString("de-DE"));
+        lab(`Wellen ${WT_N1}/${WT_N2}   ${f(v1)} / ${f(v2)}${v2 != null ? (v2 >= WT_OB ? " · überkauft" : v2 <= -WT_OB ? " · überverkauft" : "") : ""} · Geldfluss ${D.mf[hi] == null ? "–" : D.mf[hi] >= 0 ? "Zufluss" : "Abfluss"}`);
+        ax("60", Y(WT_OB));
+        ax("−60", Y(-WT_OB));
+        if (v1 != null) ax(f(v1), Y(v1), v1 >= (v2 == null ? 0 : v2) ? "#1f5fa8" : "#a83c3a");
+      } else if (p === "rsi") {
         const Y = (v) => T0 + 6 + ((100 - v) / 100) * (pH - 12);
         ctx.setLineDash([3, 4]);
         ctx.strokeStyle = "#3a4550";
@@ -10023,6 +10155,7 @@ canvas {
         emb: showEMA,
         rsib: showRSI,
         mcb: showMC,
+        wtb: showWT,
         msb: showMS,
         dvb: showDV,
         spb: showSP,
@@ -10056,6 +10189,7 @@ canvas {
       if ("emb" in i) showEMA = !!i.emb;
       if ("rsib" in i) showRSI = !!i.rsib;
       if ("mcb" in i) showMC = !!i.mcb;
+      if ("wtb" in i) showWT = !!i.wtb;
       if ("msb" in i) showMS = !!i.msb;
       if ("dvb" in i) showDV = !!i.dvb;
       if ("spb" in i) showSP = !!i.spb;
@@ -10131,6 +10265,7 @@ canvas {
     emb: showEMA,
     rsib: showRSI,
     mcb: showMC,
+    wtb: showWT,
     msb: showMS,
     dvb: showDV,
     spb: showSP,
@@ -10406,6 +10541,7 @@ canvas {
         emb: showEMA,
         rsib: showRSI,
         mcb: showMC,
+        wtb: showWT,
         msb: showMS,
         dvb: showDV,
         spb: showSP,
@@ -14479,6 +14615,7 @@ canvas {
     ["swb", "Tage Hoch → Tief → Hoch"],
     ["rsib", "Ultimate RSI (eigenes Fenster)"],
     ["mcb", "MACD mit Farbwechsel (eigenes Fenster)"],
+    ["wtb", "Wellen (WaveTrend + Geldfluss, eigenes Fenster)"],
     ["msb", "MACD-Signale BUY/SELL mit Ziel/Stop"],
     ["dvb", "Divergenzen (RSI/MACD)"],
     ["spb", "Spot-Strategie (nur Kauf/Verkauf)"],

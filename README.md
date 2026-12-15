@@ -445,3 +445,12 @@ Kauf-Stufen-Marken im Chart: nahe beieinander liegende Marken eines Bärenmarkts
 (z. B. „Kauf-Stufen 1+2+3 · REST ▲“) und weichen den Kauf-/Verkaufsschildern aus. Regel-Fibs: Beschriftungen, die
 sich überdecken würden, entfallen (neuester Fib zuerst), die Linien bleiben. Fib-Bilanz nennt die 0,1 % Gebühr je Kauf
 und Verkauf.
+
+## Wellen (v176)
+
+Schalter „Wellen“ neben MACD: eigenes Fenster mit WaveTrend 10/21 (Prinzip wie Market Cipher B bzw. der „Wellenanker“
+aus einem Livestream). Blaue Fläche = schnelle Welle, helle Linie = langsame Welle, rote/grüne Balken = Geldfluss
+((Schluss − Eröffnung) / Spanne × 150, Schnitt 60 Kerzen). Kleine Punkte = jede Kreuzung, große Punkte = Kreuzung nach
+oben unter −60 (Kauf) bzw. nach unten über +60 (Verkauf). Legende mit Check wie bei den Divergenzen: wie oft der Kurs
+10 Kerzen nach einem großen Punkt höher bzw. tiefer war, gegen alle Kerzen, und als Trade mit 2 × Gebühr (Edge ab 30
+Trades). Nur Anzeige, keine Handelsregel.
