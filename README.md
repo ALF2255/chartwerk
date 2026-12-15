@@ -412,3 +412,10 @@ der 1,236). Legende nennt den laufenden Fib mit 0,5 und 0,65.
 Knopf „Meine Ansicht“ neben den Strategie-Knöpfen: schaltet mit einem Tipp nur Wochenchart, ★ Fib-Käufe, Kauf-Stufen und
 Boden-Check ein und alle anderen Anzeigen aus. Die vorherige Ansicht (Zeitrahmen und eingeschaltete Anzeigen) wird
 gespeichert (`chartwerk:myv`); nochmal tippen stellt sie wieder her. LED leuchtet, solange „Meine Ansicht“ aktiv ist.
+
+## Markt-Scanner (v169)
+
+Im Fenster „Nachfrage“ der Knopf „Markt-Scanner“: für alle Coins und Gold der Ist-Stand der eigenen Regeln – ★ Fib
+(Woche, eigene Einstellungen: investiert/wartet, nächstes Signal mit Kurs und Abstand, Ergebnis der Regel gegen Halten),
+MACD-Kauf (Tag: MACD-Linie über/unter 0 und seit wie vielen Tagen) und Kauf-Stufen (Rückgang vom Rekord-Wochenschluss,
+erreichte Stufe, nächste Stufe). Sortiert: nahe an einem ★ Fib-Kauf, MACD neu über 0, Kauf-Stufe erreicht. Nur Information.
