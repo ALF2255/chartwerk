@@ -454,3 +454,11 @@ aus einem Livestream). Blaue Fläche = schnelle Welle, helle Linie = langsame We
 oben unter −60 (Kauf) bzw. nach unten über +60 (Verkauf). Legende mit Check wie bei den Divergenzen: wie oft der Kurs
 10 Kerzen nach einem großen Punkt höher bzw. tiefer war, gegen alle Kerzen, und als Trade mit 2 × Gebühr (Edge ab 30
 Trades). Nur Anzeige, keine Handelsregel.
+
+## Wellen-Test (v177)
+
+Knopf „Wellen-Test“ (sichtbar mit Wellen an): dieselben Wellen-Signale über alle 54 Coins des Strategie-Tests (Binance,
+gegen USDT) in 4 Std (bis 2000 Kerzen), Tag (bis 3000) und Woche (bis 1000). Je Signal-Art: Anzahl, „richtig“ (Kurs
+10 Kerzen später in Signalrichtung) gegen „sonst“ (alle Kerzen desselben Coins), „Vorsprung“ (Log-Rendite minus
+Durchschnitt aller Kerzen desselben Coins, bei Verkauf umgekehrt), t, ältere | neuere Hälfte, Ergebnis als Trade mit
+Gebühren. „besser als Zufall ✓“ ab 30 Signalen, t > 2 und beide Hälften positiv. Darunter dieselbe Tabelle nur für Bitcoin.

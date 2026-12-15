@@ -1860,7 +1860,7 @@ canvas {
   <button class="chip ic" id="mwb" aria-pressed="false" title="Kalshi/Polymarket: was der Markt für feste Termine einpreist">Marktwetten</button>
   <button class="chip ic" id="htb" aria-pressed="false" title="Kalshi/Polymarket: Welche Hochs und Tiefs werden bis zum Termin erreicht?">Hoch/Tief-Wetten</button>
   <button class="chip ic" id="rsib" aria-pressed="true" title="Ultimate RSI (14) mit Signallinie und 80/20-Zonen, eigenes Fenster unter dem Chart">RSI</button>
-  <button class="chip ic" id="mcb" aria-pressed="true" title="MACD 12/26/9 mit Farbwechsel, eigenes Fenster unter dem Chart">MACD</button><button class="chip ic" id="wtb" aria-pressed="false" title="Wellen: WaveTrend 10/21 mit Geldfluss-Fläche (Prinzip wie Market Cipher B / „Wellenanker“), eigenes Fenster. Kleine Punkte = Kreuzungen, große Punkte = Kreuzung unter −60 (Kauf) bzw. über +60 (Verkauf). Mit Check: wie oft der Kurs 10 Kerzen später höher bzw. tiefer war.">Wellen</button>
+  <button class="chip ic" id="mcb" aria-pressed="true" title="MACD 12/26/9 mit Farbwechsel, eigenes Fenster unter dem Chart">MACD</button><button class="chip ic" id="wtb" aria-pressed="false" title="Wellen: WaveTrend 10/21 mit Geldfluss-Fläche (Prinzip wie Market Cipher B / „Wellenanker“), eigenes Fenster. Kleine Punkte = Kreuzungen, große Punkte = Kreuzung unter −60 (Kauf) bzw. über +60 (Verkauf). Mit Check: wie oft der Kurs 10 Kerzen später höher bzw. tiefer war.">Wellen</button><button class="chip ic" id="wxb" title="Wellen-Test: dieselben Wellen-Signale über viele Coins (Binance) in 4 Std, Tag und Woche – ob die Punkte besser als Zufall sind" style="padding:0 10px">Wellen-Test</button>
   <button class="chip ic" id="mcf" title="MACD-Zeitrahmen: wie Chart oder nächsthöherer (MTF)" style="padding:0 10px">TF: Chart</button>
   <button class="chip ic" id="msb" aria-pressed="true" title="BUY/SELL bei MACD-Kreuzung, Position mit Ziel und Stop (2×/3× ATR) und Check">MACD-Signale</button>
   <button class="chip ic" id="msf" title="Welche MACD-Signale: alle Kreuzungen / mit Trend (BUY nur bei MACD über null, SELL nur unter null, ohne Wackler) / nur Nulllinien-Durchgänge" style="padding:0 10px">Signale: alle</button>
@@ -2155,7 +2155,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 176,
+  const VERSION = 177,
     VDATE = "15.12.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -8484,7 +8484,155 @@ canvas {
     if (!$("#kxp").classList.contains("on")) openPanel("#kxp");
     fxRun();
   };
-  $("#kxre").onclick = () => ($("#kxh").textContent.startsWith("Fib") ? fxRun() : kxRun());
+  $("#kxre").onclick = () => ($("#kxh").textContent.startsWith("Wellen") ? wxRun() : $("#kxh").textContent.startsWith("Fib") ? fxRun() : kxRun());
+  // v177: Wellen-Test – die Wellen-Signale (WaveTrend 10/21) über viele Coins und drei Zeitrahmen. Gemessen wird der Kurs
+  // DV_N Kerzen nach dem Signal gegen den Durchschnitt aller Kerzen desselben Coins (Log-Rendite, „Vorsprung“), damit ein
+  // steigender Markt Kaufsignale nicht besser aussehen lässt, als sie sind. t über alle Signale; Hälften = ältere/neuere Daten.
+  const wxD = {};
+  async function wxGet(host, id, iv, pages) {
+    const k = id + iv;
+    if (wxD[k]) return wxD[k];
+    let all = [],
+      end = null;
+    for (let p = 0; p < pages; p++) {
+      const a = await getJSON(`${host}/api/v3/klines?symbol=${id}USDT&interval=${iv}&limit=1000${end ? "&endTime=" + end : ""}`, 12000);
+      if (!Array.isArray(a) || !a.length) break;
+      all = a.map(kBar).concat(all);
+      if (a.length < 1000) break;
+      end = a[0][0] - 1;
+    }
+    return (wxD[k] = all);
+  }
+  async function wxRun() {
+    if (kxBusy) return;
+    kxBusy = true;
+    $("#kxh").textContent = "Wellen-Test (WaveTrend 10/21, viele Coins)";
+    const el = $("#kxt"),
+      host = bnHost || "https://data-api.binance.vision",
+      TFW = [
+        { iv: "4h", n: "4 Std", pages: 2 },
+        { iv: "1d", n: "Tag", pages: 3 },
+        { iv: "1w", n: "Woche", pages: 1 },
+      ],
+      KIND = [
+        ["bb", "● Kauf (groß, unter −60)"],
+        ["bbm", "● Kauf + Geldfluss Zufluss"],
+        ["bs", "● Verkauf (groß, über +60)"],
+        ["sb", "· Kauf (jede Kreuzung)"],
+        ["ss", "· Verkauf (jede Kreuzung)"],
+      ],
+      G = {},
+      GB = {};
+    $("#kxs").innerHTML = "";
+    $("#kxn").innerHTML = "";
+    const add = (M, tf, kd, o) => {
+      const g = ((M[tf] = M[tf] || {})[kd] = M[tf][kd] || { e: [], h: 0, bh: 0, tr: [], e1: [], e2: [], coins: new Set() });
+      g.e.push(o.e);
+      if (o.hit) g.h++;
+      g.bh += o.bh;
+      g.tr.push(o.tr);
+      (o.late ? g.e2 : g.e1).push(o.e);
+      g.coins.add(o.id);
+    };
+    let k = 0;
+    const sv = data;
+    try {
+      for (const id of KX_COINS) {
+        k++;
+        for (const T of TFW) {
+          el.innerHTML = `<p class="m">Lade ${T.n}-Kerzen … ${k} von ${KX_COINS.length} (${id})</p>`;
+          let d;
+          try {
+            d = await wxGet(host, id, T.iv, T.pages);
+          } catch (e) {
+            d = [];
+          }
+          if (!d || d.length < 150) continue;
+          data = d;
+          let W;
+          try {
+            W = wtCalc();
+          } finally {
+            data = sv;
+          }
+          const n = d.length,
+            C = d.map((b) => b.c),
+            L = [];
+          let up = 0;
+          for (let i = 0; i + DV_N < n; i++) {
+            L.push(Math.log(C[i + DV_N] / C[i]));
+            if (C[i + DV_N] > C[i]) up++;
+          }
+          if (!L.length) continue;
+          const bl = L.reduce((a, b) => a + b, 0) / L.length,
+            bu = up / L.length,
+            mid = Math.floor(n / 2);
+          W.sg.forEach((q) => {
+            if (q.i + DV_N >= n) return;
+            const r = C[q.i + DV_N] / C[q.i] - 1,
+              lr = Math.log(1 + r),
+              o = { id, e: q.d * (lr - bl), hit: q.d > 0 ? r > 0 : r < 0, bh: q.d > 0 ? bu : 1 - bu, tr: q.d * r - 2 * FEE, late: q.i >= mid },
+              kinds = q.big ? (q.d > 0 ? ["bb", "sb"].concat(W.mf[q.i] != null && W.mf[q.i] > 0 ? ["bbm"] : []) : ["bs", "ss"]) : [q.d > 0 ? "sb" : "ss"];
+            kinds.forEach((kd) => {
+              add(G, T.iv, kd, o);
+              if (id === "BTC") add(GB, T.iv, kd, o);
+            });
+          });
+        }
+      }
+    } finally {
+      data = sv;
+      kxBusy = false;
+    }
+    const st = (A) => {
+      const n = A.length;
+      if (!n) return { n: 0, m: null, t: null };
+      const m = A.reduce((a, b) => a + b, 0) / n;
+      let v = 0;
+      A.forEach((x) => (v += (x - m) ** 2));
+      const sd = n > 1 ? Math.sqrt(v / (n - 1)) : 0;
+      return { n, m, t: sd > 1e-9 && n > 2 ? m / (sd / Math.sqrt(n)) : null };
+    };
+    const pc = (v) => (v == null ? "–" : Math.round(v * 100) + " %"),
+      pr = (v) => (v == null ? "–" : (v >= 0 ? "+" : "−") + Math.abs(v * 100).toLocaleString("de-DE", { maximumFractionDigits: 1 }) + " %"),
+      vEx = (lg) => (lg == null ? null : Math.exp(lg) - 1);
+    const table = (M, small) =>
+      `<div style="overflow-x:auto"><table class="cmpt"><tr><th>Zeitrahmen</th><th>Signal</th><th>Anzahl</th><th>richtig</th><th>sonst</th><th>Vorsprung Ø</th><th>t</th><th>1. | 2. Hälfte</th><th>als Trade Ø</th><th>Urteil</th></tr>` +
+      TFW.map((T) =>
+        KIND.map(([kd, nm]) => {
+          const g = M[T.iv] && M[T.iv][kd];
+          if (!g || !g.e.length) return `<tr><td>${T.n}</td><td>${nm}</td><td>0</td><td colspan="7" class="m">keine Signale</td></tr>`;
+          const S = st(g.e),
+            A = st(g.e1),
+            B = st(g.e2),
+            TR = st(g.tr),
+            ok = S.n >= 30 && S.t != null && S.t >= 2 && A.m > 0 && B.m > 0,
+            bad = S.n >= 30 && S.t != null && S.t <= -2,
+            v = S.n < 30 ? `<span class="m">zu wenige (${S.n} von 30)</span>` : ok ? '<b class="up">besser als Zufall ✓</b>' : bad ? '<b class="dn">schlechter als Zufall</b>' : '<b class="dn">kein Beleg</b>';
+          return `<tr><td>${T.n}</td><td>${nm}</td><td>${S.n}${small ? "" : ` <span class="m">(${g.coins.size} Coins)</span>`}</td><td>${pc(g.h / S.n)}</td><td>${pc(g.bh / S.n)}</td><td class="${S.m >= 0 ? "up" : "dn"}">${pr(vEx(S.m))}</td><td>${tFmt(S.t)}</td><td>${pr(vEx(A.m))} | ${pr(vEx(B.m))}</td><td class="${TR.m >= 0 ? "up" : "dn"}">${pr(TR.m)}</td><td>${v}</td></tr>`;
+        }).join(""),
+      ).join("") +
+      `</table></div>`;
+    if (!Object.keys(G).length) {
+      el.innerHTML = '<p class="m">Keine Kurse geladen – Binance nicht erreichbar? Später mit „Neu“ erneut versuchen.</p>';
+      return;
+    }
+    el.innerHTML =
+      `<p><b>Alle Coins</b> (${KX_COINS.length} Coins von Binance, gegen USDT)</p>` +
+      table(G) +
+      `<p style="margin-top:10px"><b>Nur Bitcoin</b></p>` +
+      table(GB, true);
+    $("#kxn").innerHTML =
+      `Wellen genau wie im Chart: WaveTrend 10/21, Signal an der Kerze der Kreuzung (Schluss, kein Blick voraus), groß = Kreuzung unter −60 bzw. über +60. ` +
+      `Gemessen ${DV_N} Kerzen später. „richtig“ = Kurs in Signalrichtung, „sonst“ = Anteil aller Kerzen desselben Coins. ` +
+      `„Vorsprung“ = Log-Rendite nach dem Signal minus Durchschnitt aller Kerzen desselben Coins (bei Verkauf umgekehrt) – so zählt der allgemeine Aufwärtstrend nicht als Treffer. ` +
+      `t > 2 und beide Hälften positiv = „besser als Zufall“. Signale überlappen sich teils (benachbarte Kreuzungen), t ist daher eher zu hoch. ` +
+      `„als Trade“ = Einstieg zum Schluss, Ausstieg ${DV_N} Kerzen später, 2 × ${(FEE * 100).toLocaleString("de-DE")} % Gebühr. Daten: 4 Std bis 2000 Kerzen, Tag bis 3000, Woche bis 1000. Nur Rückblick.`;
+  }
+  $("#wxb").onclick = () => {
+    if (!$("#kxp").classList.contains("on")) openPanel("#kxp");
+    wxRun();
+  };
   $("#cmpb").onclick = () => {
     if (openPanel("#cmpp")) cmpRun();
   };
@@ -8911,6 +9059,7 @@ canvas {
     recUI();
     $("#rsib").setAttribute("aria-pressed", showRSI);
     $("#wtb").setAttribute("aria-pressed", showWT);
+    $("#wxb").style.display = showWT ? "" : "none";
     $("#mcb").setAttribute("aria-pressed", showMC);
     $("#msb").setAttribute("aria-pressed", showMS);
     $("#dvb").setAttribute("aria-pressed", showDV);
