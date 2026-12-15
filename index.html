@@ -2155,7 +2155,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 172,
+  const VERSION = 173,
     VDATE = "15.12.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -9053,7 +9053,8 @@ canvas {
         ctx.setLineDash([5, 4]);
         ctx.lineWidth = 1;
         ctx.font = '10px "IBM Plex Sans",system-ui';
-        ctx.textAlign = "left";
+        // v173: Beschriftung am rechten Ende der Linie (links verdeckt die Werkzeugleiste sie)
+        ctx.textAlign = "right";
         ctx.textBaseline = "bottom";
         [
           [f.H, "#8d98a1", "Fib 0"],
@@ -9069,7 +9070,7 @@ canvas {
           ctx.moveTo(xa, yy);
           ctx.lineTo(xe, yy);
           ctx.stroke();
-          ctx.fillText(`${lb} (${fmt(v)})`, xa + 3, yy - 2);
+          ctx.fillText(`${lb} (${fmt(v)})`, Math.max(xa + 60, xe - 3), yy - 2);
         });
         ctx.restore();
       });
