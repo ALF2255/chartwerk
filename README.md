@@ -401,3 +401,8 @@ Eigener Schalter „★ Fib-Käufe“ in der Indikator-Leiste: zeichnet die Käu
 Einstellungen des Nutzers (Zickzack · Zyklus · Stopp 1,236 · 3 Wochen · Nach Boden A · ohne 200 T · ohne Staffel) ein,
 unabhängig von der Spot-Auswahl – nur im Wochenchart. Legende: „★ Fib investiert seit … / warten auf Kauf“. Zeigt die
 Spot-Regel bereits ★ Fib, entfallen die doppelten Marken. Wird mit Layouts und zwischen Geräten abgeglichen.
+
+v167: Dazu die **zukünftigen Signale**: gestrichelte Linien ab der letzten Kerze mit der Bedingung für den nächsten Kauf
+(nicht investiert: 4 Wochenschlüsse über 0,65 = bestätigt; Schluss unter Fib 1 und wieder darüber = Boden) bzw. Verkauf
+(investiert: 3 Wochenschlüsse in Folge unter 0,5 – nach einem Boden-Kauf erst nach einem Schluss über 0,65 –, oder unter
+der 1,236). Legende nennt den laufenden Fib mit 0,5 und 0,65.
