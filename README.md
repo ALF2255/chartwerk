@@ -394,3 +394,10 @@ alle 4-Jahres- (Gold 8-Jahres-) Zeiträume: Endwert ÷ eingezahlt, gegen Sparpla
 Böden von Rücksetzern im Zyklus-Fib: „entweder über 0,5 oder 0,786–0,887“ trifft 46 %, bei Zufallskursen 48 %; Zone
 0,786–0,887 bei echten und Zufallskursen je 5 %. Große Bärenmärkte: Fib-Lage streut nicht enger als der Rückgang in %.
 Knopf und Code in v165 entfernt (Commit d8fd04e).
+
+## ★ Fib-Käufe (v166)
+
+Eigener Schalter „★ Fib-Käufe“ in der Indikator-Leiste: zeichnet die Käufe und Verkäufe der ★ Fib-Regel mit den festen
+Einstellungen des Nutzers (Zickzack · Zyklus · Stopp 1,236 · 3 Wochen · Nach Boden A · ohne 200 T · ohne Staffel) ein,
+unabhängig von der Spot-Auswahl – nur im Wochenchart. Legende: „★ Fib investiert seit … / warten auf Kauf“. Zeigt die
+Spot-Regel bereits ★ Fib, entfallen die doppelten Marken. Wird mit Layouts und zwischen Geräten abgeglichen.
