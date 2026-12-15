@@ -2155,7 +2155,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 169,
+  const VERSION = 170,
     VDATE = "15.12.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -12303,16 +12303,17 @@ canvas {
         const nearFib = (r) => r.F && !r.inv && r.next && (r.next.up > 0 || Math.abs(r.next.d) <= 0.1),
           newMc = (r) => r.mc && r.mc.pos && r.mc.days <= 14,
           stage = (r) => r.st > 0,
-          prio = (r) => (nearFib(r) ? 0 : newMc(r) ? 1 : stage(r) ? 2 : r.inv ? 3 : 4);
+          MAIN = ["BTC", "ETH", "Gold"], // Hauptbeobachtung des Nutzers immer oben (v170)
+          prio = (r) => (MAIN.includes(r.id) ? -10 + MAIN.indexOf(r.id) : nearFib(r) ? 0 : newMc(r) ? 1 : stage(r) ? 2 : r.inv ? 3 : 4);
         R.sort((a, b) => prio(a) - prio(b) || (a.next && b.next ? Math.abs(a.next.d) - Math.abs(b.next.d) : 0));
         const good = (r) => r.F && r.F.res > r.F.hold;
         const row = (r) => {
           const fib = !r.F || r.F.na ? `<span class="m">${(r.F && r.F.na) || "–"}</span>` : r.inv ? `<b class="up">investiert</b> seit ${dShort(r.since)} <b class="${r.ret >= 0 ? "up" : "dn"}">${P(r.ret)}</b>` : '<span class="m">wartet</span>',
-            nx = r.next ? `${r.next.t} · ${N(r.next.v)} (${P(r.next.d)})${r.under ? ' · <b class="dn">Kurs schon darunter</b>' : ""}` : "–",
+            nx = !r.next ? "–" : r.next.v <= 0 ? `${r.next.t.replace(/ · .*/, "")} · <b class="dn">Stopp-Linie unter 0 – greift nicht</b>` : `${r.next.t} · ${N(r.next.v)} (${P(r.next.d)})${r.under ? ' · <b class="dn">Kurs schon darunter</b>' : ""}`,
             hist = r.F && !r.F.na ? `<span class="${good(r) ? "up" : "m"}">${P(r.F.res)}</span> / ${P(r.F.hold)}` : "–",
             mc = r.mc ? `<span class="${r.mc.pos ? "up" : "dn"}">${r.mc.pos ? "über 0" : "unter 0"}</span> · ${r.mc.days} T${newMc(r) ? " · <b>neu</b>" : ""}` : "–",
             ks = `${P(r.dd)}${r.st ? ` · <b>Stufe ${r.st}</b>` : ""}${r.nextSt ? ` · nächste ${N(r.nextSt)}` : ""}`;
-          return `<tr><td><b>${r.id}</b><br><span class="m">${N(r.now)}</span></td><td>${fib}</td><td>${nx}</td><td>${hist}</td><td>${mc}</td><td>${ks}</td></tr>`;
+          return `<tr${MAIN.includes(r.id) ? ' style="background:rgba(38,208,124,.08)"' : ""}><td><b>${r.id}</b><br><span class="m">${N(r.now)}</span></td><td>${fib}</td><td>${nx}</td><td>${hist}</td><td>${mc}</td><td>${ks}</td></tr>`;
         };
         const cF = R.filter(nearFib).length,
           cM = R.filter(newMc).length,
@@ -12321,7 +12322,7 @@ canvas {
           `<p><b>Markt-Scanner</b> (${R.length} Märkte, Wochenschlüsse für ★ Fib und Kauf-Stufen, Tageskurse für MACD). Nur zur Information und Analyse – keine Kaufempfehlung.</p>` +
           `<p style="font-size:12px">Nahe an einem ★ Fib-Kauf: <b>${cF}</b> · MACD neu über 0 (≤ 14 Tage): <b>${cM}</b> · Kauf-Stufe erreicht: <b>${cS}</b></p>` +
           `<table class="cmpt"><tr><th>Markt</th><th>★ Fib jetzt</th><th>nächstes ★ Fib-Signal</th><th>★ Fib früher / Halten</th><th>MACD Tag</th><th>Rückgang vom Rekord · Kauf-Stufe</th></tr>${R.map(row).join("")}</table>` +
-          `<p class="m" style="font-size:12px">Reihenfolge: zuerst Märkte nahe an einem ★ Fib-Kauf (schon Wochenschlüsse über 0,65 oder höchstens 10 % entfernt), dann MACD-Linie (Tageschart) seit höchstens 14 Tagen über 0, dann erreichte Kauf-Stufen, dann investierte. ★ Fib mit deinen Einstellungen (Zickzack · Zyklus · Stopp 1,236 · 3 Wochen · Nach Boden A), nur abgeschlossene Wochen; „★ Fib früher / Halten“ = Ergebnis der Regel gegen Halten im ganzen Zeitraum – grün, wenn die Regel dort besser war. Wichtig aus den Tests: Bei den meisten Altcoins hat die ★ Fib-Regel nur Verluste verkleinert, echte Gewinne gab es vor allem bei Bitcoin, Ethereum und Gold; der MACD-Kauf ist nur bei Bitcoin belegt. Kauf-Stufen: Bitcoin und Coins −70/−77/−81 %, Gold −33/−39/−45 % unter dem Rekord-Wochenschluss. Nur Rückblick und Ist-Stand, keine Anlageberatung.</p>`;
+          `<p class="m" style="font-size:12px">Reihenfolge: oben deine Hauptbeobachtung Bitcoin, Ethereum, Gold (hinterlegt), danach Märkte nahe an einem ★ Fib-Kauf (schon Wochenschlüsse über 0,65 oder höchstens 10 % entfernt), dann MACD-Linie (Tageschart) seit höchstens 14 Tagen über 0, dann erreichte Kauf-Stufen, dann investierte. ★ Fib mit deinen Einstellungen (Zickzack · Zyklus · Stopp 1,236 · 3 Wochen · Nach Boden A), nur abgeschlossene Wochen; „★ Fib früher / Halten“ = Ergebnis der Regel gegen Halten im ganzen Zeitraum – grün, wenn die Regel dort besser war. Wichtig aus den Tests: Bei den meisten Altcoins hat die ★ Fib-Regel nur Verluste verkleinert, echte Gewinne gab es vor allem bei Bitcoin, Ethereum und Gold; der MACD-Kauf ist nur bei Bitcoin belegt. Kauf-Stufen: Bitcoin und Coins −70/−77/−81 %, Gold −33/−39/−45 % unter dem Rekord-Wochenschluss. Nur Rückblick und Ist-Stand, keine Anlageberatung.</p>`;
       } catch (e) {
         el.innerHTML = '<p class="m">Markt-Scanner: ' + esc(e.message) + "</p>";
       } finally {
