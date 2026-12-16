@@ -1875,7 +1875,7 @@ canvas {
   <div class="row"><button class="chip src" id="src"><i></i><span>Prüfe Verbindung…</span></button><button class="chip" id="curb" title="Währung umschalten: Dollar / Euro">$ Dollar</button><div class="row" id="tfs"></div>
   <button class="chip pst" id="pfib" style="--c:#26d07c" title="Deine Fib-Strategie mit einem Tipp einstellen: Woche · Spot ★ Fib · Zickzack · Zyklus · Stopp 1,236 · 3 Wochen · Nach Boden A · ohne 200 T · ohne Staffel. LED grün = alles steht so. Nochmal tippen schaltet die Regel aus."><span class="led"></span>★ Fib</button>
   <button class="chip pst" id="pmacd" style="--c:#3d8bff" title="MACD-Kaufregel mit einem Tipp einstellen: Tag · Spot Trendfolge (Kauf, wenn der MACD über null steigt; Verkauf darunter oder Notbremse 2 × ATR) · MACD-Fenster an · ohne Staffel. Getestet: nur Käufe t 3,4 (BTC/ETH/SOL/ZEC), Gegenprobe 16 Kryptos t 3,1. LED blau = alles steht so. Nochmal tippen schaltet die Regel aus."><span class="led"></span>MACD-Kauf</button>
-  <button class="chip pst" id="pnk" style="--c:#f2c94c" title="Regel für neues Kapital mit einem Tipp einstellen (Kauf-Test 06.12.2026): Woche · Kerzen: Glatt · Kerzen-Regel · Kauf-Stufen (Bitcoin −70/−77/−81 %, Gold −33/−39/−45 % unter dem Rekordhoch, Rest bei grüner Glatt-Kerze). Die ★ Fib-Regel für den Bestand bleibt unverändert. LED gelb = alles steht so. Nochmal tippen schaltet die Regel aus."><span class="led"></span>Neues Kapital</button><button class="chip pst" id="pmy" style="--c:#e0e0e0" aria-pressed="false" title="Meine Ansicht: mit einem Tipp nur das Nötige – Wochenchart, ★ Fib-Käufe (vergangene und zukünftige), Kauf-Stufen, Boden-Check; alles andere aus. Nochmal tippen stellt die vorherige Ansicht wieder her."><span class="led"></span>Meine Ansicht</button>
+  <button class="chip pst" id="pnk" style="--c:#f2c94c" title="Regel für neues Kapital mit einem Tipp einstellen (Kauf-Test 06.12.2026): Woche · Kerzen: Glatt · Kerzen-Regel · Kauf-Stufen (Bitcoin −70/−77/−81 %, Gold −33/−39/−45 % unter dem Rekordhoch, Rest bei grüner Glatt-Kerze). Die ★ Fib-Regel für den Bestand bleibt unverändert. LED gelb = alles steht so. Nochmal tippen schaltet die Regel aus."><span class="led"></span>Neues Kapital</button><button class="chip pst" id="pmy" style="--c:#e0e0e0" aria-pressed="false" title="Meine Ansicht: mit einem Tipp deine Auswahl – Standard: Wochenchart, Zickzack, Kauf-Stufen, 200W, Wellen, Fib-Lage, Fib + Wellen, Gesamt-Indikator, ★ Fib-Käufe mit Fib-Bilanz; alles andere aus. Mit „Ansicht merken“ speicherst du eine eigene Auswahl. Nochmal tippen stellt die vorherige Ansicht wieder her."><span class="led"></span>Meine Ansicht</button><button class="chip" id="pmys" title="Die jetzt eingeschalteten Anzeigen und den Zeitrahmen als „Meine Ansicht“ merken">Ansicht merken</button>
   <button class="chip ic" id="ma" aria-pressed="true">MA 20/50</button>
   <button class="chip ic" id="ma1b" aria-pressed="false" title="Durchschnitt der letzten 100 Tage (Gold: 100 Handelstage), passend zum Zeitrahmen umgerechnet">MA 100 T</button>
   <button class="chip ic" id="ma2b" aria-pressed="true" title="Durchschnitt der letzten 200 Tage (Gold: 200 Handelstage), passend zum Zeitrahmen umgerechnet">MA 200 T</button>
@@ -2199,7 +2199,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 198,
+  const VERSION = 199,
     VDATE = "15.12.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -9426,8 +9426,17 @@ canvas {
   $("#pmacd").onclick = () => pstSet("macd");
   $("#pnk").onclick = () => pstSet("nk");
   // v168: „Meine Ansicht“ – nur Wochenchart, ★ Fib-Käufe, Kauf-Stufen, Boden-Check; zweiter Tipp stellt die vorherige Ansicht wieder her
-  const MYV_IDS = ["ma", "ma1b", "ma2b", "emb", "zzb", "lqb", "cyb", "pib", "hrb", "krb", "ksb", "rpb", "ocb", "bcb", "w2b", "vwb", "cob", "trb", "znb", "rzb", "swb", "pgb", "scb", "mwb", "htb", "gpb", "rsib", "mcb", "msb", "dvb", "spb", "fmb"],
-    MYV_ON = ["fmb", "ksb", "bcb"];
+  const MYV_IDS = ["ma", "ma1b", "ma2b", "emb", "zzb", "lqb", "cyb", "pib", "hrb", "krb", "ksb", "rpb", "ocb", "bcb", "w2b", "vwb", "cob", "trb", "znb", "rzb", "swb", "pgb", "scb", "mwb", "htb", "gpb", "rsib", "mcb", "msb", "dvb", "spb", "fmb", "wtb", "flb", "fwb", "gsb", "gbb", "fmrb", "fmfb"],
+    // v199: Standard = die Ansicht vom 16.12.2026 (Zickzack, Kauf-Stufen, 200W, Wellen, Fib-Lage, Fib + Wellen,
+    // Gesamt-Indikator, ★ Fib-Käufe mit Fib-Bilanz); eigene Auswahl über „Ansicht merken“ (chartwerk:myvset)
+    MYV_DEF = ["zzb", "ksb", "w2b", "wtb", "flb", "fwb", "gsb", "fmb", "fmrb"],
+    myvOn = () => {
+      try {
+        const s = JSON.parse(localStorage.getItem("chartwerk:myvset") || "null");
+        if (s && Array.isArray(s.on) && s.on.length) return s;
+      } catch (e) {}
+      return { on: MYV_DEF, tf: "1W" };
+    };
   const myvGet = () => {
     try {
       return JSON.parse(localStorage.getItem("chartwerk:myv") || "null");
@@ -9468,12 +9477,24 @@ canvas {
       try {
         localStorage.setItem("chartwerk:myv", JSON.stringify(prev));
       } catch (e) {}
-      myvSet(MYV_ON, "1W");
-      toast("Meine Ansicht: Woche · ★ Fib-Käufe · Kauf-Stufen · Boden-Check. Nochmal tippen = vorherige Ansicht");
+      const S = myvOn();
+      myvSet(S.on, S.tf || "1W");
+      toast("Meine Ansicht eingeschaltet. Nochmal tippen = vorherige Ansicht · „Ansicht merken“ speichert eine eigene Auswahl");
     }
     myvUI();
   };
   myvUI();
+  // v199: aktuelle Auswahl als „Meine Ansicht“ merken (Zeitrahmen + eingeschaltete Anzeigen)
+  $("#pmys").onclick = () => {
+    const on = MYV_IDS.filter(myvPressed);
+    if (!on.length) return toast("Nichts eingeschaltet – erst die Anzeigen wählen, dann merken");
+    try {
+      localStorage.setItem("chartwerk:myvset", JSON.stringify({ on, tf: tf.id }));
+      localStorage.setItem("chartwerk:myv", JSON.stringify({ act: false }));
+    } catch (e) {}
+    myvUI();
+    toast(`Gemerkt: ${tf.id === "1W" ? "Woche" : tf.id} · ${on.length} Anzeigen – „Meine Ansicht“ schaltet sie ab jetzt mit einem Tipp ein`);
+  };
   $("#spm").onclick = () => indTog("spm");
   $("#sps").onclick = () => {
     indTog("sps");

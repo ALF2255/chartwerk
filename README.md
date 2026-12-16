@@ -602,3 +602,11 @@ Scheinsignale). Detail für Bitcoin und Gold. Nur Test.
 Ist der Gesamt-Indikator an, steht die Langfrist-Trendlinie (200-Wochen-Linie, bei kurzer Geschichte 50 Wochen) als
 gestrichelte Linie im Chart – blau, wenn sie steigt, orange, wenn sie fällt – mit Beschriftung (Wert, Richtung, Abstand
 des Kurses). In jedem Zeitrahmen; ist „200W“ schon an, wird die Linie nicht doppelt gezeichnet.
+
+## Meine Ansicht neu und „Ansicht merken“ (v199)
+
+„Meine Ansicht“ schaltet jetzt standardmäßig die Ansicht vom 16.12.2026 ein: Woche, Zickzack, Kauf-Stufen, 200W,
+Wellen, Fib-Lage, Fib + Wellen, Gesamt-Indikator, ★ Fib-Käufe mit Fib-Bilanz – alles andere aus (die neuen Schalter
+Wellen, Fib-Lage, Fib + Wellen, Gesamt-Indikator, Gesamtbild, Fib-Bilanz, Regel-Fibs gehören jetzt dazu). Neuer Knopf
+„Ansicht merken“: speichert die gerade eingeschalteten Anzeigen und den Zeitrahmen als eigene „Meine Ansicht“
+(`chartwerk:myvset`). Nochmal tippen auf „Meine Ansicht“ stellt wie bisher die vorherige Ansicht her.
