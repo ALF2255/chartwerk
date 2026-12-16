@@ -517,3 +517,10 @@ oben: ★ Fib investiert, Wochenschluss über Fib 0 des Regel-Fibs und großer r
 (2) Früher Kauf unten: ★ Fib wartet, Wochenschluss unter Fib 1 und großer grüner Wellen-Punkt → kaufen; raus mit dem
 Verkauf des nächsten ★ Fib-Trades oder nach 3 Wochenschlüssen unter der 1,236 (bzw. 1,618). Gegen ★ Fib, alle Coins,
 Gold, Silber und getrennt die Hauptmärkte, mit Signal-Liste je Hauptmarkt. Nur Test.
+
+## Fib + Wellen als Indikator (v186)
+
+Schalter „Fib + Wellen“ (nur Wochenchart): eigenes Fenster mit den Wellen-Linien (WaveTrend 10/21), grün hinterlegt,
+solange der Wochenschluss unter Fib 1 des Regel-Fibs liegt. Grüner Stern = großer grüner Wellen-Punkt (Kreuzung unter
+−60) unter Fib 1, während ★ Fib wartet – die Regel 2 aus dem Test v185; grauer Stern = gleiche Lage, aber ★ Fib
+investiert. Beschriftung zeigt, welche Bedingungen gerade erfüllt sind. Nur Hinweis, kein Beleg.
