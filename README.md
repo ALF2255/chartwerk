@@ -502,3 +502,10 @@ Zweiter Knopf „Fib-Level Hauptmärkte“: dieselbe Suche (110 Kombinationen) n
 Solana, Zcash. Je Markt: deine 0,5 / 0,65 / 1,236 mit Platz, die beste Kombination nur für diesen Markt (Rückblick) und
 die Gegenprobe „ohne diesen Markt“ (beste Kombination der übrigen Hauptmärkte, an diesem Markt geprüft). Knopf
 „Fib-Level-Suche“ (alle Coins) bleibt.
+
+## Fib-Lage (v184)
+
+Schalter „Fib-Lage“ (neben Wellen, nur Wochenchart): eigener Indikator im eigenen Fenster nach der ★ Fib-Regel. Kurve =
+Lage des Wochenschlusses im jeweils gültigen Regel-Fib (0 = Fib 1/Tief, 1 = Fib 0/Hoch, über 1 = neues Hoch). Grüne Zone
+über 0,65 ↑ (Kauf-Bestätigung), rote Zone unter 0,5 (Verkaufszone), dunkelrot unter 1,236 (Stopp). Linie grün = ★ Fib
+investiert, grau = wartet; Punkte = ★ Fib-Käufe (grün) und -Verkäufe (rot). Beschriftung mit Wert und Hinweis zur Regel.
