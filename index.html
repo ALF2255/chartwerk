@@ -2199,7 +2199,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 194,
+  const VERSION = 195,
     VDATE = "15.12.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -17640,7 +17640,8 @@ canvas {
     let mn = Infinity;
     for (let j = ai; j < n; j++) mn = Math.min(mn, cl[j]);
     const st = LV.filter((q) => mn / ath - 1 <= q).length;
-    R.push(["Kauf-Stufen", `${P(dd)} vom Rekord${st ? ` · Stufe ${st} erreicht` : ` · Stufe 1 bei ${N(ath * (1 + LV[0]))}`}`, st ? 1 : dd > -0.1 ? -1 : 0]);
+    // v195: Kauf-Stufen nur dort, wo sie getestet sind (wie im Chart: KS_OK); bei kurzer Geschichte zusätzlich Hinweis
+    if (KS_OK.includes(sym.id)) R.push(["Kauf-Stufen", `${P(dd)} vom Rekord${st ? ` · Stufe ${st} erreicht` : ` · Stufe 1 bei ${N(ath * (1 + LV[0]))}`}`, st ? 1 : dd > -0.1 ? -1 : 0]);
     // 6 Realized Price (nur Bitcoin)
     if (sym.id === "BTC") {
       if (!RP.d) rpLoad();
@@ -17654,7 +17655,9 @@ canvas {
     }
     const b = R.filter((q) => q[2] > 0).length,
       t = R.filter((q) => q[2] < 0).length;
+    const short = n < 156 ? [[`Achtung: nur ${n} Wochen Kursgeschichte – Werte wenig aussagekräftig${!fl || v == null ? ", ★ Fib ohne Signal" : ""}`, "#f2c94c", 0]] : [];
     const L = [[`Gesamtbild (Woche) · Boden-Hinweise ${b} von ${R.length} · Hoch-Hinweise ${t} von ${R.length}`, "#d1d4dc", 1]].concat(
+      short,
       R.map((q) => [`${q[2] > 0 ? "✓" : q[2] < 0 ? "▲" : "–"} ${q[0]}: ${q[1]}`, q[2] > 0 ? "#26d07c" : q[2] < 0 ? "#ef5350" : "#8a8f98", 0]),
       [["Nur Übersicht zur Orientierung – entscheiden tun deine Regel und die Kauf-Stufen", "#6b7780", 0]]
     );
@@ -17703,7 +17706,7 @@ canvas {
         add(mc.m[i] < 0 && up ? 1 : mc.m[i] > 0 && !up ? -1 : 0);
       }
       const dd = cl[i] / ath - 1;
-      add(mn / ath - 1 <= LV ? 1 : dd > -0.1 ? -1 : 0);
+      if (KS_OK.includes(sym.id)) add(mn / ath - 1 <= LV ? 1 : dd > -0.1 ? -1 : 0);
       if (btc && RP.d) {
         const rp = rpAt(WD[i].t);
         if (rp) {

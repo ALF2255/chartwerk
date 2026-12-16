@@ -574,3 +574,8 @@ Linien 80 / 20) statt 70 / 30.
 
 Der Gesamtbild-Kasten zeigt nur noch eine Zeile („Gesamtbild · Boden x von n · Hoch y von n ▸“). Die ausführliche Liste
 erscheint, solange das Fadenkreuz da ist (Drüberfahren mit Maus oder Stift, Antippen).
+
+## Gesamtbild: Kauf-Stufen nur wo getestet (v195)
+
+Gesamtbild und Gesamt-Indikator zählen die Kauf-Stufen nur bei Bitcoin und Gold (wie die Kauf-Stufen im Chart). Bei
+weniger als 3 Jahren Kursgeschichte (z. B. Silber von Binance seit 2026) steht ein gelber Hinweis im Kasten.
