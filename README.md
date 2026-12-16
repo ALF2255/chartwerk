@@ -468,3 +468,11 @@ Gebühren. „besser als Zufall ✓“ ab 30 Signalen, t > 2 und beide Hälften 
 Im Wellen-Fenster sind die Bereiche farbig markiert: rote Linie bei +60 mit leicht roter Fläche darüber (überkauft,
 großer Verkaufspunkt), grüne Linie bei −60 mit leicht grüner Fläche darunter (überverkauft, großer Kaufpunkt). Die
 Nulllinie bleibt grau gestrichelt.
+
+## Test Top-Ausstieg an Fib 1 (v179)
+
+Fenster „Nachfrage“ → „Top-Ausstieg Fib 1“: Idee des Nutzers – das Hoch ist unbekannt, also nicht die volle 1,236
+abwarten. Während eines ★ Fib-Trades gilt das letzte große Zwischenhoch nach dem Kauf als Fib 1 (Zickzack mit 3,5 × bzw.
+2,5 × Wochen-Schwankung, 12–45 %). Schließt eine Woche über der Fib 1 und später wieder darunter, wird verkauft (ganz oder
+zur Hälfte), der Rest folgt ★ Fib. Gegen ★ Fib und Halten, alle Coins und Gold, Wochenrenditen je Kalenderwoche gemittelt,
+Beleg ab t ≥ 2,5 und beide Hälften positiv. Detail für BTC, ETH, Gold mit allen Verkäufen. Nur Test.
