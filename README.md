@@ -509,3 +509,11 @@ Schalter „Fib-Lage“ (neben Wellen, nur Wochenchart): eigener Indikator im ei
 Lage des Wochenschlusses im jeweils gültigen Regel-Fib (0 = Fib 1/Tief, 1 = Fib 0/Hoch, über 1 = neues Hoch). Grüne Zone
 über 0,65 ↑ (Kauf-Bestätigung), rote Zone unter 0,5 (Verkaufszone), dunkelrot unter 1,236 (Stopp). Linie grün = ★ Fib
 investiert, grau = wartet; Punkte = ★ Fib-Käufe (grün) und -Verkäufe (rot). Beschriftung mit Wert und Hinweis zur Regel.
+
+## Test Fib + Wellen (v185)
+
+Fenster „Nachfrage“ → „Fib + Wellen“: Kombination aus Fib-Lage und Wellen, Regeln vorher festgelegt. (1) Teilverkauf
+oben: ★ Fib investiert, Wochenschluss über Fib 0 des Regel-Fibs und großer roter Wellen-Punkt → Hälfte verkaufen.
+(2) Früher Kauf unten: ★ Fib wartet, Wochenschluss unter Fib 1 und großer grüner Wellen-Punkt → kaufen; raus mit dem
+Verkauf des nächsten ★ Fib-Trades oder nach 3 Wochenschlüssen unter der 1,236 (bzw. 1,618). Gegen ★ Fib, alle Coins,
+Gold, Silber und getrennt die Hauptmärkte, mit Signal-Liste je Hauptmarkt. Nur Test.
