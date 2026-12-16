@@ -495,3 +495,10 @@ Verkaufslinie (0,382–0,618), Kauf-Bestätigung (0,55–0,786, über der Verkau
 Coins und Gold. Rangliste nach typischem Ergebnis (Mittel der Log-Ergebnisse, Märkte gleich gewichtet; bei Gleichstand
 weniger Käufe vorn), Platz der eigenen 0,5 / 0,65 / 1,236. Ehrliche Gegenprobe: beste Kombination aus Coin-Gruppe A an
 Gruppe B geprüft und umgekehrt. Dazu die Bitcoin-Bestkombination an den übrigen Märkten. Nur Test.
+
+## Fib-Level Hauptmärkte (v183)
+
+Zweiter Knopf „Fib-Level Hauptmärkte“: dieselbe Suche (110 Kombinationen) nur für Bitcoin, Ethereum, Gold, Silber,
+Solana, Zcash. Je Markt: deine 0,5 / 0,65 / 1,236 mit Platz, die beste Kombination nur für diesen Markt (Rückblick) und
+die Gegenprobe „ohne diesen Markt“ (beste Kombination der übrigen Hauptmärkte, an diesem Markt geprüft). Knopf
+„Fib-Level-Suche“ (alle Coins) bleibt.
