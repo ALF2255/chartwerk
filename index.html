@@ -1875,7 +1875,7 @@ canvas {
   <div class="row"><button class="chip src" id="src"><i></i><span>Prüfe Verbindung…</span></button><button class="chip" id="curb" title="Währung umschalten: Dollar / Euro">$ Dollar</button><div class="row" id="tfs"></div>
   <button class="chip pst" id="pfib" style="--c:#26d07c" title="Deine Fib-Strategie mit einem Tipp einstellen: Woche · Spot ★ Fib · Zickzack · Zyklus · Stopp 1,236 · 3 Wochen · Nach Boden A · ohne 200 T · ohne Staffel. LED grün = alles steht so. Nochmal tippen schaltet die Regel aus."><span class="led"></span>★ Fib</button>
   <button class="chip pst" id="pmacd" style="--c:#3d8bff" title="MACD-Kaufregel mit einem Tipp einstellen: Tag · Spot Trendfolge (Kauf, wenn der MACD über null steigt; Verkauf darunter oder Notbremse 2 × ATR) · MACD-Fenster an · ohne Staffel. Getestet: nur Käufe t 3,4 (BTC/ETH/SOL/ZEC), Gegenprobe 16 Kryptos t 3,1. LED blau = alles steht so. Nochmal tippen schaltet die Regel aus."><span class="led"></span>MACD-Kauf</button>
-  <button class="chip pst" id="pnk" style="--c:#f2c94c" title="Regel für neues Kapital mit einem Tipp einstellen (Kauf-Test 06.12.2026): Woche · Kerzen: Glatt · Kerzen-Regel · Kauf-Stufen (Bitcoin −70/−77/−81 %, Gold −33/−39/−45 % unter dem Rekordhoch, Rest bei grüner Glatt-Kerze). Die ★ Fib-Regel für den Bestand bleibt unverändert. LED gelb = alles steht so. Nochmal tippen schaltet die Regel aus."><span class="led"></span>Neues Kapital</button><button class="chip pst" id="pmy" style="--c:#e0e0e0" aria-pressed="false" title="Meine Ansicht: mit einem Tipp deine Auswahl – Standard: Wochenchart, Zickzack, Kauf-Stufen, 200W, Wellen, Fib-Lage, Fib + Wellen, Gesamt-Indikator, ★ Fib-Käufe mit Fib-Bilanz; alles andere aus. Mit „Ansicht merken“ speicherst du eine eigene Auswahl. Nochmal tippen stellt die vorherige Ansicht wieder her."><span class="led"></span>Meine Ansicht</button><button class="chip" id="pmys" title="Die jetzt eingeschalteten Anzeigen und den Zeitrahmen als „Meine Ansicht“ merken">Ansicht merken</button>
+  <button class="chip pst" id="pnk" style="--c:#f2c94c" title="Regel für neues Kapital mit einem Tipp einstellen (Kauf-Test 06.12.2026): Woche · Kerzen: Glatt · Kerzen-Regel · Kauf-Stufen (Bitcoin −70/−77/−81 %, Gold −33/−39/−45 % unter dem Rekordhoch, Rest bei grüner Glatt-Kerze). Die ★ Fib-Regel für den Bestand bleibt unverändert. LED gelb = alles steht so. Nochmal tippen schaltet die Regel aus."><span class="led"></span>Neues Kapital</button><button class="chip pst" id="pmy" style="--c:#e0e0e0" aria-pressed="false" title="Meine Ansicht: mit einem Tipp deine Auswahl – Standard: Wochenchart, Zickzack, Kauf-Stufen, 200W, Wellen, Fib-Lage, Fib + Wellen, Gesamt-Indikator, ★ Fib-Käufe mit Fib-Bilanz; alles andere aus. Mit „Meine Ansicht ⚙“ wählst du einzeln aus, was dazugehört. Nochmal tippen stellt die vorherige Ansicht wieder her."><span class="led"></span>Meine Ansicht</button><button class="chip" id="pmys" title="Auswahl für „Meine Ansicht“: Anzeigen einzeln ein- und ausblenden, Zeitrahmen wählen oder die jetzt eingeschalteten übernehmen">Meine Ansicht ⚙</button>
   <button class="chip ic" id="ma" aria-pressed="true">MA 20/50</button>
   <button class="chip ic" id="ma1b" aria-pressed="false" title="Durchschnitt der letzten 100 Tage (Gold: 100 Handelstage), passend zum Zeitrahmen umgerechnet">MA 100 T</button>
   <button class="chip ic" id="ma2b" aria-pressed="true" title="Durchschnitt der letzten 200 Tage (Gold: 200 Handelstage), passend zum Zeitrahmen umgerechnet">MA 200 T</button>
@@ -2046,6 +2046,13 @@ canvas {
   <div id="pgtn" class="m" style="font-size:12px;margin-top:8px"></div>
   <div class="prow"><button class="chip" id="pgtre">Neu rechnen</button><button class="chip" id="pgtbo" title="Lila „Bestätigung ↑“ im Wochenchart an rund 50 Coins gegenprüfen">Gegenprobe ↑ alle Coins</button><button class="chip csvb" data-p="pgtp" title="Ergebnis als CSV-Datei speichern (Excel, Numbers, Google Sheets)">CSV</button><button class="chip pri" id="pgtok">Fertig</button></div>
  </div>
+ <div class="panel" id="myvp" role="dialog" aria-label="Meine Ansicht · Auswahl">
+  <h2>Meine Ansicht · Auswahl</h2>
+  <div class="m" style="font-size:12px;margin-bottom:6px">Haken = wird mit „Meine Ansicht“ eingeschaltet, ohne Haken = ausgeblendet.</div>
+  <div id="myvl" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:4px 10px;font-size:13px"></div>
+  <div style="display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap"><span class="m" style="font-size:13px">Zeitrahmen</span><select id="myvtf"></select></div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><button class="chip pri" id="myvsv">Speichern und einschalten</button><button class="chip" id="myvnow">Jetzt eingeschaltete übernehmen</button><button class="chip" id="myvdef">Standard</button><button class="chip" id="myvx">Schließen</button></div>
+ </div>
  <div class="panel" id="nfp" role="dialog" aria-label="Nachfrage">
   <h2>Nachfrage · Wer kauft Bitcoin?</h2>
   <div id="nfs" class="m" style="font-size:13px"></div>
@@ -2199,7 +2206,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 199,
+  const VERSION = 200,
     VDATE = "15.12.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -9479,21 +9486,43 @@ canvas {
       } catch (e) {}
       const S = myvOn();
       myvSet(S.on, S.tf || "1W");
-      toast("Meine Ansicht eingeschaltet. Nochmal tippen = vorherige Ansicht · „Ansicht merken“ speichert eine eigene Auswahl");
+      toast("Meine Ansicht eingeschaltet. Nochmal tippen = vorherige Ansicht · „Meine Ansicht ⚙“ = Auswahl ändern");
     }
     myvUI();
   };
   myvUI();
-  // v199: aktuelle Auswahl als „Meine Ansicht“ merken (Zeitrahmen + eingeschaltete Anzeigen)
+  // v200: Auswahl-Fenster für „Meine Ansicht“ – jede Anzeige einzeln mit Haken, Zeitrahmen, übernehmen/Standard
+  const myvLab = (id) => {
+    const c = $("#" + id);
+    return c ? c.textContent.replace(/\s+/g, " ").trim() : id;
+  };
+  function myvFill(S) {
+    $("#myvl").innerHTML = MYV_IDS.filter((id) => $("#" + id))
+      .map((id) => `<label style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" data-id="${id}"${S.on.includes(id) ? " checked" : ""}> ${esc(myvLab(id))}</label>`)
+      .join("");
+    $("#myvtf").innerHTML = TFS.map((t) => `<option value="${t.id}"${t.id === (S.tf || "1W") ? " selected" : ""}>${esc(($('#tfs .chip[data-id="' + t.id + '"]') || {}).textContent || t.id)}</option>`).join("");
+  }
   $("#pmys").onclick = () => {
-    const on = MYV_IDS.filter(myvPressed);
-    if (!on.length) return toast("Nichts eingeschaltet – erst die Anzeigen wählen, dann merken");
+    myvFill(myvOn());
+    $("#myvp").classList.add("on");
+  };
+  $("#myvnow").onclick = () => myvFill({ on: MYV_IDS.filter(myvPressed), tf: tf.id });
+  $("#myvdef").onclick = () => myvFill({ on: MYV_DEF, tf: "1W" });
+  $("#myvx").onclick = () => $("#myvp").classList.remove("on");
+  $("#myvsv").onclick = () => {
+    const on = [...$("#myvl").querySelectorAll("input:checked")].map((q) => q.dataset.id),
+      tfId = $("#myvtf").value || "1W";
+    if (!on.length) return toast("Mindestens eine Anzeige anhaken");
+    const s = myvGet();
     try {
-      localStorage.setItem("chartwerk:myvset", JSON.stringify({ on, tf: tf.id }));
-      localStorage.setItem("chartwerk:myv", JSON.stringify({ act: false }));
+      localStorage.setItem("chartwerk:myvset", JSON.stringify({ on, tf: tfId }));
+      // vorherige Ansicht nur merken, wenn „Meine Ansicht“ noch nicht aktiv war
+      if (!(s && s.act)) localStorage.setItem("chartwerk:myv", JSON.stringify({ act: true, tf: tf.id, on: MYV_IDS.filter(myvPressed) }));
     } catch (e) {}
+    myvSet(on, tfId);
     myvUI();
-    toast(`Gemerkt: ${tf.id === "1W" ? "Woche" : tf.id} · ${on.length} Anzeigen – „Meine Ansicht“ schaltet sie ab jetzt mit einem Tipp ein`);
+    $("#myvp").classList.remove("on");
+    toast(`Meine Ansicht gespeichert und eingeschaltet: ${on.length} Anzeigen. Nochmal „Meine Ansicht“ = vorherige Ansicht`);
   };
   $("#spm").onclick = () => indTog("spm");
   $("#sps").onclick = () => {

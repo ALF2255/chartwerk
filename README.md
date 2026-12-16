@@ -610,3 +610,9 @@ Wellen, Fib-Lage, Fib + Wellen, Gesamt-Indikator, ★ Fib-Käufe mit Fib-Bilanz 
 Wellen, Fib-Lage, Fib + Wellen, Gesamt-Indikator, Gesamtbild, Fib-Bilanz, Regel-Fibs gehören jetzt dazu). Neuer Knopf
 „Ansicht merken“: speichert die gerade eingeschalteten Anzeigen und den Zeitrahmen als eigene „Meine Ansicht“
 (`chartwerk:myvset`). Nochmal tippen auf „Meine Ansicht“ stellt wie bisher die vorherige Ansicht her.
+
+## Meine Ansicht ⚙ – Auswahl mit Haken (v200)
+
+Knopf „Meine Ansicht ⚙“ (statt „Ansicht merken“) öffnet ein Fenster mit allen Anzeigen als Haken-Liste und dem
+Zeitrahmen. Haken = wird mit „Meine Ansicht“ eingeschaltet, ohne Haken = ausgeblendet. Knöpfe: „Speichern und
+einschalten“, „Jetzt eingeschaltete übernehmen“, „Standard“ (Auswahl vom 16.12.2026), „Schließen“.
