@@ -524,3 +524,11 @@ Schalter „Fib + Wellen“ (nur Wochenchart): eigenes Fenster mit den Wellen-Li
 solange der Wochenschluss unter Fib 1 des Regel-Fibs liegt. Grüner Stern = großer grüner Wellen-Punkt (Kreuzung unter
 −60) unter Fib 1, während ★ Fib wartet – die Regel 2 aus dem Test v185; grauer Stern = gleiche Lage, aber ★ Fib
 investiert. Beschriftung zeigt, welche Bedingungen gerade erfüllt sind. Nur Hinweis, kein Beleg.
+
+## Rote Sterne und klarere Fenster (v187)
+
+Fib + Wellen: roter Stern = großer roter Wellen-Punkt (Kreuzung über +60), während der Wochenschluss über Fib 0 liegt
+(neues Hoch, rot hinterlegt) – Hinweis auf Hoch-Gegend; blasser, wenn ★ Fib nicht investiert ist. Als Verkaufsregel im
+Test v185 schlechter, daher nur zur Orientierung. Alle Indikator-Fenster unter dem Chart sind jetzt durch einen dunklen
+Trennstreifen mit heller Kante getrennt, jedes zweite leicht hinterlegt, Beschriftungen mit Hintergrund; in der
+Fib-Lage überlappen sich die Achsen-Marken nicht mehr.
