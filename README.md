@@ -579,3 +579,11 @@ erscheint, solange das Fadenkreuz da ist (Drüberfahren mit Maus oder Stift, Ant
 
 Gesamtbild und Gesamt-Indikator zählen die Kauf-Stufen nur bei Bitcoin und Gold (wie die Kauf-Stufen im Chart). Bei
 weniger als 3 Jahren Kursgeschichte (z. B. Silber von Binance seit 2026) steht ein gelber Hinweis im Kasten.
+
+## Langfrist-Trend und klarere Beschriftung (v196)
+
+Gesamtbild: neue Zeile „Langfrist-Trend“ (Kurs über der 200-Wochen-Linie und Linie steigend = aufwärts, darunter und
+fallend = abwärts, sonst unklar; bei weniger als 230 Wochen Geschichte 50-Wochen-Linie) – wird nicht gezählt, nur
+Einordnung; im Aufwärtstrend Hinweis, dass rote Hinweise „heiß“ und nicht „Hoch“ bedeuten. Eingeklappt mit „Trend …“.
+Gesamt-Indikator: Streifen am unteren Rand (blau aufwärts, orange abwärts, grau unklar). Rote Sterne und rote Balken
+heißen jetzt ausdrücklich „überhitzt – kein Verkaufssignal“.
