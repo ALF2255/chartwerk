@@ -550,3 +550,10 @@ Beschriftung „Wochen-Fib“ bzw. „(Woche)“. Wochenkerzen werden wie bei de
 
 Wellen, Fib-Lage und Fib + Wellen zeigen oben nur noch eine kurze Zeile (Wert und Lage). Mit dem Fadenkreuz
 (Drüberfahren mit Maus oder Stift, Antippen) erscheint die ausführliche Beschriftung mit allen Hinweisen.
+
+## Gesamtbild (v191)
+
+Schalter „Gesamtbild“: Kasten oben rechts mit allen Hinweisen aus dem Wochenchart (in jedem Zeitrahmen): Fib-Lage,
+Wellen, RSI, MACD (Schwung), Kauf-Stufen, bei Bitcoin Realized Price/MVRV. ✓ grün = spricht für Boden-Gegend, ▲ rot =
+spricht für Hoch-Gegend, – = neutral; oben die Zählung „Boden-Hinweise x von n · Hoch-Hinweise y von n“. Auch im Text
+von „Frag Claude“. Nur Übersicht zur Orientierung, keine Kaufregel.
