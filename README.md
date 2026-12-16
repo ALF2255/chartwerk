@@ -481,3 +481,9 @@ Beleg ab t ≥ 2,5 und beide Hälften positiv. Detail für BTC, ETH, Gold mit al
 
 Test „Top-Ausstieg Fib 1“ (v179) ohne Vorteil (alle Varianten t −1,4 bis −2,0; BTC +243 %/+558 % statt +913 %, Gold
 +109 %/+401 % statt +965 %) – Knopf und Code entfernt, im Git-Verlauf (4839be2). ★ Fib unverändert.
+
+## Favoriten ausblenden (v181)
+
+Die Favoriten-Leiste (Lieblingswerkzeuge am Chart, Handy/Tablet) hat oben unter dem Griff ein ×: blendet sie aus, damit
+der Chart mehr Platz hat. Zurück über die kleine Stift-Lasche an dem Rand, an dem die Leiste stand (links oder rechts),
+oder wie bisher über den Stift in der linken Leiste. Zustand bleibt gespeichert (`chartwerk:favon`).
