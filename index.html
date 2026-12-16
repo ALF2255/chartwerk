@@ -2199,7 +2199,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 197,
+  const VERSION = 198,
     VDATE = "15.12.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -5142,6 +5142,7 @@ canvas {
     if (showKS && data.length > 3) ksDraw(w, i0, i1, bot);
     if (showOC && sym.id === "BTC" && data.length > 3) ocDraw(w, i0, i1, bot);
     if (showW2 && data.length > 3) w2Draw(w, i0, i1, bot);
+    if (showGS && data.length > 3) gsLineDraw(w, i0, i1, bot); // v198: Langfrist-Trendlinie zum Gesamt-Indikator
     if (showVW && sym.id === "XAU" && data.length > 3) vwDraw(w, i0, i1, bot);
     if (showCO && sym.id === "XAU" && data.length > 3) coDraw(w, i0, i1, bot);
     if (showRP && sym.id === "BTC" && data.length > 3) rpDraw(w, i0, i1, bot);
@@ -18160,6 +18161,25 @@ canvas {
     ctx.fillRect(xx - tw - 6, above ? yy - 15 : yy + 2, tw + 12, 14);
     ctx.fillStyle = col;
     ctx.fillText(t, xx, above ? yy - 4 : yy + 13);
+  }
+  // v198: Langfrist-Trendlinie (200-Wochen-Linie, bei kurzer Geschichte 50 Wochen) im Chart, solange der Gesamt-Indikator an
+  // ist – blau, wenn sie steigt, orange, wenn sie fällt. Ist „200W“ schon an und die Linie 200 Wochen lang, nur die Beschriftung.
+  function gsLineDraw(w, i0, i1, bot) {
+    const WD = tf.id === "1W" ? data : ksWeek();
+    if (!WD || WD.length < 70) return;
+    const TR = gsTrend(WD.map((b) => b.c)),
+      n = WD.length,
+      S = [];
+    WD.forEach((b, i) => TR.ma[i] != null && S.push([b.t, TR.ma[i]]));
+    if (S.length < 2) return;
+    const v = S[S.length - 1][1],
+      up = TR.up[n - 1],
+      col = up ? "#4fa3ff" : "#e0a060",
+      d = data[data.length - 1].c / v - 1;
+    ctx.save();
+    if (!(showW2 && TR.len === 200)) lineSer((t) => tsAt(S, t), i0, i1, 1, up ? "rgba(79,163,255,.9)" : "rgba(224,160,96,.9)", [8, 4], 1.8);
+    tagR(w, v, `Trend-Linie ${TR.len} W · ${fmt(v)} · ${up ? "steigt" : "fällt"} (Kurs ${d >= 0 ? "+" : "−"}${Math.abs(d * 100).toFixed(0)} %)`, col, bot, true);
+    ctx.restore();
   }
   function w2Draw(w, i0, i1, bot) {
     const S = w2Ser();

@@ -596,3 +596,9 @@ Gesamt-Indikator: statt des Streifens eine Welle im Hintergrund – Abstand des 
 Langfrist-Trend, gegenüber allen anderen Märkten über dieselben Wochen; je Markt nur nicht überlappende Signale, gemittelt
 in Zeitblöcken der doppelten Laufzeit (frühere Fassung mit Vergleich zum eigenen Durchschnitt gab an Zufallskursen
 Scheinsignale). Detail für Bitcoin und Gold. Nur Test.
+
+## Trend-Linie im Chart (v198)
+
+Ist der Gesamt-Indikator an, steht die Langfrist-Trendlinie (200-Wochen-Linie, bei kurzer Geschichte 50 Wochen) als
+gestrichelte Linie im Chart – blau, wenn sie steigt, orange, wenn sie fällt – mit Beschriftung (Wert, Richtung, Abstand
+des Kurses). In jedem Zeitrahmen; ist „200W“ schon an, wird die Linie nicht doppelt gezeichnet.
