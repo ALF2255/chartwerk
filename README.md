@@ -587,3 +587,12 @@ fallend = abwärts, sonst unklar; bei weniger als 230 Wochen Geschichte 50-Woche
 Einordnung; im Aufwärtstrend Hinweis, dass rote Hinweise „heiß“ und nicht „Hoch“ bedeuten. Eingeklappt mit „Trend …“.
 Gesamt-Indikator: Streifen am unteren Rand (blau aufwärts, orange abwärts, grau unklar). Rote Sterne und rote Balken
 heißen jetzt ausdrücklich „überhitzt – kein Verkaufssignal“.
+
+## Trend-Welle und Gesamt-Test (v197)
+
+Gesamt-Indikator: statt des Streifens eine Welle im Hintergrund – Abstand des Kurses zur 200-Wochen-Linie (log, über
+4 Wochen geglättet), blau darüber, orange darunter, auf den sichtbaren Bereich skaliert. Fenster „Nachfrage“ →
+„Gesamt-Test“: Rendite 4/13/26/52 Wochen nach dem ersten grünen (+2/+3) bzw. kräftig roten (−3) Wert, getrennt nach
+Langfrist-Trend, gegenüber allen anderen Märkten über dieselben Wochen; je Markt nur nicht überlappende Signale, gemittelt
+in Zeitblöcken der doppelten Laufzeit (frühere Fassung mit Vergleich zum eigenen Durchschnitt gab an Zufallskursen
+Scheinsignale). Detail für Bitcoin und Gold. Nur Test.
