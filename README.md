@@ -557,3 +557,10 @@ Schalter „Gesamtbild“: Kasten oben rechts mit allen Hinweisen aus dem Wochen
 Wellen, RSI, MACD (Schwung), Kauf-Stufen, bei Bitcoin Realized Price/MVRV. ✓ grün = spricht für Boden-Gegend, ▲ rot =
 spricht für Hoch-Gegend, – = neutral; oben die Zählung „Boden-Hinweise x von n · Hoch-Hinweise y von n“. Auch im Text
 von „Frag Claude“. Nur Übersicht zur Orientierung, keine Kaufregel.
+
+## Gesamt-Indikator (v192)
+
+Schalter „Gesamt-Indikator“: eigenes Fenster mit allen Hinweisen des Gesamtbilds als Kurve über die Zeit
+(Wochenwerte, in jedem Zeitrahmen). Je Woche +1 je Hinweis auf Boden-Gegend, −1 je Hinweis auf Hoch-Gegend
+(Fib-Lage, Wellen, RSI, MACD-Schwung, Kauf-Stufen, bei Bitcoin MVRV), nur Daten bis zur jeweiligen Woche. Grüne Balken
+= Boden-Gegend überwiegt (kräftig ab +3), rote = Hoch-Gegend (kräftig ab −3). Nicht getestet, nur zum Anschauen.
