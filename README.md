@@ -564,3 +564,8 @@ Schalter „Gesamt-Indikator“: eigenes Fenster mit allen Hinweisen des Gesamtb
 (Wochenwerte, in jedem Zeitrahmen). Je Woche +1 je Hinweis auf Boden-Gegend, −1 je Hinweis auf Hoch-Gegend
 (Fib-Lage, Wellen, RSI, MACD-Schwung, Kauf-Stufen, bei Bitcoin MVRV), nur Daten bis zur jeweiligen Woche. Grüne Balken
 = Boden-Gegend überwiegt (kräftig ab +3), rote = Hoch-Gegend (kräftig ab −3). Nicht getestet, nur zum Anschauen.
+
+## RSI-Schwellen im Gesamtbild (v193)
+
+Gesamtbild und Gesamt-Indikator nutzen beim RSI jetzt dieselben Schwellen wie das RSI-Fenster des Charts (Ultimate RSI,
+Linien 80 / 20) statt 70 / 30.

@@ -2199,7 +2199,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 192,
+  const VERSION = 193,
     VDATE = "15.12.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -17621,7 +17621,8 @@ canvas {
     if (w2 != null) R.push(["Wellen", `${Math.round(w2)}${w2 <= -60 ? " · überverkauft" : w2 >= 60 ? " · überkauft" : " · Boden-Zone ab −60, Hoch-Zone ab +60"}`, w2 <= -60 ? 1 : w2 >= 60 ? -1 : 0]);
     // 3 RSI
     const r = rs && rs[n - 1];
-    if (r != null) R.push(["RSI", `${Math.round(r)}${r <= 30 ? " · überverkauft" : r >= 70 ? " · überkauft" : " · Boden-Zone unter 30, Hoch-Zone über 70"}`, r <= 30 ? 1 : r >= 70 ? -1 : 0]);
+    // v193: Schwellen wie im RSI-Fenster des Charts (Ultimate RSI, Linien 80 / 20) statt der klassischen 70 / 30
+    if (r != null) R.push(["RSI", `${Math.round(r)}${r <= 20 ? " · überverkauft" : r >= 80 ? " · überkauft" : " · Boden-Zone unter 20, Hoch-Zone über 80"}`, r <= 20 ? 1 : r >= 80 ? -1 : 0]);
     // 4 MACD
     const m = mc.m[n - 1],
       h1 = mc.h[n - 1],
@@ -17696,7 +17697,7 @@ canvas {
       const w2 = wv && wv.w2[i];
       if (w2 != null) add(w2 <= -60 ? 1 : w2 >= 60 ? -1 : 0);
       const r = rs && rs[i];
-      if (r != null) add(r <= 30 ? 1 : r >= 70 ? -1 : 0);
+      if (r != null) add(r <= 20 ? 1 : r >= 80 ? -1 : 0);
       if (i && mc.m[i] != null && mc.h[i] != null && mc.h[i - 1] != null) {
         const up = mc.h[i] > mc.h[i - 1];
         add(mc.m[i] < 0 && up ? 1 : mc.m[i] > 0 && !up ? -1 : 0);
