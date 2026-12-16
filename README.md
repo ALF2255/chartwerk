@@ -476,3 +476,8 @@ abwarten. Während eines ★ Fib-Trades gilt das letzte große Zwischenhoch nach
 2,5 × Wochen-Schwankung, 12–45 %). Schließt eine Woche über der Fib 1 und später wieder darunter, wird verkauft (ganz oder
 zur Hälfte), der Rest folgt ★ Fib. Gegen ★ Fib und Halten, alle Coins und Gold, Wochenrenditen je Kalenderwoche gemittelt,
 Beleg ab t ≥ 2,5 und beide Hälften positiv. Detail für BTC, ETH, Gold mit allen Verkäufen. Nur Test.
+
+## Top-Ausstieg-Test entfernt (v180)
+
+Test „Top-Ausstieg Fib 1“ (v179) ohne Vorteil (alle Varianten t −1,4 bis −2,0; BTC +243 %/+558 % statt +913 %, Gold
++109 %/+401 % statt +965 %) – Knopf und Code entfernt, im Git-Verlauf (4839be2). ★ Fib unverändert.
