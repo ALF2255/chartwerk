@@ -532,3 +532,9 @@ Fib + Wellen: roter Stern = großer roter Wellen-Punkt (Kreuzung über +60), wä
 Test v185 schlechter, daher nur zur Orientierung. Alle Indikator-Fenster unter dem Chart sind jetzt durch einen dunklen
 Trennstreifen mit heller Kante getrennt, jedes zweite leicht hinterlegt, Beschriftungen mit Hintergrund; in der
 Fib-Lage überlappen sich die Achsen-Marken nicht mehr.
+
+## Fensterhöhe (v188)
+
+Knopf „Fenster: normal / groß / sehr groß“ (sichtbar, sobald ein Indikator-Fenster offen ist): Höhe der Fenster unter
+dem Chart ×1 / ×1,6 / ×2,3; der Chart bleibt mindestens 170 px hoch (`chartwerk:panez`). Fib + Wellen: Sterne werden
+nach der Beschriftung gezeichnet, damit rote Sterne oben nicht verdeckt werden.

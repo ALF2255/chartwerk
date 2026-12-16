@@ -1904,7 +1904,7 @@ canvas {
   <button class="chip ic" id="mwb" aria-pressed="false" title="Kalshi/Polymarket: was der Markt für feste Termine einpreist">Marktwetten</button>
   <button class="chip ic" id="htb" aria-pressed="false" title="Kalshi/Polymarket: Welche Hochs und Tiefs werden bis zum Termin erreicht?">Hoch/Tief-Wetten</button>
   <button class="chip ic" id="rsib" aria-pressed="true" title="Ultimate RSI (14) mit Signallinie und 80/20-Zonen, eigenes Fenster unter dem Chart">RSI</button>
-  <button class="chip ic" id="mcb" aria-pressed="true" title="MACD 12/26/9 mit Farbwechsel, eigenes Fenster unter dem Chart">MACD</button><button class="chip ic" id="wtb" aria-pressed="false" title="Wellen: WaveTrend 10/21 mit Geldfluss-Fläche (Prinzip wie Market Cipher B / „Wellenanker“), eigenes Fenster. Kleine Punkte = Kreuzungen, große Punkte = Kreuzung unter −60 (Kauf) bzw. über +60 (Verkauf). Mit Check: wie oft der Kurs 10 Kerzen später höher bzw. tiefer war.">Wellen</button><button class="chip ic" id="flb" aria-pressed="false" title="Fib-Lage: eigener Indikator nach deiner ★ Fib-Regel (nur Wochenchart). Zeigt, wo der Kurs im laufenden Regel-Fib steht: oben Fib 0 (Hoch), grüne Zone über 0,65 ↑ (Kauf-Bestätigung), rote Zone unter 0,5 (Verkaufszone), dunkelrot unter 1,236 (Stopp). Linie grün = ★ Fib investiert, grau = wartet. Punkte = ★ Fib-Käufe (grün) und -Verkäufe (rot).">Fib-Lage</button><button class="chip ic" id="fwb" aria-pressed="false" title="Fib + Wellen: kombinierter Hinweis (nur Wochenchart). Wellen-Linien wie bei „Wellen“, grün hinterlegt = Kurs unter Fib 1 des Regel-Fibs. Grüner Stern = großer grüner Wellen-Punkt unter Fib 1, während ★ Fib wartet (im Test bei BTC, SOL und Gold besser, über alle Coins schlechter – kein Beleg, nur Hinweis). Grauer Stern = gleiche Lage, aber ★ Fib schon investiert. Roter Stern = großer roter Wellen-Punkt, während der Kurs über Fib 0 (neues Hoch) liegt – Hinweis auf Hoch-Gegend; als Verkaufsregel im Test schlechter (kostete BTC und Gold), daher nur zur Orientierung.">Fib + Wellen</button><button class="chip ic" id="wxb" title="Wellen-Test: dieselben Wellen-Signale über viele Coins (Binance) in 4 Std, Tag und Woche – ob die Punkte besser als Zufall sind" style="padding:0 10px">Wellen-Test</button>
+  <button class="chip ic" id="mcb" aria-pressed="true" title="MACD 12/26/9 mit Farbwechsel, eigenes Fenster unter dem Chart">MACD</button><button class="chip ic" id="wtb" aria-pressed="false" title="Wellen: WaveTrend 10/21 mit Geldfluss-Fläche (Prinzip wie Market Cipher B / „Wellenanker“), eigenes Fenster. Kleine Punkte = Kreuzungen, große Punkte = Kreuzung unter −60 (Kauf) bzw. über +60 (Verkauf). Mit Check: wie oft der Kurs 10 Kerzen später höher bzw. tiefer war.">Wellen</button><button class="chip ic" id="flb" aria-pressed="false" title="Fib-Lage: eigener Indikator nach deiner ★ Fib-Regel (nur Wochenchart). Zeigt, wo der Kurs im laufenden Regel-Fib steht: oben Fib 0 (Hoch), grüne Zone über 0,65 ↑ (Kauf-Bestätigung), rote Zone unter 0,5 (Verkaufszone), dunkelrot unter 1,236 (Stopp). Linie grün = ★ Fib investiert, grau = wartet. Punkte = ★ Fib-Käufe (grün) und -Verkäufe (rot).">Fib-Lage</button><button class="chip ic" id="fwb" aria-pressed="false" title="Fib + Wellen: kombinierter Hinweis (nur Wochenchart). Wellen-Linien wie bei „Wellen“, grün hinterlegt = Kurs unter Fib 1 des Regel-Fibs. Grüner Stern = großer grüner Wellen-Punkt unter Fib 1, während ★ Fib wartet (im Test bei BTC, SOL und Gold besser, über alle Coins schlechter – kein Beleg, nur Hinweis). Grauer Stern = gleiche Lage, aber ★ Fib schon investiert. Roter Stern = großer roter Wellen-Punkt, während der Kurs über Fib 0 (neues Hoch) liegt – Hinweis auf Hoch-Gegend; als Verkaufsregel im Test schlechter (kostete BTC und Gold), daher nur zur Orientierung.">Fib + Wellen</button><button class="chip ic" id="pzb" title="Höhe der Indikator-Fenster unter dem Chart: normal → groß → sehr groß (der Chart selbst bleibt mindestens 170 Pixel hoch)">Fenster: normal</button><button class="chip ic" id="wxb" title="Wellen-Test: dieselben Wellen-Signale über viele Coins (Binance) in 4 Std, Tag und Woche – ob die Punkte besser als Zufall sind" style="padding:0 10px">Wellen-Test</button>
   <button class="chip ic" id="mcf" title="MACD-Zeitrahmen: wie Chart oder nächsthöherer (MTF)" style="padding:0 10px">TF: Chart</button>
   <button class="chip ic" id="msb" aria-pressed="true" title="BUY/SELL bei MACD-Kreuzung, Position mit Ziel und Stop (2×/3× ATR) und Check">MACD-Signale</button>
   <button class="chip ic" id="msf" title="Welche MACD-Signale: alle Kreuzungen / mit Trend (BUY nur bei MACD über null, SELL nur unter null, ohne Wackler) / nur Nulllinien-Durchgänge" style="padding:0 10px">Signale: alle</button>
@@ -2199,7 +2199,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 187,
+  const VERSION = 188,
     VDATE = "15.12.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -6232,6 +6232,7 @@ canvas {
   /* Indikatoren-Fenster unter dem Chart: Ultimate RSI, MACD (wahlweise nächsthöherer Zeitrahmen), MACD-Signale. Nachgerechnet nach den bekannten Formeln. */
   let showRSI = true,
     showWT = false, // v176: Wellen (WaveTrend + Geldfluss), eigenes Fenster
+    paneZ = +(localStorage.getItem("chartwerk:panez") || 0) || 0, // v188: Höhe der Indikator-Fenster (0 normal, 1 groß, 2 sehr groß)
     showFW = false, // v186: Fib + Wellen – kombinierter Hinweis, eigenes Fenster (nur Woche)
     showFL = false, // v184: Fib-Lage – eigener Indikator nach der ★ Fib-Regel, eigenes Fenster (nur Woche)
     showMC = true,
@@ -6989,7 +6990,9 @@ canvas {
   function paneH() {
     const k = paneN();
     if (!k) return 0;
-    const want = W < 520 ? 72 : 92,
+    // v188: Fensterhöhe wählbar (normal / groß / sehr groß), der Chart behält mindestens 170 px
+    const f = [1, 1.6, 2.3][paneZ] || 1,
+      want = Math.round((W < 520 ? 72 : 92) * f),
       room = H - BX - TOP - 170;
     return Math.max(44, Math.min(want, Math.floor(room / k)));
   }
@@ -9235,6 +9238,8 @@ canvas {
     $("#wtb").setAttribute("aria-pressed", showWT);
     $("#flb").setAttribute("aria-pressed", showFL);
     $("#fwb").setAttribute("aria-pressed", showFW);
+    $("#pzb").textContent = "Fenster: " + ["normal", "groß", "sehr groß"][paneZ];
+    $("#pzb").style.display = paneN() ? "" : "none";
     $("#wxb").style.display = showWT ? "" : "none";
     $("#mcb").setAttribute("aria-pressed", showMC);
     $("#msb").setAttribute("aria-pressed", showMS);
@@ -9324,6 +9329,14 @@ canvas {
   $("#wtb").onclick = () => indTog("wt");
   $("#flb").onclick = () => indTog("fl");
   $("#fwb").onclick = () => indTog("fw");
+  $("#pzb").onclick = () => {
+    paneZ = (paneZ + 1) % 3;
+    try {
+      localStorage.setItem("chartwerk:panez", String(paneZ));
+    } catch (e) {}
+    ui();
+    draw();
+  };
   $("#msb").onclick = () => indTog("ms");
   $("#mcf").onclick = () => indTog("mcf");
   $("#msf").onclick = () => indTog("msf");
@@ -9898,9 +9911,25 @@ canvas {
           last = D.st.filter((s) => s.ok && s.i <= hi).pop(),
           lastH = D.hs.filter((s) => s.i <= hi).pop(),
           f0 = (z) => (z == null ? "–" : Math.round(z).toLocaleString("de-DE"));
+        const stars = () => {
+          ctx.font = '15px "IBM Plex Sans",system-ui';
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          D.st.forEach((s) => {
+            if (s.i < i0 || s.i > i1 || D.w2[s.i] == null) return;
+            ctx.fillStyle = s.ok ? "#26d07c" : "#8a96a0";
+            ctx.fillText("★", x(s.i), Math.min(B0 - 9, Y(D.w2[s.i]) + 2));
+          });
+          D.hs.forEach((s) => {
+            if (s.i < i0 || s.i > i1 || D.w2[s.i] == null) return;
+            ctx.fillStyle = s.ok ? "#ef5350" : "#a07a7a";
+            ctx.fillText("★", x(s.i), Math.max(T0 + 13, Y(D.w2[s.i]) - 2));
+          });
+        };
         lab(
           `Fib + Wellen   Kurs unter Fib 1: ${v == null ? "–" : v < 0 ? "ja" : "nein"} · Welle ${f0(q)}${q != null && q > -60 ? " (Signal erst unter −60 und Drehung)" : ""} · ★ Fib ${D.inv[hi] ? "investiert (Stern zählt nur, wenn ★ Fib wartet)" : "wartet"}${last ? ` · letzter grüner ★ ${tfull(data[last.i].t)}` : ""}${lastH ? ` · letzter roter ★ ${tfull(data[lastH.i].t)}` : ""}`
         );
+        stars(); // Sterne über der Beschriftung, damit sie oben nicht verdeckt werden
         ax("60", Y(60));
         ax("−60", Y(-60));
         if (q != null) ax(f0(q), Y(q), q <= -60 ? "#1d8f57" : "#55616b");
