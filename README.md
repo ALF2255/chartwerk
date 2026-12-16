@@ -569,3 +569,8 @@ Schalter „Gesamt-Indikator“: eigenes Fenster mit allen Hinweisen des Gesamtb
 
 Gesamtbild und Gesamt-Indikator nutzen beim RSI jetzt dieselben Schwellen wie das RSI-Fenster des Charts (Ultimate RSI,
 Linien 80 / 20) statt 70 / 30.
+
+## Gesamtbild eingeklappt (v194)
+
+Der Gesamtbild-Kasten zeigt nur noch eine Zeile („Gesamtbild · Boden x von n · Hoch y von n ▸“). Die ausführliche Liste
+erscheint, solange das Fadenkreuz da ist (Drüberfahren mit Maus oder Stift, Antippen).

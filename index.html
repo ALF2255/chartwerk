@@ -2199,7 +2199,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 193,
+  const VERSION = 194,
     VDATE = "15.12.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -5583,7 +5583,7 @@ canvas {
       ctx.fillText(s, tx + 7, H - BX / 2 + 1);
     }
     if (showBC && (sym.id === "BTC" || sym.id === "XAU") && data.length > 3) (sym.id === "XAU" ? gcDraw : bcDraw)(w, bot); // v138/v139: zuletzt, damit nichts darüber liegt
-    if (showGB && data.length > 3) gbDraw(w, bot); // v191: Gesamtbild
+    if (showGB && data.length > 3) gbDraw(w, bot, ch); // v191: Gesamtbild (v194: eingeklappt, mit Fadenkreuz ausführlich)
     legend();
   }
   // Legende kompakt (nur Kurs und Kurzstatus der Signale) oder mit allen Details. Standard: kompakt auf dem Handy.
@@ -17741,9 +17741,11 @@ canvas {
     gsC = { k: key, o };
     return o;
   }
-  function gbDraw(w, bot) {
-    const L = gbCalc() || [["Gesamtbild: Wochenkerzen werden geladen …", "#d1d4dc", 0]];
-    lastGB = L;
+  function gbDraw(w, bot, ch) {
+    const LL = gbCalc() || [["Gesamtbild: Wochenkerzen werden geladen …", "#d1d4dc", 0]];
+    lastGB = LL;
+    // v194: eingeklappt nur eine Zeile; ausführlich, solange das Fadenkreuz da ist (Drüberfahren / Antippen)
+    const L = ch || LL.length < 3 ? LL : [[LL[0][0].replace("Gesamtbild (Woche) · ", "Gesamtbild · ").replace("Boden-Hinweise", "Boden").replace("Hoch-Hinweise", "Hoch") + "  ▸", "#d1d4dc", 1]];
     ctx.save();
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
