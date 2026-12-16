@@ -2199,7 +2199,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 189,
+  const VERSION = 190,
     VDATE = "15.12.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -9809,7 +9809,9 @@ canvas {
       ctx.beginPath();
       ctx.rect(0, T0 + 5, w, pH - 5);
       ctx.clip();
-      const lab = (t) => {
+      // v190: kurze Beschriftung; mit Fadenkreuz (Drüberfahren/Antippen) die ausführliche
+      const lab = (t0, full) => {
+        const t = full && ch ? full : t0;
         ctx.font = '11px "IBM Plex Sans",system-ui';
         ctx.textAlign = "left";
         ctx.textBaseline = "top";
@@ -9907,7 +9909,7 @@ canvas {
         const v1 = D.w1[hi],
           v2 = D.w2[hi],
           f = (v) => (v == null ? "–" : Math.round(v).toLocaleString("de-DE"));
-        lab(`Wellen ${WT_N1}/${WT_N2}   ${f(v1)} / ${f(v2)}${v2 != null ? (v2 >= WT_OB ? " · überkauft" : v2 <= -WT_OB ? " · überverkauft" : "") : ""} · Geldfluss ${D.mf[hi] == null ? "–" : D.mf[hi] >= 0 ? "Zufluss" : "Abfluss"}`);
+        lab(`Wellen ${f(v1)} / ${f(v2)}`, `Wellen ${WT_N1}/${WT_N2}   ${f(v1)} / ${f(v2)}${v2 != null ? (v2 >= WT_OB ? " · überkauft" : v2 <= -WT_OB ? " · überverkauft" : "") : ""} · Geldfluss ${D.mf[hi] == null ? "–" : D.mf[hi] >= 0 ? "Zufluss" : "Abfluss"}`);
         ax("60", Y(WT_OB));
         ax("−60", Y(-WT_OB));
         if (v1 != null) ax(f(v1), Y(v1), v1 >= (v2 == null ? 0 : v2) ? "#1f5fa8" : "#a83c3a");
@@ -9988,6 +9990,7 @@ canvas {
           });
         };
         lab(
+          `Fib + Wellen ${f0(q)}${v != null && v < 0 ? " · unter Fib 1" : v != null && v > 1 ? " · über Fib 0" : ""}`,
           `Fib + Wellen${D.wk ? " (Woche)" : ""}   Kurs unter Fib 1: ${v == null ? "–" : v < 0 ? "ja" : "nein"} · Welle ${f0(q)}${q != null && q > -60 ? " (Signal erst unter −60 und Drehung)" : ""} · ★ Fib ${D.inv[hi] ? "investiert (Stern zählt nur, wenn ★ Fib wartet)" : "wartet"}${last ? ` · letzter grüner ★ ${tfull(data[last.i].t)}` : ""}${lastH ? ` · letzter roter ★ ${tfull(data[lastH.i].t)}` : ""}`
         );
         stars(); // Sterne über der Beschriftung, damit sie oben nicht verdeckt werden
@@ -10051,7 +10054,7 @@ canvas {
           if (D.inv[hi]) hint = v < -0.236 ? "unter 1,236 – Stopp nach 3 Wochenschlüssen" : v < 0.5 ? "unter 0,5 – Verkaufszone (Verkauf nach 3 Wochenschlüssen, nach Boden-Kauf erst nach Schluss über 0,65)" : v >= 0.65 ? "über 0,65 ↑ – im grünen Bereich" : "zwischen 0,5 und 0,65";
           else hint = v < 0 ? "unter Fib 1 – Boden-Kauf, wenn ein Schluss wieder darüber liegt" : v >= 0.65 ? "über 0,65 ↑ – Kauf nach 4 Wochenschlüssen" : "wartet auf Kauf";
         }
-        lab(`Fib-Lage (★ Fib${D.wk ? ", Wochen-Fib" : ""})   ${v == null ? "–" : F2(v)} · ${D.inv[hi] ? "investiert" : "wartet"}${hint ? " · " + hint : ""}`);
+        lab(`Fib-Lage ${v == null ? "–" : F2(v)} · ${D.inv[hi] ? "investiert" : "wartet"}`, `Fib-Lage (★ Fib${D.wk ? ", Wochen-Fib" : ""})   ${v == null ? "–" : F2(v)} · ${D.inv[hi] ? "investiert" : "wartet"}${hint ? " · " + hint : ""}`);
         // Achsen-Beschriftung ohne Überlappen: zu dicht liegende Marken auslassen (Fib 0, 0,5 und 1,236 haben Vorrang)
         {
           const got = [];

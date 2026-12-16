@@ -545,3 +545,8 @@ Beide Fenster jetzt auch im Tages-, 4-Std- und 1-Std-Chart – zur Orientierung 
 und den Wochen-Wellen (dort getestet). Fib-Lage = Schluss der jeweiligen Kerze im gültigen Wochen-Fib; Wellen-Werte,
 Hinterlegung und Sterne gelten für alle Kerzen der Woche, Sterne und ★ Fib-Punkte an der letzten Kerze der Woche.
 Beschriftung „Wochen-Fib“ bzw. „(Woche)“. Wochenkerzen werden wie bei den Kauf-Stufen nachgeladen.
+
+## Kurze Beschriftung in den Fenstern (v190)
+
+Wellen, Fib-Lage und Fib + Wellen zeigen oben nur noch eine kurze Zeile (Wert und Lage). Mit dem Fadenkreuz
+(Drüberfahren mit Maus oder Stift, Antippen) erscheint die ausführliche Beschriftung mit allen Hinweisen.
