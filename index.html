@@ -2199,7 +2199,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 188,
+  const VERSION = 189,
     VDATE = "15.12.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -6985,7 +6985,7 @@ canvas {
     MS_SL = 2,
     MS_TP = 3;
   function paneN() {
-    return (showRSI ? 1 : 0) + (showMC ? 1 : 0) + (showWT ? 1 : 0) + (showFL && IN && IN.fl ? 1 : 0) + (showFW && IN && IN.fw ? 1 : 0);
+    return (showRSI ? 1 : 0) + (showMC ? 1 : 0) + (showWT ? 1 : 0) + (flObj() ? 1 : 0) + (fwObj() ? 1 : 0);
   }
   function paneH() {
     const k = paneN();
@@ -9075,18 +9075,79 @@ canvas {
     if (!F || F.na || !F.fib || !F.fib.length) return null;
     const n = data.length,
       v = new Array(n).fill(null),
+      fo = new Array(n).fill(null),
       inv = new Array(n).fill(false);
     F.fib.forEach((f) => {
       if (!(f.H > f.L)) return;
       const b = f.end == null ? n - 1 : Math.min(n - 1, f.end);
-      for (let i = Math.max(0, f.i0); i <= b; i++) v[i] = (data[i].c - f.L) / (f.H - f.L);
+      for (let i = Math.max(0, f.i0); i <= b; i++) (v[i] = (data[i].c - f.L) / (f.H - f.L)), (fo[i] = f);
     });
     (F.T || []).forEach((q) => {
       const e = q.x == null ? n - 1 : q.x;
       for (let i = q.i; i <= e && i < n; i++) inv[i] = true;
     });
-    return { v, inv, T: F.T || [] };
+    return { v, inv, fo, T: F.T || [] };
   }
+  // v189: Fib-Lage und Fib + Wellen auch im Tages- und 4-Std-Chart – zur Orientierung immer mit den Wochen-Fibs und
+  // Wochen-Wellen der Regel (dort getestet). Die Wochenwerte gelten für alle Kerzen der Woche, die Fib-Lage nimmt den
+  // Schluss der jeweiligen Kerze im gültigen Wochen-Fib. Ergebnis zwischengespeichert, solange sich nichts ändert.
+  let fbLow = { k: "", fl: null, fw: null };
+  function fbWeekly(withFw) {
+    const D0 = data,
+      n0 = data.length;
+    if (!n0) return null;
+    const WD = ksWeek();
+    if (!WD || WD.length < 30) return null;
+    const key = [sym.id, tf.id, WD.length, WD[WD.length - 1].c, n0, data[n0 - 1].t, data[n0 - 1].c, withFw ? 1 : 0].join("|");
+    if (fbLow.k === key) return fbLow;
+    let L = null,
+      Wv = null;
+    try {
+      data = WD;
+      L = flCalc(fmCalc());
+      if (L && withFw) Wv = wtCalc();
+    } finally {
+      data = D0;
+    }
+    if (!L) return (fbLow = { k: key, fl: null, fw: null });
+    // Wochen-Index je Kerze
+    const wi = new Array(n0).fill(-1);
+    for (let j = 0, k = 0; j < n0; j++) {
+      while (k + 1 < WD.length && WD[k + 1].t <= data[j].t) k++;
+      wi[j] = WD[k].t <= data[j].t ? k : -1;
+    }
+    const lastOf = new Map(); // letzte Kerze je Woche (dort zählt der Wochenschluss)
+    wi.forEach((k, j) => k >= 0 && lastOf.set(k, j));
+    const v = new Array(n0).fill(null),
+      inv = new Array(n0).fill(false);
+    for (let j = 0; j < n0; j++) {
+      const k = wi[j],
+        f = k >= 0 ? L.fo[k] : null;
+      if (!f) continue;
+      v[j] = (data[j].c - f.L) / (f.H - f.L);
+      inv[j] = L.inv[k];
+    }
+    const at = (k) => (k == null ? null : lastOf.has(k) ? lastOf.get(k) : null);
+    const fl = { v, inv, wk: true, T: L.T.map((q) => ({ i: at(q.i), x: at(q.x) })).filter((q) => q.i != null || q.x != null) };
+    let fw = null;
+    if (Wv) {
+      const w1 = new Array(n0).fill(null),
+        w2 = new Array(n0).fill(null);
+      for (let j = 0; j < n0; j++) if (wi[j] >= 0) (w1[j] = Wv.w1[wi[j]]), (w2[j] = Wv.w2[wi[j]]);
+      fw = {
+        v,
+        inv,
+        w1,
+        w2,
+        wk: true,
+        st: Wv.sg.filter((s) => s.big && s.d > 0 && L.v[s.i] != null && L.v[s.i] < 0 && at(s.i) != null).map((s) => ({ i: at(s.i), ok: !L.inv[s.i] })),
+        hs: Wv.sg.filter((s) => s.big && s.d < 0 && L.v[s.i] != null && L.v[s.i] > 1 && at(s.i) != null).map((s) => ({ i: at(s.i), ok: L.inv[s.i] })),
+      };
+    }
+    return (fbLow = { k: key, fl, fw });
+  }
+  const flObj = () => (!showFL ? null : tf.id === "1W" ? IN && IN.fl : (fbWeekly(showFW) || {}).fl || null),
+    fwObj = () => (!showFW ? null : tf.id === "1W" ? IN && IN.fw : (fbWeekly(true) || {}).fw || null);
   function fmCalc() {
     const keep = FX_M;
     FX_M = sym.m ? 1 : 0;
@@ -9288,10 +9349,10 @@ canvas {
     else if (k === "wt") showWT = !showWT;
     else if (k === "fw") {
       showFW = !showFW;
-      if (showFW && tf.id !== "1W") toast("Fib + Wellen gibt es nur im Wochenchart");
+      if (showFW && tf.id !== "1W") toast("Fib + Wellen: hier mit den Wochen-Fibs und Wochen-Wellen zur Orientierung");
     } else if (k === "fl") {
       showFL = !showFL;
-      if (showFL && tf.id !== "1W") toast("Fib-Lage gibt es nur im Wochenchart");
+      if (showFL && tf.id !== "1W") toast("Fib-Lage: hier mit den Wochen-Fibs zur Orientierung");
     }
     else if (k === "mc") showMC = !showMC;
     else if (k === "ms") showMS = !showMS;
@@ -9728,8 +9789,8 @@ canvas {
     if (showRSI) panes.push("rsi");
     if (showMC) panes.push("mc");
     if (showWT && IN.wt) panes.push("wt");
-    if (showFL && IN.fl) panes.push("fl");
-    if (showFW && IN.fw) panes.push("fw");
+    if (flObj()) panes.push("fl");
+    if (fwObj()) panes.push("fw");
     panes.forEach((p, pi) => {
       const T0 = y0 + pi * pH,
         B0 = T0 + pH;
@@ -9852,7 +9913,7 @@ canvas {
         if (v1 != null) ax(f(v1), Y(v1), v1 >= (v2 == null ? 0 : v2) ? "#1f5fa8" : "#a83c3a");
       } else if (p === "fw") {
         // v186: Fib + Wellen
-        const D = IN.fw,
+        const D = fwObj(),
           Y = (v) => T0 + 6 + ((100 - Math.max(-100, Math.min(100, v))) / 200) * (pH - 12),
           bw = Math.max(1, view.bw);
         // grün hinterlegt: Schluss unter Fib 1 (Boden-Gegend der Regel); rot hinterlegt: über Fib 0 (neues Hoch)
@@ -9927,7 +9988,7 @@ canvas {
           });
         };
         lab(
-          `Fib + Wellen   Kurs unter Fib 1: ${v == null ? "–" : v < 0 ? "ja" : "nein"} · Welle ${f0(q)}${q != null && q > -60 ? " (Signal erst unter −60 und Drehung)" : ""} · ★ Fib ${D.inv[hi] ? "investiert (Stern zählt nur, wenn ★ Fib wartet)" : "wartet"}${last ? ` · letzter grüner ★ ${tfull(data[last.i].t)}` : ""}${lastH ? ` · letzter roter ★ ${tfull(data[lastH.i].t)}` : ""}`
+          `Fib + Wellen${D.wk ? " (Woche)" : ""}   Kurs unter Fib 1: ${v == null ? "–" : v < 0 ? "ja" : "nein"} · Welle ${f0(q)}${q != null && q > -60 ? " (Signal erst unter −60 und Drehung)" : ""} · ★ Fib ${D.inv[hi] ? "investiert (Stern zählt nur, wenn ★ Fib wartet)" : "wartet"}${last ? ` · letzter grüner ★ ${tfull(data[last.i].t)}` : ""}${lastH ? ` · letzter roter ★ ${tfull(data[lastH.i].t)}` : ""}`
         );
         stars(); // Sterne über der Beschriftung, damit sie oben nicht verdeckt werden
         ax("60", Y(60));
@@ -9935,7 +9996,7 @@ canvas {
         if (q != null) ax(f0(q), Y(q), q <= -60 ? "#1d8f57" : "#55616b");
       } else if (p === "fl") {
         // v184: Fib-Lage
-        const D = IN.fl,
+        const D = flObj(),
           // oben Platz bis zum höchsten sichtbaren Wert (über Fib 0 = neues Hoch), höchstens 3
           TOPV = (() => {
             let m = 1.3;
@@ -9990,7 +10051,7 @@ canvas {
           if (D.inv[hi]) hint = v < -0.236 ? "unter 1,236 – Stopp nach 3 Wochenschlüssen" : v < 0.5 ? "unter 0,5 – Verkaufszone (Verkauf nach 3 Wochenschlüssen, nach Boden-Kauf erst nach Schluss über 0,65)" : v >= 0.65 ? "über 0,65 ↑ – im grünen Bereich" : "zwischen 0,5 und 0,65";
           else hint = v < 0 ? "unter Fib 1 – Boden-Kauf, wenn ein Schluss wieder darüber liegt" : v >= 0.65 ? "über 0,65 ↑ – Kauf nach 4 Wochenschlüssen" : "wartet auf Kauf";
         }
-        lab(`Fib-Lage (★ Fib)   ${v == null ? "–" : F2(v)} · ${D.inv[hi] ? "investiert" : "wartet"}${hint ? " · " + hint : ""}`);
+        lab(`Fib-Lage (★ Fib${D.wk ? ", Wochen-Fib" : ""})   ${v == null ? "–" : F2(v)} · ${D.inv[hi] ? "investiert" : "wartet"}${hint ? " · " + hint : ""}`);
         // Achsen-Beschriftung ohne Überlappen: zu dicht liegende Marken auslassen (Fib 0, 0,5 und 1,236 haben Vorrang)
         {
           const got = [];

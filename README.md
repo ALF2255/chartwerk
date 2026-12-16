@@ -538,3 +538,10 @@ Fib-Lage überlappen sich die Achsen-Marken nicht mehr.
 Knopf „Fenster: normal / groß / sehr groß“ (sichtbar, sobald ein Indikator-Fenster offen ist): Höhe der Fenster unter
 dem Chart ×1 / ×1,6 / ×2,3; der Chart bleibt mindestens 170 px hoch (`chartwerk:panez`). Fib + Wellen: Sterne werden
 nach der Beschriftung gezeichnet, damit rote Sterne oben nicht verdeckt werden.
+
+## Fib-Lage und Fib + Wellen in allen Zeitrahmen (v189)
+
+Beide Fenster jetzt auch im Tages-, 4-Std- und 1-Std-Chart – zur Orientierung immer mit den Wochen-Fibs der ★ Fib-Regel
+und den Wochen-Wellen (dort getestet). Fib-Lage = Schluss der jeweiligen Kerze im gültigen Wochen-Fib; Wellen-Werte,
+Hinterlegung und Sterne gelten für alle Kerzen der Woche, Sterne und ★ Fib-Punkte an der letzten Kerze der Woche.
+Beschriftung „Wochen-Fib“ bzw. „(Woche)“. Wochenkerzen werden wie bei den Kauf-Stufen nachgeladen.
