@@ -487,3 +487,11 @@ Test „Top-Ausstieg Fib 1“ (v179) ohne Vorteil (alle Varianten t −1,4 bis �
 Die Favoriten-Leiste (Lieblingswerkzeuge am Chart, Handy/Tablet) hat oben unter dem Griff ein ×: blendet sie aus, damit
 der Chart mehr Platz hat. Zurück über die kleine Stift-Lasche an dem Rand, an dem die Leiste stand (links oder rechts),
 oder wie bisher über den Stift in der linken Leiste. Zustand bleibt gespeichert (`chartwerk:favon`).
+
+## Fib-Level-Suche (v182)
+
+Fenster „Nachfrage“ → „Fib-Level-Suche“: ★ Fib-Regel (Woche, übrige Einstellungen fest) mit 110 Kombinationen aus
+Verkaufslinie (0,382–0,618), Kauf-Bestätigung (0,55–0,786, über der Verkaufslinie) und Stopp (1,13–1,618) über alle
+Coins und Gold. Rangliste nach typischem Ergebnis (Mittel der Log-Ergebnisse, Märkte gleich gewichtet; bei Gleichstand
+weniger Käufe vorn), Platz der eigenen 0,5 / 0,65 / 1,236. Ehrliche Gegenprobe: beste Kombination aus Coin-Gruppe A an
+Gruppe B geprüft und umgekehrt. Dazu die Bitcoin-Bestkombination an den übrigen Märkten. Nur Test.
