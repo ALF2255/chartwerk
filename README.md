@@ -631,3 +631,10 @@ Im Wochenchart zeichnet „Ähnliche Lage“ rechts der letzten Kerze die Verlä
 Linien, grün = nach 52 Wochen höher, rot = tiefer), das mittlere Band (25–75 %) und die Mitte (gestrichelt) – auf den
 jetzigen Kurs umgerechnet. Reicht der Platz nicht für 52 Wochen, wird die Grafik zusammengeschoben (Marken 13 / 26 / 52 W);
 bei zu wenig Platz Hinweis „Chart nach links schieben“. Beschriftung unten rechts.
+
+## Ähnliche Lage in allen Zeitrahmen (v203)
+
+„Ähnliche Lage“ (Kasten und Grafik) jetzt auch im Tages-, 4-Std-, 1-Std- und Monatschart – mit den Kerzen des
+Zeitrahmens: ähnlich = gleicher Trend (Kurs zur 200-Kerzen-Linie und deren Richtung), gleiche Wellen-Zone (−60/0/60),
+gleiche RSI-Zone (20/50/80), bei zu wenigen Fällen gelockert. Laufzeiten: Tag 5/20/60 Tage, 4 Std 6/30/90 Kerzen,
+1 Std 24/120/360, Monat 3/6/12. Gilt für jeden Markt (Gold, Silber usw.); Wochenchart wie bisher (braucht ≥ 80 Wochen).
