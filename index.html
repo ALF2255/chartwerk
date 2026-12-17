@@ -2237,7 +2237,7 @@ window.CW_LS = { full: 0, freed: 0 };
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 212,
+  const VERSION = 213,
     VDATE = "17.12.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -9559,9 +9559,29 @@ window.CW_LS = { full: 0, freed: 0 };
       if (!P.list[P.cur]) P.cur = Object.keys(P.list)[0];
       return P;
     },
+    // v213: jedes Profil bekommt eine Änderungszeit (m), gelöschte einen Grabstein (chartwerk:x:myv) – für den Geräte-Abgleich
     myvProfSave = (P) => {
       try {
+        let O = null;
+        try {
+          O = JSON.parse(localStorage.getItem("chartwerk:myvprof") || "null");
+        } catch (e) {}
+        const ol = (O && O.list) || {},
+          now = Date.now(),
+          sg = (q) => JSON.stringify({ on: q && q.on, tf: q && q.tf });
+        Object.keys(P.list).forEach((n) => {
+          const q = P.list[n],
+            o = ol[n];
+          P.list[n] = Object.assign({ on: q.on, tf: q.tf }, o && sg(o) === sg(q) ? (o.m ? { m: o.m } : {}) : { m: now });
+        });
+        const gone = Object.keys(ol)
+          .filter((n) => !P.list[n])
+          .map((n) => ({ id: n, t: now }));
+        if (gone.length) localStorage.setItem("chartwerk:x:myv", JSON.stringify(mergeTombs(tombs("myv"), gone)));
         localStorage.setItem("chartwerk:myvprof", JSON.stringify(P));
+      } catch (e) {}
+      try {
+        queueSync();
       } catch (e) {}
     },
     myvOn = () => {
@@ -16726,7 +16746,7 @@ window.CW_LS = { full: 0, freed: 0 };
       if (!m[k] || ((v && v.u) || 0) > ((m[k] && m[k].u) || 0)) m[k] = v;
     });
     const s = ((B.settings && B.settings.u) || 0) > ((A.settings && A.settings.u) || 0) ? B.settings : A.settings;
-    return { app: "chartwerk", v: 2, markets: m, settings: s };
+    return { app: "chartwerk", v: 2, markets: m, settings: s, prof: A.prof || B.prof };
   }
   let gistDup = [];
   async function readGist(id) {
@@ -17035,6 +17055,45 @@ window.CW_LS = { full: 0, freed: 0 };
           if (!r || l.u > (r.u || 0)) push = true;
         }
       });
+      // v213: Profile von „Meine Ansicht“ einzeln abgleichen (neueres Profil gewinnt, Gelöschtes bleibt gelöscht; aktives Profil bleibt je Gerät)
+      let PR = null;
+      try {
+        const P0 = myvProf(),
+          ll = P0.list,
+          rp = R && R.prof && typeof R.prof === "object" ? R.prof : null,
+          rl = {},
+          okP = (q) => q && Array.isArray(q.on) && q.on.every((x) => typeof x === "string");
+        if (rp && rp.list && typeof rp.list === "object")
+          Object.keys(rp.list).forEach((n) => {
+            if (okP(rp.list[n])) rl[String(n).slice(0, 30)] = rp.list[n];
+          });
+        const lx = tombs("myv"),
+          rx = rp && Array.isArray(rp.x) ? rp.x : [],
+          X = mergeTombs(lx, rx),
+          dead = new Map(X.map((t) => [t.id, t.t])),
+          out = {};
+        [...new Set([...Object.keys(ll), ...Object.keys(rl)])].forEach((n) => {
+          const a = ll[n],
+            b = rl[n],
+            q = !a ? b : !b ? a : (b.m || 0) >= (a.m || 0) ? b : a; // Gleichstand: Gist-Stand, damit beide Geräte gleich werden
+          if (q && !(dead.has(n) && dead.get(n) >= (q.m || 0)))
+            out[n] = Object.assign({ on: q.on, tf: typeof q.tf === "string" ? q.tf : "1W" }, q.m ? { m: q.m } : {});
+        });
+        if (!Object.keys(out).length) Object.assign(out, ll);
+        const js = JSON.stringify(out);
+        if (js !== JSON.stringify(ll) || JSON.stringify(X) !== JSON.stringify(lx)) {
+          const cur = out[P0.cur] ? P0.cur : Object.keys(out)[0];
+          localStorage.setItem("chartwerk:myvprof", JSON.stringify({ cur, list: out }));
+          localStorage.setItem("chartwerk:x:myv", JSON.stringify(X));
+          try {
+            myvUI();
+          } catch (e) {}
+        }
+        if (!rp || js !== JSON.stringify(rl) || JSON.stringify(X) !== JSON.stringify(rx)) push = true;
+        PR = { list: out, x: X };
+      } catch (e) {
+        PR = (R && R.prof) || null;
+      }
       // v152: Einstellungen je Feld abgleichen (Zickzack, Fib-Standard, Vorlagen, jede Anzeige einzeln) statt als ganzes Paket
       const sm = mergeSettings(R && R.settings);
       const S = sm.S;
@@ -17043,7 +17102,7 @@ window.CW_LS = { full: 0, freed: 0 };
         await gh("/gists/" + gistId, {
           method: "PATCH",
           body: JSON.stringify({
-            files: { [GF]: { content: JSON.stringify({ app: "chartwerk", v: 2, markets: M, settings: S }) } },
+            files: { [GF]: { content: JSON.stringify({ app: "chartwerk", v: 2, markets: M, settings: S, prof: PR }) } },
           }),
         });
       // Doppelte Gists nach dem Zusammenführen stilllegen (nicht löschen): Datei umbenennen, damit sie nicht mehr gefunden werden

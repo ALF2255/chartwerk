@@ -3,6 +3,10 @@
 Kerzencharts für Bitcoin, Ethereum, Solana, Gold und Silber mit Zeichenwerkzeugen,
 Echtzeitkursen und Abgleich zwischen Geräten. Installierbar als App (PWA).
 
+## v213 – Profile von „Meine Ansicht“ im Abgleich
+
+Die Profile von „Meine Ansicht“ (Name, Haken, Zeiteinheit) gehen jetzt mit dem GitHub-Abgleich auf alle Geräte. Jedes Profil wird einzeln zusammengeführt: Das neuere gewinnt, Gelöschtes bleibt gelöscht. Welches Profil gerade aktiv ist, bleibt je Gerät.
+
 ## v212 – Speicher-Warnung
 
 Ab 80 % belegtem Browser-Speicher (geteilt mit dem BTC-Dashboard unter alf2255.github.io) oder wenn Speichern fehlschlägt, zeigt Chartwerk einen Hinweis mit den drei größten Einträgen – höchstens alle 6 Stunden. Das Dashboard (ab v3.19.0) warnt ebenso und verkleinert sein Marktwetten-Protokoll.
