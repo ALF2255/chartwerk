@@ -3,6 +3,10 @@
 Kerzencharts für Bitcoin, Ethereum, Solana, Gold und Silber mit Zeichenwerkzeugen,
 Echtzeitkursen und Abgleich zwischen Geräten. Installierbar als App (PWA).
 
+## v216 – Kreuzpunkt-Test wieder entfernt
+
+Ergebnis (17.12.2026, 55 Märkte, Woche): Der Kurs trifft Kreuzpunkte nicht öfter als bei Zufallskursen (16–17 % gegen 16–20 %), wendet dort nicht öfter (46–51 % gegen 45–52 % bei den anderen Märkten) und bewegt sich danach nicht stärker – nur ein Einzelwert (große Wellen, Log, 4 Wochen, t 2,71) ohne Bestätigung nach 13 Wochen; die Zufalls-Gegenprobe lieferte ebenfalls einen Haken. Kein Beleg, Knopf entfernt.
+
 ## v215 – Kreuzpunkt-Test
 
 Neuer Knopf „Kreuzpunkt-Test“ im Fenster Nachfrage. Chartwerk zieht automatisch Trendlinien durch die Zickzack-Tiefs und -Hochs (jeder Punkt mit dem nächsten und übernächsten gleicher Art, Log und linear, Zickzack wie eingestellt und große Wellen ab 25 %). Gewertet werden Kreuzungen zweier Linien, die vorher bekannt waren (beide Punkte bestätigt, Kreuzung bis 2 Jahre in der Zukunft) und die der Kurs dann trifft (±3 %). Geprüft wird, ob der Kurs dort öfter wendet (Richtung 13 Wochen davor/danach) oder sich danach stärker bewegt (4 und 13 Wochen) als die anderen Märkte in derselben Woche – über alle Coins, Gold und Silber, t über Halbjahres-Blöcke mit Hälften, Gegenprobe auf Zufallskursen. Dazu eine Liste der kommenden Kreuzpunkte des aktuellen Marktes.
