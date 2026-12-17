@@ -3,6 +3,10 @@
 Kerzencharts für Bitcoin, Ethereum, Solana, Gold und Silber mit Zeichenwerkzeugen,
 Echtzeitkursen und Abgleich zwischen Geräten. Installierbar als App (PWA).
 
+## v212 – Speicher-Warnung
+
+Ab 80 % belegtem Browser-Speicher (geteilt mit dem BTC-Dashboard unter alf2255.github.io) oder wenn Speichern fehlschlägt, zeigt Chartwerk einen Hinweis mit den drei größten Einträgen – höchstens alle 6 Stunden. Das Dashboard (ab v3.19.0) warnt ebenso und verkleinert sein Marktwetten-Protokoll.
+
 ## v211 – Alte Jarvis-Daten löschen
 
 Chartwerk teilt sich den Browser-Speicher mit anderen Apps unter alf2255.github.io. Am PC war er voll, unter anderem durch alte „jarvis…“-Einträge einer früheren App. Im Abgleich-Fenster erscheint deshalb, solange solche Einträge da sind, der Knopf „Alte Jarvis-Daten löschen“. Nach zweimaligem Tippen werden nur Schlüssel gelöscht, die mit „jarvis“ beginnen; Dashboard-Daten (z. B. btcjournal) bleiben unberührt. Danach wird sofort abgeglichen.

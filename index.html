@@ -2237,7 +2237,7 @@ window.CW_LS = { full: 0, freed: 0 };
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 211,
+  const VERSION = 212,
     VDATE = "17.12.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -17209,6 +17209,28 @@ window.CW_LS = { full: 0, freed: 0 };
     sync().then(() => $("#ghchk").click());
   };
   setTimeout(jvUI, 500);
+  // v212: Speicher-Warnung ab 80 % (geteilt mit dem Dashboard unter alf2255.github.io), höchstens alle 6 Stunden
+  function lsWarn() {
+    try {
+      let n = 0;
+      const a = [];
+      for (const k of Object.keys(localStorage)) {
+        const m = k.length + (localStorage.getItem(k) || "").length;
+        n += m;
+        a.push([k, m]);
+      }
+      const p = n / 5242880,
+        last = +(sessionStorage.getItem("cw:lsw") || 0);
+      if ((p < 0.8 && !CW_LS.full) || Date.now() - last < 6 * 3600e3) return;
+      sessionStorage.setItem("cw:lsw", Date.now());
+      toast(
+        "Browser-Speicher " + Math.min(100, Math.round(p * 100)) + " % voll – größte Einträge: " +
+          a.sort((x, y) => y[1] - x[1]).slice(0, 3).map(([k, m]) => k + " " + Math.round((m * 2) / 1024) + " KB").join(", "),
+      );
+    } catch (e) {}
+  }
+  setTimeout(lsWarn, 8000);
+  setInterval(lsWarn, 30 * 60e3);
   // v209: Abgleich prüfen – zeigt für den aktuellen Markt Layouts und Zeichnungen hier und im Gist nebeneinander
   $("#ghchk").onclick = async () => {
     const o = $("#ghchko");
