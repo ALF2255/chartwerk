@@ -2048,7 +2048,8 @@ canvas {
  </div>
  <div class="panel" id="myvp" role="dialog" aria-label="Meine Ansicht · Auswahl">
   <h2>Meine Ansicht · Auswahl</h2>
-  <div class="m" style="font-size:12px;margin-bottom:6px">Haken = wird mit „Meine Ansicht“ eingeschaltet, ohne Haken = ausgeblendet.</div>
+  <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px"><span class="m" style="font-size:13px">Profil</span><select id="myvps"></select><button class="chip pri" id="myvpa">Einschalten</button><button class="chip" id="myvpn">Neu</button><button class="chip" id="myvpr">Umbenennen</button><button class="chip" id="myvpd">Löschen</button></div>
+  <div class="m" style="font-size:12px;margin-bottom:6px">Haken = wird mit „Meine Ansicht“ eingeschaltet, ohne Haken = ausgeblendet. „Speichern und einschalten“ speichert ins gewählte Profil und macht es zum aktiven.</div>
   <div id="myvl" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:4px 10px;font-size:13px"></div>
   <div style="display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap"><span class="m" style="font-size:13px">Zeitrahmen</span><select id="myvtf"></select></div>
   <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><button class="chip pri" id="myvsv">Speichern und einschalten</button><button class="chip" id="myvnow">Jetzt eingeschaltete übernehmen</button><button class="chip" id="myvdef">Standard</button><button class="chip" id="myvx">Schließen</button></div>
@@ -2206,7 +2207,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 203,
+  const VERSION = 204,
     VDATE = "15.12.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -9442,12 +9443,30 @@ canvas {
     // v199: Standard = die Ansicht vom 16.12.2026 (Zickzack, Kauf-Stufen, 200W, Wellen, Fib-Lage, Fib + Wellen,
     // Gesamt-Indikator, ★ Fib-Käufe mit Fib-Bilanz); eigene Auswahl über „Ansicht merken“ (chartwerk:myvset)
     MYV_DEF = ["zzb", "ksb", "w2b", "wtb", "flb", "fwb", "gsb", "fmb", "fmrb"],
-    myvOn = () => {
+    // v204: mehrere Profile – chartwerk:myvprof = { cur, list: { Name: { on, tf } } }; alte Einzel-Auswahl wird übernommen
+    myvProf = () => {
+      let P = null;
       try {
-        const s = JSON.parse(localStorage.getItem("chartwerk:myvset") || "null");
-        if (s && Array.isArray(s.on) && s.on.length) return s;
+        P = JSON.parse(localStorage.getItem("chartwerk:myvprof") || "null");
       } catch (e) {}
-      return { on: MYV_DEF, tf: "1W" };
+      if (!P || !P.list || !Object.keys(P.list).length) {
+        P = { cur: "Standard", list: { Standard: { on: MYV_DEF, tf: "1W" } } };
+        try {
+          const s = JSON.parse(localStorage.getItem("chartwerk:myvset") || "null");
+          if (s && Array.isArray(s.on) && s.on.length) (P.list["Meine Auswahl"] = { on: s.on, tf: s.tf || "1W" }), (P.cur = "Meine Auswahl");
+        } catch (e) {}
+      }
+      if (!P.list[P.cur]) P.cur = Object.keys(P.list)[0];
+      return P;
+    },
+    myvProfSave = (P) => {
+      try {
+        localStorage.setItem("chartwerk:myvprof", JSON.stringify(P));
+      } catch (e) {}
+    },
+    myvOn = () => {
+      const P = myvProf();
+      return P.list[P.cur];
     };
   const myvGet = () => {
     try {
@@ -9475,6 +9494,10 @@ canvas {
       on = !!(s && s.act);
     $("#pmy").setAttribute("aria-pressed", on);
     $("#pmy").classList.toggle("on", on);
+    const P = myvProf(),
+      nm = P.cur === "Standard" && Object.keys(P.list).length === 1 ? "" : " · " + P.cur;
+    $("#pmy").innerHTML = '<span class="led"></span>Meine Ansicht';
+    $("#pmy").append(nm); // Text, kein HTML
   }
   $("#pmy").onclick = () => {
     const s = myvGet();
@@ -9507,7 +9530,75 @@ canvas {
       .join("");
     $("#myvtf").innerHTML = TFS.map((t) => `<option value="${t.id}"${t.id === (S.tf || "1W") ? " selected" : ""}>${esc(($('#tfs .chip[data-id="' + t.id + '"]') || {}).textContent || t.id)}</option>`).join("");
   }
+  let myvSel = null; // im Fenster gewähltes Profil
+  function myvProfUI() {
+    const P = myvProf();
+    if (!myvSel || !P.list[myvSel]) myvSel = P.cur;
+    $("#myvps").innerHTML = Object.keys(P.list)
+      .map((k) => `<option value="${esc(k)}"${k === myvSel ? " selected" : ""}>${esc(k)}${k === P.cur ? " (aktiv)" : ""}</option>`)
+      .join("");
+  }
+  $("#myvps").onchange = () => {
+    myvSel = $("#myvps").value;
+    myvFill(myvProf().list[myvSel]);
+    myvProfUI();
+  };
+  // gewähltes Profil so einschalten, wie es gespeichert ist (ohne die Haken zu speichern)
+  $("#myvpa").onclick = () => {
+    const P = myvProf(),
+      S = P.list[myvSel || P.cur],
+      s = myvGet();
+    P.cur = myvSel || P.cur;
+    myvProfSave(P);
+    try {
+      if (!(s && s.act)) localStorage.setItem("chartwerk:myv", JSON.stringify({ act: true, tf: tf.id, on: MYV_IDS.filter(myvPressed) }));
+    } catch (e) {}
+    myvSet(S.on, S.tf || "1W");
+    myvUI();
+    $("#myvp").classList.remove("on");
+    toast(`Profil „${P.cur}“ eingeschaltet`);
+  };
+  $("#myvpn").onclick = () => {
+    const P = myvProf(),
+      nm = (prompt("Name für das neue Profil:", "Profil " + (Object.keys(P.list).length + 1)) || "").trim().slice(0, 30);
+    if (!nm) return;
+    if (P.list[nm]) return toast("Diesen Namen gibt es schon");
+    P.list[nm] = { on: MYV_IDS.filter(myvPressed), tf: tf.id };
+    myvProfSave(P);
+    myvSel = nm;
+    myvFill(P.list[nm]);
+    myvProfUI();
+    toast(`Profil „${nm}“ angelegt (mit den jetzt eingeschalteten Anzeigen) – Haken anpassen und speichern`);
+  };
+  $("#myvpr").onclick = () => {
+    const P = myvProf(),
+      old = myvSel,
+      nm = (prompt("Neuer Name:", old) || "").trim().slice(0, 30);
+    if (!nm || nm === old) return;
+    if (P.list[nm]) return toast("Diesen Namen gibt es schon");
+    P.list[nm] = P.list[old];
+    delete P.list[old];
+    if (P.cur === old) P.cur = nm;
+    myvProfSave(P);
+    myvSel = nm;
+    myvProfUI();
+    myvUI();
+  };
+  $("#myvpd").onclick = () => {
+    const P = myvProf();
+    if (Object.keys(P.list).length < 2) return toast("Das letzte Profil bleibt stehen");
+    if (!confirm(`Profil „${myvSel}“ löschen?`)) return;
+    delete P.list[myvSel];
+    if (!P.list[P.cur]) P.cur = Object.keys(P.list)[0];
+    myvProfSave(P);
+    myvSel = P.cur;
+    myvFill(P.list[myvSel]);
+    myvProfUI();
+    myvUI();
+  };
   $("#pmys").onclick = () => {
+    myvSel = myvProf().cur;
+    myvProfUI();
     myvFill(myvOn());
     $("#myvp").classList.add("on");
   };
@@ -9518,16 +9609,19 @@ canvas {
     const on = [...$("#myvl").querySelectorAll("input:checked")].map((q) => q.dataset.id),
       tfId = $("#myvtf").value || "1W";
     if (!on.length) return toast("Mindestens eine Anzeige anhaken");
-    const s = myvGet();
+    const s = myvGet(),
+      P = myvProf();
+    P.list[myvSel || P.cur] = { on, tf: tfId };
+    P.cur = myvSel || P.cur;
+    myvProfSave(P);
     try {
-      localStorage.setItem("chartwerk:myvset", JSON.stringify({ on, tf: tfId }));
       // vorherige Ansicht nur merken, wenn „Meine Ansicht“ noch nicht aktiv war
       if (!(s && s.act)) localStorage.setItem("chartwerk:myv", JSON.stringify({ act: true, tf: tf.id, on: MYV_IDS.filter(myvPressed) }));
     } catch (e) {}
     myvSet(on, tfId);
     myvUI();
     $("#myvp").classList.remove("on");
-    toast(`Meine Ansicht gespeichert und eingeschaltet: ${on.length} Anzeigen. Nochmal „Meine Ansicht“ = vorherige Ansicht`);
+    toast(`Profil „${P.cur}“ gespeichert und eingeschaltet: ${on.length} Anzeigen. Nochmal „Meine Ansicht“ = vorherige Ansicht`);
   };
   $("#spm").onclick = () => indTog("spm");
   $("#sps").onclick = () => {

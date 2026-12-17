@@ -638,3 +638,11 @@ bei zu wenig Platz Hinweis „Chart nach links schieben“. Beschriftung unten r
 Zeitrahmens: ähnlich = gleicher Trend (Kurs zur 200-Kerzen-Linie und deren Richtung), gleiche Wellen-Zone (−60/0/60),
 gleiche RSI-Zone (20/50/80), bei zu wenigen Fällen gelockert. Laufzeiten: Tag 5/20/60 Tage, 4 Std 6/30/90 Kerzen,
 1 Std 24/120/360, Monat 3/6/12. Gilt für jeden Markt (Gold, Silber usw.); Wochenchart wie bisher (braucht ≥ 80 Wochen).
+
+## Profile für Meine Ansicht (v204)
+
+„Meine Ansicht ⚙“ hat jetzt Profile: Auswahl oben, Knöpfe „Einschalten“ (gewähltes Profil so einschalten, wie es
+gespeichert ist), „Neu“ (mit den gerade eingeschalteten Anzeigen), „Umbenennen“, „Löschen“ (das letzte bleibt).
+„Speichern und einschalten“ speichert die Haken und den Zeitrahmen ins gewählte Profil und macht es aktiv. Der Knopf
+„Meine Ansicht“ zeigt das aktive Profil („Meine Ansicht · Name“) und schaltet es mit einem Tipp ein. Gespeichert in
+`chartwerk:myvprof`; die bisherige Einzel-Auswahl wird als Profil „Meine Auswahl“ übernommen.
