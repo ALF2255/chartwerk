@@ -652,3 +652,8 @@ gespeichert ist), „Neu“ (mit den gerade eingeschalteten Anzeigen), „Umbene
 Knopf „Fenster ausblenden“ / „Fenster einblenden (n)“: blendet alle Indikator-Fenster unter dem Chart (RSI, MACD,
 Wellen, Fib-Lage, Fib + Wellen, Gesamt-Indikator) mit einem Tipp aus und wieder ein; welche an sind, bleibt erhalten
 (`chartwerk:panesoff`). Sichtbar, sobald mindestens ein Fenster eingeschaltet ist.
+
+## Fenster-Knöpfe ans Ende (v206)
+
+„Fenster ausblenden/einblenden“ und „Fenster: normal/groß/sehr groß“ stehen jetzt am Ende der Knopfleiste direkt
+hinter „↺ Ansicht“ und bleiben auch in der kompakten Leiste sichtbar.
