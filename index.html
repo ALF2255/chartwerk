@@ -2206,7 +2206,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 201,
+  const VERSION = 202,
     VDATE = "15.12.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -5152,6 +5152,7 @@ canvas {
     if (showOC && sym.id === "BTC" && data.length > 3) ocDraw(w, i0, i1, bot);
     if (showW2 && data.length > 3) w2Draw(w, i0, i1, bot);
     if (showGS && data.length > 3) gsLineDraw(w, i0, i1, bot); // v198: Langfrist-Trendlinie zum Gesamt-Indikator
+    if (showSL && data.length > 3) slFan(w, bot); // v202: Grafik „Ähnliche Lage“
     if (showVW && sym.id === "XAU" && data.length > 3) vwDraw(w, i0, i1, bot);
     if (showCO && sym.id === "XAU" && data.length > 3) coDraw(w, i0, i1, bot);
     if (showRP && sym.id === "BTC" && data.length > 3) rpDraw(w, i0, i1, bot);
@@ -18035,7 +18036,86 @@ canvas {
   // gleicher Langfrist-Trend, gleiche Fib-Lage-Zone und Gesamt-Wert ±1 (bei zu wenigen Fällen schrittweise gelockert).
   // Nur Statistik der Vergangenheit zum Abschätzen – keine Vorhersage.
   var slC = { k: "", L: null },
-    gbBot = 0;
+    gbBot = 0,
+    slFanD = null;
+  // v202: Grafik zur „Ähnlichen Lage“ (nur Wochenchart): ab der letzten Kerze nach rechts die Verläufe nach den früheren
+  // ähnlichen Wochen (dünn, je Phase eine Linie), dazu das mittlere Band (25–75 %) und die Mitte – auf den jetzigen Kurs umgerechnet
+  function slFan(w, bot) {
+    if (tf.id !== "1W") return;
+    slCalc();
+    const D = slFanD,
+      n = data.length;
+    if (!D || !D.band.length) return;
+    // Platz rechts der letzten Kerze: passt das ganze Jahr nicht hinein, wird es dort zusammengeschoben (mit Wochen-Marken)
+    const c0 = data[n - 1].c,
+      x0 = x(n - 1),
+      kmax = D.band[D.band.length - 1].k,
+      free = pw() - 8 - x0,
+      wf = Math.min(kmax * view.bw, free),
+      X = (k) => x0 + (k / kmax) * wf;
+    ctx.save();
+    if (wf < 70) {
+      ctx.font = '11px "IBM Plex Sans",system-ui';
+      ctx.textAlign = "right";
+      ctx.fillStyle = "#8a8f98";
+      ctx.fillText("Ähnliche Lage: Chart nach links schieben, dann erscheint die Grafik rechts", pw() - 10, Math.max(TOP + 60, Math.min(bot - 10, y(c0) - 20)));
+      ctx.restore();
+      return;
+    }
+    if (wf < kmax * view.bw - 1) {
+      ctx.font = '10px "IBM Plex Sans",system-ui';
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#6b7780";
+      [13, 26, 52].filter((k) => k <= kmax).forEach((k) => {
+        ctx.fillRect(X(k), bot - 14, 1, 6);
+        ctx.fillText(k + " W", X(k), bot - 20);
+      });
+    }
+    // Band 25–75 %
+    ctx.beginPath();
+    ctx.moveTo(X(0), y(c0));
+    D.band.forEach((b) => ctx.lineTo(X(b.k), y(c0 * b.hi)));
+    for (let j = D.band.length - 1; j >= 0; j--) ctx.lineTo(X(D.band[j].k), y(c0 * D.band[j].lo));
+    ctx.closePath();
+    ctx.fillStyle = "rgba(79,163,255,.13)";
+    ctx.fill();
+    // einzelne frühere Verläufe
+    ctx.lineWidth = 1;
+    D.paths.forEach((p) => {
+      ctx.beginPath();
+      p.r.forEach((r, k) => (k ? ctx.lineTo(X(k), y(c0 * r)) : ctx.moveTo(X(0), y(c0))));
+      ctx.strokeStyle = p.r[p.r.length - 1] >= 1 ? "rgba(38,208,124,.35)" : "rgba(239,83,80,.35)";
+      ctx.stroke();
+    });
+    // Mitte
+    ctx.beginPath();
+    ctx.moveTo(X(0), y(c0));
+    D.band.forEach((b) => ctx.lineTo(X(b.k), y(c0 * b.mid)));
+    ctx.strokeStyle = "rgba(230,233,236,.9)";
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 4]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    const e = D.band[D.band.length - 1],
+      P = (v) => (v >= 0 ? "+" : "−") + Math.abs(Math.round(v * 100)) + " %";
+    // Beschriftung unten rechts über den Wochen-Marken, mit Hintergrund
+    const t1 = `Ähnliche Lage · ${e.k} W: Mitte ${P(e.mid - 1)} · ${Math.round(e.up * 100)} % höher`,
+      t2 = `Band = mittlere Hälfte · ${D.paths.length} frühere Phasen (grün höher, rot tiefer)`;
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    ctx.font = '11px "IBM Plex Sans",system-ui';
+    const tw = Math.max(ctx.measureText(t1).width + 10, ctx.measureText(t2).width) + 12,
+      ty = bot - 58;
+    ctx.fillStyle = "rgba(19,23,34,.85)";
+    ctx.fillRect(pw() - 6 - tw, ty - 10, tw, 32);
+    ctx.font = '600 11px "IBM Plex Sans",system-ui';
+    ctx.fillStyle = "#d1d4dc";
+    ctx.fillText(t1, pw() - 12, ty);
+    ctx.font = '11px "IBM Plex Sans",system-ui';
+    ctx.fillStyle = "#8a8f98";
+    ctx.fillText(t2, pw() - 12, ty + 14);
+    ctx.restore();
+  }
   function slCalc() {
     const WD = tf.id === "1W" ? data : ksWeek();
     if (!WD || WD.length < 80) return null;
@@ -18087,6 +18167,29 @@ canvas {
           ua = A.filter((r) => r > 0).length / A.length;
         return [`nach ${H} Wochen: ${Math.round(up * 100)} % höher (sonst ${Math.round(ua * 100)} %) · Mitte ${P(med(R))} · ${R.length} Wochen`, up >= 0.6 ? "#26d07c" : up <= 0.4 ? "#ef5350" : "#d1d4dc", 0];
       };
+    // v202: für die Grafik – Verlauf nach jeder ähnlichen Woche (relativ zum Kurs damals) und Bänder je Woche voraus
+    const K = 52,
+      starts = [];
+    last = -99;
+    M.forEach((i) => {
+      if (i - last > 4) starts.push(i);
+      last = i;
+    });
+    const paths = starts.map((i) => {
+        const r = [];
+        for (let k = 0; k <= K && i + k < n; k++) r.push(cl[i + k] / cl[i]);
+        return { t: WD[i].t, r };
+      }),
+      band = [];
+    for (let k = 1; k <= K; k++) {
+      const a = M.filter((i) => i + k < n)
+        .map((i) => cl[i + k] / cl[i])
+        .sort((p, q) => p - q);
+      if (a.length < 5) break;
+      const q = (f) => a[Math.min(a.length - 1, Math.floor(f * (a.length - 1)))];
+      band.push({ k, lo: q(0.25), mid: q(0.5), hi: q(0.75), up: a.filter((x) => x > 1).length / a.length });
+    }
+    slFanD = { key, paths, band };
     const L = [
       [`Ähnliche Lage (Woche) · ${M.length} Wochen in ${ph} Phasen`, "#d1d4dc", 1],
       [`jetzt: Gesamt ${s0 > 0 ? "+" : ""}${s0} · Trend ${TN[t0] || "–"} · ${z0 == null ? "Fib-Lage –" : ZN[z0]} · verglichen: ${used.n}`, "#8a8f98", 0],

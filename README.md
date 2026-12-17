@@ -624,3 +624,10 @@ Schalter „Ähnliche Lage“: Kasten oben rechts (unter dem Gesamtbild). Sucht 
 bei weniger als 20 Fällen mit 52-Wochen-Ergebnis schrittweise gelockert – und zeigt, wie oft der Kurs nach 4 / 13 / 52
 Wochen höher war (im Vergleich zu allen Wochen), die mittlere Veränderung, Fallzahl und Zahl der Phasen. Grün ab 60 %,
 rot bis 40 %. Eingeklappt eine Zeile (13 Wochen), ausführlich mit Fadenkreuz. Nur Statistik, keine Vorhersage.
+
+## Grafik „Ähnliche Lage“ (v202)
+
+Im Wochenchart zeichnet „Ähnliche Lage“ rechts der letzten Kerze die Verläufe nach den früheren ähnlichen Phasen (dünne
+Linien, grün = nach 52 Wochen höher, rot = tiefer), das mittlere Band (25–75 %) und die Mitte (gestrichelt) – auf den
+jetzigen Kurs umgerechnet. Reicht der Platz nicht für 52 Wochen, wird die Grafik zusammengeschoben (Marken 13 / 26 / 52 W);
+bei zu wenig Platz Hinweis „Chart nach links schieben“. Beschriftung unten rechts.
