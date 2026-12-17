@@ -2165,7 +2165,7 @@ canvas {
   <p>Mit einem GitHub-Schlüssel (Berechtigung „gist“) werden Zeichnungen und Einstellungen automatisch zwischen Handy und PC abgeglichen.</p>
   <label for="ghk">GitHub-Schlüssel</label>
   <input id="ghk" type="password" autocomplete="off" spellcheck="false" placeholder="ghp_…">
-  <div class="prow"><button class="chip pri" id="ghcon">Verbinden</button><button class="chip" id="ghnow">Jetzt abgleichen</button><button class="chip" id="ghoff">Trennen</button><button class="chip" id="ghchk">Abgleich prüfen</button></div>
+  <div class="prow"><button class="chip pri" id="ghcon">Verbinden</button><button class="chip" id="ghnow">Jetzt abgleichen</button><button class="chip" id="ghoff">Trennen</button><button class="chip" id="ghchk">Abgleich prüfen</button><button class="chip" id="ghjv" style="display:none">Alte Jarvis-Daten löschen</button></div>
   <p id="ghmsg" style="margin:10px 0 18px;color:var(--mute)"></p>
   <pre id="ghchko" style="display:none;white-space:pre-wrap;font-size:11px;line-height:1.45;margin:0 0 18px;color:var(--ink)"></pre>
   <h2>Backup</h2>
@@ -2237,7 +2237,7 @@ window.CW_LS = { full: 0, freed: 0 };
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 210,
+  const VERSION = 211,
     VDATE = "17.12.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -17166,11 +17166,55 @@ window.CW_LS = { full: 0, freed: 0 };
         .join("\n")
     );
   }
+  // v211: alte „jarvis…“-Einträge (frühere App unter derselben Adresse) löschen – zweimal tippen, nur diese Schlüssel
+  const jvKeys = () => {
+    try {
+      return Object.keys(localStorage).filter((k) => /^jarvis/i.test(k));
+    } catch (e) {
+      return [];
+    }
+  };
+  let jvArm = 0;
+  const jvUI = () => {
+    const b = $("#ghjv"),
+      n = jvKeys().length;
+    if (!b) return;
+    b.style.display = n ? "" : "none";
+    if (!jvArm) b.textContent = "Alte Jarvis-Daten löschen (" + n + ")";
+  };
+  $("#ghjv").onclick = () => {
+    const b = $("#ghjv"),
+      ks = jvKeys();
+    if (!ks.length) return jvUI();
+    if (!jvArm || Date.now() - jvArm > 4000) {
+      jvArm = Date.now();
+      b.textContent = "Sicher? " + ks.join(", ").slice(0, 60) + " – nochmal tippen";
+      setTimeout(() => {
+        if (jvArm && Date.now() - jvArm >= 4000) (jvArm = 0), jvUI();
+      }, 4100);
+      return;
+    }
+    jvArm = 0;
+    let n = 0;
+    ks.forEach((k) => {
+      try {
+        n += (k.length + (localStorage.getItem(k) || "").length) * 2;
+        localStorage.removeItem(k);
+      } catch (e) {}
+    });
+    CW_LS.full = 0;
+    syncErr = "";
+    toast(Math.round(n / 1024) + " KB alte Jarvis-Daten gelöscht – gleiche ab …");
+    jvUI();
+    sync().then(() => $("#ghchk").click());
+  };
+  setTimeout(jvUI, 500);
   // v209: Abgleich prüfen – zeigt für den aktuellen Markt Layouts und Zeichnungen hier und im Gist nebeneinander
   $("#ghchk").onclick = async () => {
     const o = $("#ghchko");
     o.style.display = "block";
     o.textContent = "Prüfe …";
+    jvUI();
     if (!ghTok) return (o.textContent = "Nicht verbunden.");
     try {
       const g = await gh("/gists/" + gistId),

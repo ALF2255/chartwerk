@@ -3,6 +3,10 @@
 Kerzencharts für Bitcoin, Ethereum, Solana, Gold und Silber mit Zeichenwerkzeugen,
 Echtzeitkursen und Abgleich zwischen Geräten. Installierbar als App (PWA).
 
+## v211 – Alte Jarvis-Daten löschen
+
+Chartwerk teilt sich den Browser-Speicher mit anderen Apps unter alf2255.github.io. Am PC war er voll, unter anderem durch alte „jarvis…“-Einträge einer früheren App. Im Abgleich-Fenster erscheint deshalb, solange solche Einträge da sind, der Knopf „Alte Jarvis-Daten löschen“. Nach zweimaligem Tippen werden nur Schlüssel gelöscht, die mit „jarvis“ beginnen; Dashboard-Daten (z. B. btcjournal) bleiben unberührt. Danach wird sofort abgeglichen.
+
 ## v210 – Speicher-Schutz
 
 Ist der Browser-Speicher voll, scheitert das Speichern von Zeichnungen, Layouts und Abgleich bisher stumm. Jetzt löscht Chartwerk in diesem Fall zuerst seine eigenen Zwischenspeicher (abrufbare Daten wie On-Chain-, COT- und ETF-Reihen) und versucht es erneut. Reicht das nicht, meldet der Abgleich „Browser-Speicher voll“. „Abgleich prüfen“ zeigt zusätzlich die Belegung des Speichers (auch durch andere Apps unter derselben Adresse), die größten Einträge und einen Schreibtest.
