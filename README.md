@@ -3,6 +3,10 @@
 Kerzencharts für Bitcoin, Ethereum, Solana, Gold und Silber mit Zeichenwerkzeugen,
 Echtzeitkursen und Abgleich zwischen Geräten. Installierbar als App (PWA).
 
+## v214 – Schwebende Fenster
+
+Alle Fenster (Strategie-Layouts, Meine Ansicht, Abgleich, Zickzack, Fibonacci, Nachfrage usw.) lassen sich an ihrer Überschrift (Griff ⠿) mit Maus, Finger oder Stift verschieben. Der Platz wird je Fenster und Gerät gemerkt und beim nächsten Öffnen wieder eingenommen; Doppelklick oder Doppeltipp auf die Überschrift setzt das Fenster an seinen Standardplatz zurück.
+
 ## v213 – Profile von „Meine Ansicht“ im Abgleich
 
 Die Profile von „Meine Ansicht“ (Name, Haken, Zeiteinheit) gehen jetzt mit dem GitHub-Abgleich auf alle Geräte. Jedes Profil wird einzeln zusammengeführt: Das neuere gewinnt, Gelöschtes bleibt gelöscht. Welches Profil gerade aktiv ist, bleibt je Gerät.

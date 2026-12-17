@@ -365,6 +365,28 @@ canvas {
 .panel.on {
   display: block;
 }
+/* v214: Fenster an der Überschrift verschiebbar (schwebend), Doppelklick/Doppeltipp auf die Überschrift = zurück an den Platz */
+.panel > h2:first-child {
+  cursor: move;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  padding-right: 22px;
+  position: relative;
+}
+.panel > h2:first-child::after {
+  content: "⠿";
+  position: absolute;
+  right: 0;
+  top: 0;
+  color: #5d6b76;
+  font-size: 15px;
+  font-weight: 400;
+}
+.panel.drag {
+  opacity: 0.92;
+  box-shadow: 0 18px 50px #000c;
+}
 .panel {
   max-height: calc(100% - 24px);
   overflow: auto;
@@ -2237,7 +2259,7 @@ window.CW_LS = { full: 0, freed: 0 };
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 213,
+  const VERSION = 214,
     VDATE = "17.12.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -17290,6 +17312,93 @@ window.CW_LS = { full: 0, freed: 0 };
   }
   setTimeout(lsWarn, 8000);
   setInterval(lsWarn, 30 * 60e3);
+  // v214: schwebende Fenster – an der Überschrift ziehen; Platz je Fenster und Gerät merken (chartwerk:panpos, nicht im Abgleich)
+  (function () {
+    let PP = {};
+    try {
+      PP = JSON.parse(localStorage.getItem("chartwerk:panpos") || "{}") || {};
+    } catch (e) {}
+    const savePP = () => {
+      try {
+        localStorage.setItem("chartwerk:panpos", JSON.stringify(PP));
+      } catch (e) {}
+    };
+    const place = (P) => {
+      const q = PP[P.id],
+        par = P.offsetParent || P.parentElement;
+      if (!q || !par) {
+        P.style.left = P.style.top = "";
+        P.style.right = "";
+        return;
+      }
+      const W = par.clientWidth,
+        H = par.clientHeight,
+        w = P.offsetWidth || 300,
+        h = Math.min(P.offsetHeight || 200, H);
+      P.style.right = "auto";
+      P.style.left = Math.max(0, Math.min(W - Math.min(w, W), q.x * W)) + "px";
+      P.style.top = Math.max(0, Math.min(Math.max(0, H - 40), q.y * H)) + "px";
+    };
+    document.querySelectorAll(".panel").forEach((P) => {
+      const h = P.querySelector(":scope > h2:first-child");
+      if (!h || !P.id) return;
+      // beim Öffnen gemerkten Platz einnehmen
+      let wasOn = P.classList.contains("on");
+      new MutationObserver(() => {
+        const on = P.classList.contains("on");
+        if (on && !wasOn) requestAnimationFrame(() => place(P));
+        wasOn = on;
+      }).observe(P, { attributes: true, attributeFilter: ["class"] });
+      let st = null,
+        lastTap = 0;
+      h.addEventListener("pointerdown", (e) => {
+        if (e.button != null && e.button > 0) return;
+        const now = Date.now();
+        if (now - lastTap < 350) {
+          // Doppeltipp: zurück an den Standardplatz
+          delete PP[P.id];
+          savePP();
+          place(P);
+          lastTap = 0;
+          return;
+        }
+        lastTap = now;
+        const par = P.offsetParent || P.parentElement;
+        if (!par) return;
+        st = { x: e.clientX, y: e.clientY, l: P.offsetLeft, t: P.offsetTop, W: par.clientWidth, H: par.clientHeight, id: e.pointerId };
+        try {
+          h.setPointerCapture(e.pointerId);
+        } catch (er) {}
+        e.preventDefault();
+      });
+      h.addEventListener("pointermove", (e) => {
+        if (!st || e.pointerId !== st.id) return;
+        const dx = e.clientX - st.x,
+          dy = e.clientY - st.y;
+        if (!P.classList.contains("drag") && Math.abs(dx) + Math.abs(dy) < 4) return;
+        P.classList.add("drag");
+        const w = P.offsetWidth,
+          l = Math.max(0, Math.min(st.W - Math.min(w, st.W), st.l + dx)),
+          t = Math.max(0, Math.min(st.H - 40, st.t + dy));
+        P.style.right = "auto";
+        P.style.left = l + "px";
+        P.style.top = t + "px";
+      });
+      const end = (e) => {
+        if (!st || (e && e.pointerId !== st.id)) return;
+        if (P.classList.contains("drag")) {
+          PP[P.id] = { x: P.offsetLeft / Math.max(1, st.W), y: P.offsetTop / Math.max(1, st.H) };
+          savePP();
+          lastTap = 0;
+        }
+        P.classList.remove("drag");
+        st = null;
+      };
+      h.addEventListener("pointerup", end);
+      h.addEventListener("pointercancel", end);
+    });
+    window.addEventListener("resize", () => document.querySelectorAll(".panel.on").forEach(place));
+  })();
   // v209: Abgleich prüfen – zeigt für den aktuellen Markt Layouts und Zeichnungen hier und im Gist nebeneinander
   $("#ghchk").onclick = async () => {
     const o = $("#ghchko");
