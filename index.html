@@ -2207,8 +2207,8 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 207,
-    VDATE = "15.12.2026";
+  const VERSION = 208,
+    VDATE = "17.12.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
     { id: "ETH", name: "Ethereum", pair: "ETH/USD", p: 3200, v: 0.04, m: 0, bn: "ETHUSDT" },
@@ -5855,6 +5855,7 @@ canvas {
         n: String(l.n || "Layout").slice(0, 30),
         ...(typeof l.tf === "string" ? { tf: l.tf } : {}),
         ...(l.ind && typeof l.ind === "object" ? { ind: l.ind } : {}),
+        ...(isFinite(l.m) && l.m > 0 ? { m: +l.m } : {}),
       }));
     const s = o.findIndex((l) => l.id === "");
     const d = s >= 0 ? o.splice(s, 1)[0] : { id: "", n: "Standard" };
@@ -5868,9 +5869,20 @@ canvas {
       return cleanLays(null);
     }
   }
+  // v208: jedes Layout bekommt seine eigene Änderungszeit (m), gelöschte einen Grabstein (chartwerk:x:L:…),
+  // damit der Abgleich Layouts einzeln zusammenführt statt die ganze Liste des anderen Geräts zu überschreiben
+  const laySig_ = (l) => JSON.stringify({ n: l.n, tf: l.tf, ind: l.ind });
   function setLays(sid, a) {
     try {
-      localStorage.setItem("chartwerk:lays:" + sid, JSON.stringify(cleanLays(a)));
+      const old = lays(sid),
+        now = Date.now(),
+        nw = cleanLays(a).map((l) => {
+          const o = old.find((q) => q.id === l.id);
+          return o && laySig_(o) === laySig_(l) ? Object.assign(l, o.m ? { m: o.m } : {}) : Object.assign(l, { m: now });
+        }),
+        gone = old.filter((l) => l.id && !nw.some((q) => q.id === l.id)).map((l) => ({ id: l.id, t: now }));
+      if (gone.length) localStorage.setItem("chartwerk:x:L:" + sid, JSON.stringify(mergeTombs(tombs("L:" + sid), gone)));
+      localStorage.setItem("chartwerk:lays:" + sid, JSON.stringify(nw));
       localStorage.setItem("chartwerk:u:L:" + sid, Date.now());
     } catch (e) {}
     queueSync();
@@ -16645,7 +16657,7 @@ canvas {
           } catch (x) {}
           m[e] = { u: +lsGet("chartwerk:u:" + e) || 0, d, x: tombs(e) };
         });
-      m["L:" + s.id] = { u: +lsGet("chartwerk:u:L:" + s.id) || 0, d: lays(s.id) };
+      m["L:" + s.id] = { u: +lsGet("chartwerk:u:L:" + s.id) || 0, d: lays(s.id), x: tombs("L:" + s.id) };
     });
     return {
       app: "chartwerk",
@@ -16945,6 +16957,38 @@ canvas {
             if (js !== JSON.stringify(l.d) && k === ek(sym.id, cl(lay))) changed = true;
           }
           if (!r || js !== JSON.stringify(rd) || JSON.stringify(X) !== JSON.stringify(rx)) push = true;
+          M[k] = { u, d: out, x: X };
+          return;
+        }
+        if (isL) {
+          // v208: Layouts einzeln zusammenführen – neueres Layout gewinnt, Gelöschtes bleibt gelöscht
+          const sid = k.slice(2),
+            ll = cleanLays(l.d),
+            rl = r && Array.isArray(r.d) ? cleanLays(r.d) : [],
+            lx = l.x || tombs(k),
+            rx = r && Array.isArray(r.x) ? r.x : [],
+            X = mergeTombs(lx, rx),
+            dead = new Map(X.map((t) => [t.id, t.t])),
+            best = new Map();
+          [...rl, ...ll].forEach((q) => {
+            const o = best.get(q.id);
+            if (!o || (q.m || 0) >= (o.m || 0)) best.set(q.id, q);
+          });
+          const order = [...ll.map((q) => q.id), ...rl.map((q) => q.id).filter((id) => !ll.some((q) => q.id === id))];
+          const out = cleanLays(
+              [...new Set(order)].map((id) => best.get(id)).filter((q) => q && !(q.id && dead.has(q.id) && dead.get(q.id) >= (q.m || 0))),
+            ),
+            u = Math.max(l.u || 0, (r && r.u) || 0),
+            js = JSON.stringify(out);
+          if (js !== JSON.stringify(ll) || JSON.stringify(X) !== JSON.stringify(lx)) {
+            try {
+              localStorage.setItem("chartwerk:lays:" + sid, js);
+              localStorage.setItem("chartwerk:x:" + k, JSON.stringify(X));
+              localStorage.setItem("chartwerk:u:" + k, u);
+            } catch (e) {}
+            if (js !== JSON.stringify(ll) && sid === sym.id) changed = true;
+          }
+          if (!r || js !== JSON.stringify(rl) || JSON.stringify(X) !== JSON.stringify(rx)) push = true;
           M[k] = { u, d: out, x: X };
           return;
         }

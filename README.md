@@ -3,6 +3,10 @@
 Kerzencharts für Bitcoin, Ethereum, Solana, Gold und Silber mit Zeichenwerkzeugen,
 Echtzeitkursen und Abgleich zwischen Geräten. Installierbar als App (PWA).
 
+## v208 – Layouts einzeln abgleichen
+
+Der Abgleich zwischen Geräten (GitHub-Gist) hat die Layout-Liste bisher als Ganzes übernommen: Die zuletzt geänderte Liste gewann. Weil jedes Layout bei jeder Änderung an Indikatoren oder Zeiteinheit gespeichert wird, konnte z. B. der PC die auf dem Tablet neu angelegten Layouts (MO6, MO7) wieder aus der Liste werfen. Ihre Zeichnungen gingen dabei nicht verloren, waren aber auf dem anderen Gerät nicht zu sehen. Jetzt hat jedes Layout eine eigene Änderungszeit, gelöschte Layouts einen Grabstein: Neue Layouts beider Geräte bleiben erhalten, Umbenennungen und Einstellungen gewinnen je Layout, Gelöschtes bleibt gelöscht. Zeichnungen wurden schon vorher einzeln abgeglichen.
+
 ## Marktwetten (Kalshi)
 
 Knopf „Marktwetten“ (alle Instrumente: Bitcoin, Ethereum, Solana, Zcash, Gold, Silber, Brent-Öl, EUR/USD – und künftige Kryptowährungen automatisch, soweit Kalshi Kursmärkte dafür hat): zeigt, was Händler auf der US-Prognosebörse Kalshi für den
