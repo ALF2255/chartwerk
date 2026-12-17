@@ -1926,7 +1926,7 @@ canvas {
   <button class="chip ic" id="gpb" aria-pressed="false" title="Kurslücken übers Wochenende (wie an der Börse): offene Lücken als Zonen und wie oft sie geschlossen werden">Gaps</button>
   <button class="chip" id="askb" title="Frag Claude: Chart als Bild und alle Zahlen (Kurs, Boden-Check, Kauf-Stufen, On-Chain, Prognose) über das Teilen-Menü an die Claude-App – die Zahlen landen zusätzlich in der Zwischenablage" style="color:#e8a87c">✦ Frag Claude</button>
   <button class="chip" id="moreb" aria-expanded="false" title="Selten genutzte Anzeigen und Tests ein- oder ausblenden">Weitere ▾</button>
-  <button class="chip" id="fit" title="Ansicht zurücksetzen (Taste R)">↺ Ansicht</button><button class="chip" id="poffb" aria-pressed="false" title="Alle Indikator-Fenster unter dem Chart (RSI, MACD, Wellen, Fib-Lage, Fib + Wellen, Gesamt-Indikator) mit einem Tipp aus- und wieder einblenden – welche an sind, bleibt gespeichert">Fenster ausblenden</button><button class="chip" id="pzb" title="Höhe der Indikator-Fenster unter dem Chart: normal → groß → sehr groß (der Chart selbst bleibt mindestens 170 Pixel hoch)">Fenster: normal</button></div>
+  <button class="chip" id="fit" title="Ansicht zurücksetzen (Taste R)">↺ Ansicht</button><button class="chip" id="logb" aria-pressed="false" title="Logarithmische Preisachse: gleiche Abstände bedeuten gleiche Prozent – für lange Zeiträume und Trendlinien bei Bitcoin üblich">Log</button><button class="chip" id="poffb" aria-pressed="false" title="Alle Indikator-Fenster unter dem Chart (RSI, MACD, Wellen, Fib-Lage, Fib + Wellen, Gesamt-Indikator) mit einem Tipp aus- und wieder einblenden – welche an sind, bleibt gespeichert">Fenster ausblenden</button><button class="chip" id="pzb" title="Höhe der Indikator-Fenster unter dem Chart: normal → groß → sehr groß (der Chart selbst bleibt mindestens 170 Pixel hoch)">Fenster: normal</button></div>
  </div>
  <nav class="tools" aria-label="Zeichenwerkzeuge">
   <button class="tb mob" id="penb" title="Zeichenleiste ein / aus (lang drücken: alle Werkzeuge)" aria-label="Zeichenleiste" aria-pressed="false"><svg viewBox="0 0 22 22"><path d="M4 18l1-4L15 4l3 3L8 17z"/><path d="M13 6l3 3"/></svg></button>
@@ -2207,7 +2207,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 206,
+  const VERSION = 207,
     VDATE = "15.12.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -3745,8 +3745,14 @@ canvas {
     ph = () => H - BX - TOP - subH();
   const x = (i) => pw() - (view.end - i) * view.bw;
   const idx = (px) => view.end - (pw() - px) / view.bw;
-  const y = (p) => TOP + ((sc.hi - p) / (sc.hi - sc.lo)) * ph();
-  const pOf = (py) => sc.hi - ((py - TOP) / ph()) * (sc.hi - sc.lo);
+  // v207: logarithmische Preisachse (Schalter „Log“) – gleiche Abstände = gleiche Prozent
+  let logY = false;
+  try {
+    logY = localStorage.getItem("chartwerk:log") === "1";
+  } catch (e) {}
+  const lg_ = (v) => Math.log(Math.max(v, 1e-12));
+  const y = (p) => (logY && sc.lo > 0 ? TOP + ((lg_(sc.hi) - lg_(p)) / (lg_(sc.hi) - lg_(sc.lo))) * ph() : TOP + ((sc.hi - p) / (sc.hi - sc.lo)) * ph());
+  const pOf = (py) => (logY && sc.lo > 0 ? Math.exp(lg_(sc.hi) - ((py - TOP) / ph()) * (lg_(sc.hi) - lg_(sc.lo))) : sc.hi - ((py - TOP) / ph()) * (sc.hi - sc.lo));
   const ms = () => tf.h * 36e5;
   const dec = () => {
     // eigene Coins: Nachkommastellen nach dem echten Kurs (sym.p ist dort nur ein Platzhalter)
@@ -4904,26 +4910,51 @@ canvas {
     if (view.man) {
       sc.lo = view.man.lo;
       sc.hi = view.man.hi;
+    } else if (lo < Infinity && logY && lo > 0) {
+      const f = Math.pow(hi / lo, 0.08) || 1.01;
+      sc.lo = lo / f;
+      sc.hi = hi * f;
     } else if (lo < Infinity) {
       const pad = (hi - lo) * 0.08 || hi * 0.01 || 1;
       sc.lo = Math.max(0, lo - pad);
       sc.hi = hi + pad;
     }
+    if (logY && !(sc.lo > 0)) sc.lo = Math.max(sc.hi / 1000, lo > 0 && lo < Infinity ? lo * 0.5 : sc.hi / 1000);
     $("#autob").style.display = view.man ? "block" : "none";
     ctx.lineWidth = 1;
     ctx.font = '12px "IBM Plex Sans",system-ui';
     ctx.textBaseline = "middle";
     ctx.textAlign = "left";
-    const st = nice((sc.hi - sc.lo) / Math.max(3, Math.floor(h / 58)));
-    for (let k = Math.ceil(sc.lo / st); k * st <= sc.hi; k++) {
-      const p = k * st,
-        yy = Math.round(y(p)) + 0.5;
-      if (yy < TOP - 4) continue;
+    const ticks = [];
+    if (logY && sc.lo > 0) {
+      // Log: Marken 1-2-5 je Zehnerstufe (bei viel Platz auch 1,5 / 3 / 7), mindestens 34 px Abstand
+      const M = [1, 1.5, 2, 3, 5, 7];
+      for (let e = Math.floor(Math.log10(sc.lo)); e <= Math.ceil(Math.log10(sc.hi)); e++)
+        M.forEach((m) => {
+          const p = m * Math.pow(10, e);
+          if (p >= sc.lo && p <= sc.hi) ticks.push(p);
+        });
+      ticks.sort((a, b) => b - a);
+      let ly = -1e9;
+      const keep = [];
+      ticks.forEach((p) => {
+        const yy = y(p);
+        if (yy - ly >= 34) keep.push(p), (ly = yy);
+      });
+      ticks.length = 0;
+      ticks.push(...keep);
+    } else {
+      const st = nice((sc.hi - sc.lo) / Math.max(3, Math.floor(h / 58)));
+      for (let k = Math.ceil(sc.lo / st); k * st <= sc.hi; k++) ticks.push(k * st);
+    }
+    ticks.forEach((p) => {
+      const yy = Math.round(y(p)) + 0.5;
+      if (yy < TOP - 4) return;
       ctx.strokeStyle = GRID;
       seg(0, yy, w, yy);
       ctx.fillStyle = MUTE;
       ctx.fillText(fmt(p), w + 7, yy);
-    }
+    });
     const ev = Math.max(1, Math.ceil((W < 520 ? 70 : 96) / view.bw));
     ctx.textAlign = "center";
     ctx.textBaseline = "alphabetic";
@@ -9330,6 +9361,8 @@ canvas {
     $("#pzb").textContent = "Fenster: " + ["normal", "groß", "sehr groß"][paneZ];
     $("#pzb").style.display = paneN() ? "" : "none";
     $("#poffb").style.display = paneN0() ? "" : "none";
+    $("#logb").setAttribute("aria-pressed", logY);
+    $("#logb").classList.toggle("on", logY);
     $("#poffb").textContent = panesOff ? `Fenster einblenden (${paneN0()})` : "Fenster ausblenden";
     $("#poffb").setAttribute("aria-pressed", panesOff);
     $("#wxb").style.display = showWT ? "" : "none";
@@ -9423,6 +9456,15 @@ canvas {
   $("#flb").onclick = () => indTog("fl");
   $("#fwb").onclick = () => indTog("fw");
   $("#gsb").onclick = () => indTog("gs");
+  $("#logb").onclick = () => {
+    logY = !logY;
+    try {
+      localStorage.setItem("chartwerk:log", logY ? "1" : "0");
+    } catch (e) {}
+    view.man = null; // Preisachse neu einpassen
+    ui();
+    draw();
+  };
   $("#poffb").onclick = () => {
     panesOff = !panesOff;
     try {

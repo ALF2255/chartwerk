@@ -657,3 +657,9 @@ Wellen, Fib-Lage, Fib + Wellen, Gesamt-Indikator) mit einem Tipp aus und wieder 
 
 „Fenster ausblenden/einblenden“ und „Fenster: normal/groß/sehr groß“ stehen jetzt am Ende der Knopfleiste direkt
 hinter „↺ Ansicht“ und bleiben auch in der kompakten Leiste sichtbar.
+
+## Log-Skala (v207)
+
+Knopf „Log“ hinter „↺ Ansicht“: logarithmische Preisachse (gleiche Abstände = gleiche Prozent), Marken 1-2-5 je
+Zehnerstufe (bei Platz auch 1,5 / 3 / 7), Einpassen mit 8 % Rand in Prozent. Zeichnungen, Fibs und alle Linien folgen
+automatisch (gemeinsame Umrechnung y/pOf). Gespeichert in `chartwerk:log`. Vorher gab es keine Log-Skala.
