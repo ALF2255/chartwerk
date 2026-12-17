@@ -2165,8 +2165,9 @@ canvas {
   <p>Mit einem GitHub-Schlüssel (Berechtigung „gist“) werden Zeichnungen und Einstellungen automatisch zwischen Handy und PC abgeglichen.</p>
   <label for="ghk">GitHub-Schlüssel</label>
   <input id="ghk" type="password" autocomplete="off" spellcheck="false" placeholder="ghp_…">
-  <div class="prow"><button class="chip pri" id="ghcon">Verbinden</button><button class="chip" id="ghnow">Jetzt abgleichen</button><button class="chip" id="ghoff">Trennen</button></div>
+  <div class="prow"><button class="chip pri" id="ghcon">Verbinden</button><button class="chip" id="ghnow">Jetzt abgleichen</button><button class="chip" id="ghoff">Trennen</button><button class="chip" id="ghchk">Abgleich prüfen</button></div>
   <p id="ghmsg" style="margin:10px 0 18px;color:var(--mute)"></p>
+  <pre id="ghchko" style="display:none;white-space:pre-wrap;font-size:11px;line-height:1.45;margin:0 0 18px;color:var(--ink)"></pre>
   <h2>Backup</h2>
   <p>Sichert alle Zeichnungen aller Märkte, dazu Fibonacci-, Magnet- und Sperr-Einstellungen. Auf dem anderen Gerät die Datei laden oder den kopierten Text einfügen.</p>
   <p id="bkinfo" style="color:var(--mute)"></p>
@@ -2207,7 +2208,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 208,
+  const VERSION = 209,
     VDATE = "17.12.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -17102,6 +17103,46 @@ canvas {
     sync();
   };
   $("#ghnow").onclick = () => sync();
+  // v209: Abgleich prüfen – zeigt für den aktuellen Markt Layouts und Zeichnungen hier und im Gist nebeneinander
+  $("#ghchk").onclick = async () => {
+    const o = $("#ghchko");
+    o.style.display = "block";
+    o.textContent = "Prüfe …";
+    if (!ghTok) return (o.textContent = "Nicht verbunden.");
+    try {
+      const g = await gh("/gists/" + gistId),
+        f = g.files && g.files[GF];
+      let R = null;
+      try {
+        R = await readGist();
+      } catch (e) {}
+      const tm = (u) => (u ? new Date(+u).toLocaleString("de-DE", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "–"),
+        sid = sym.id,
+        L = localState(),
+        lr = (R && R.markets && R.markets["L:" + sid]) || null,
+        ll = L.markets["L:" + sid],
+        cnt = (M, id) => {
+          const e = M && M[ek(sid, cl(id))];
+          return e && Array.isArray(e.d) ? e.d.length : "–";
+        },
+        ids = [...new Set([...(ll.d || []).map((l) => l.id), ...((lr && lr.d) || []).map((l) => l.id)])],
+        nm = (id) => ((ll.d || []).concat((lr && lr.d) || []).find((l) => l.id === id) || {}).n || id;
+      const rows = ids.map((id) => {
+        const h = (ll.d || []).some((l) => l.id === id),
+          r = !!(lr && (lr.d || []).some((l) => l.id === id));
+        return `${nm(id).padEnd(14)} hier ${h ? String(cnt(L.markets, id)).padStart(3) : "  –"} · Gist ${r ? String(cnt(R && R.markets, id)).padStart(3) : "  –"}  [${id || "std"}]`;
+      });
+      o.textContent =
+        `Version v${VERSION} · Gist ${gistId.slice(0, 7)}${gistDup.length ? " (+" + gistDup.length + " doppelt)" : ""}\n` +
+        `Datei ${f ? Math.round((f.size || 0) / 1024) + " KB" + (f.truncated ? ", gekürzt" : "") : "fehlt"} · Gist geändert ${g.updated_at ? new Date(g.updated_at).toLocaleString("de-DE") : "–"}\n` +
+        `Layout-Liste ${sym.name}: hier ${tm(ll.u)}, Gist ${tm(lr && lr.u)}, Grabsteine hier ${(ll.x || []).length} / Gist ${((lr && lr.x) || []).length}\n` +
+        `Layout          Zeichnungen\n` +
+        rows.join("\n") +
+        (syncErr ? "\nLetzter Fehler: " + syncErr : "");
+    } catch (e) {
+      o.textContent = "Fehler: " + String((e && e.message) || e).slice(0, 160);
+    }
+  };
   $("#ghoff").onclick = () => {
     ghTok = "";
     gistId = "";
