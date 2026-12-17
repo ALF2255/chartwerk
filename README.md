@@ -616,3 +616,11 @@ Wellen, Fib-Lage, Fib + Wellen, Gesamt-Indikator, Gesamtbild, Fib-Bilanz, Regel-
 Knopf „Meine Ansicht ⚙“ (statt „Ansicht merken“) öffnet ein Fenster mit allen Anzeigen als Haken-Liste und dem
 Zeitrahmen. Haken = wird mit „Meine Ansicht“ eingeschaltet, ohne Haken = ausgeblendet. Knöpfe: „Speichern und
 einschalten“, „Jetzt eingeschaltete übernehmen“, „Standard“ (Auswahl vom 16.12.2026), „Schließen“.
+
+## Ähnliche Lage (v201)
+
+Schalter „Ähnliche Lage“: Kasten oben rechts (unter dem Gesamtbild). Sucht alle früheren Wochen, die der jetzigen ähneln
+– gleicher Langfrist-Trend, gleiche Fib-Lage-Zone (unter Fib 1 / Fib 1–0,5 / 0,5–Fib 0 / über Fib 0), Gesamt-Wert ±1;
+bei weniger als 20 Fällen mit 52-Wochen-Ergebnis schrittweise gelockert – und zeigt, wie oft der Kurs nach 4 / 13 / 52
+Wochen höher war (im Vergleich zu allen Wochen), die mittlere Veränderung, Fallzahl und Zahl der Phasen. Grün ab 60 %,
+rot bis 40 %. Eingeklappt eine Zeile (13 Wochen), ausführlich mit Fadenkreuz. Nur Statistik, keine Vorhersage.
