@@ -2190,6 +2190,35 @@ canvas {
  <div class="note"><span id="ntxt">Simulierte Kurse zur Demonstration, keine echten Marktdaten.</span> Zeichnungen bleiben pro Markt in diesem Browser gespeichert.<span id="syn"></span><span class="k"> · Ziehen verschiebt, Mausrad oder zwei Finger zoomen, Entf löscht die Auswahl. Tasten: 1–5 Zeitrahmen, ← → schieben, + − zoomen, R Ansicht, F Vollbild, D Details.</span></div>
 </div>
 <script>
+// v210: Speicher-Schutz – ist der Browser-Speicher voll, werden zuerst Chartwerk-Zwischenspeicher (abrufbare Daten)
+// gelöscht und das Schreiben wiederholt. Klappt es trotzdem nicht, merkt sich Chartwerk das (lsFull) und meldet es.
+window.CW_LS = { full: 0, freed: 0 };
+(function () {
+  try {
+    const P = Storage.prototype,
+      orig = P.setItem,
+      CACHE = /^(chartwerk:(rpd|rpdl|cot|vwd|hrc|etf|oc:.*)|mw:ser:.*)$/;
+    P.setItem = function (k, v) {
+      try {
+        return orig.call(this, k, v);
+      } catch (e) {
+        if (!/quota/i.test(String((e && e.name) || "") + String((e && e.message) || ""))) throw e;
+        const ks = Object.keys(this)
+          .filter((x) => x !== k && CACHE.test(x))
+          .sort((a, b) => (this.getItem(b) || "").length - (this.getItem(a) || "").length);
+        for (const x of ks) {
+          try {
+            CW_LS.freed += (this.getItem(x) || "").length;
+            this.removeItem(x);
+            return orig.call(this, k, v);
+          } catch (e2) {}
+        }
+        CW_LS.full = Date.now();
+        throw e;
+      }
+    };
+  } catch (e) {}
+})();
 {
   const $ = (s) => document.querySelector(s);
   // Einstellungen, die beim Abgleich zwischen Geräten mitgehen (Schlüssel „chartwerk:…“)
@@ -2208,7 +2237,7 @@ canvas {
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 209,
+  const VERSION = 210,
     VDATE = "17.12.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -17041,6 +17070,8 @@ canvas {
         undo = [];
       } else if (changed) syncAgain = true;
       lastSync = Date.now();
+      if (CW_LS.full && Date.now() - CW_LS.full < 120000)
+        syncErr = "Browser-Speicher voll – Abgleich konnte hier nicht gespeichert werden. „Abgleich prüfen“ zeigt, was den Platz belegt.";
     } catch (e) {
       syncErr = String((e && e.message) || e).slice(0, 140);
       if (/404/.test(syncErr)) {
@@ -17103,6 +17134,38 @@ canvas {
     sync();
   };
   $("#ghnow").onclick = () => sync();
+  // v210: Speicher-Auswertung (gesamte Seite, auch andere Apps unter derselben Adresse) und Schreibtest
+  function lsReport() {
+    let tot = 0,
+      cw = 0;
+    const a = [];
+    try {
+      for (const k of Object.keys(localStorage)) {
+        const n = (k.length + (localStorage.getItem(k) || "").length) * 2;
+        tot += n;
+        if (k.startsWith("chartwerk:")) cw += n;
+        a.push([k, n]);
+      }
+    } catch (e) {}
+    let ok = true;
+    try {
+      localStorage.setItem("chartwerk:__t", "x".repeat(20000));
+      localStorage.removeItem("chartwerk:__t");
+    } catch (e) {
+      ok = false;
+    }
+    const kb = (n) => Math.round(n / 1024) + " KB";
+    return (
+      `Speicher: ${kb(tot)} belegt, davon Chartwerk ${kb(cw)} · Schreibtest ${ok ? "ok" : "VOLL"}` +
+      (CW_LS.freed ? ` · Zwischenspeicher geleert ${kb(CW_LS.freed * 2)}` : "") +
+      "\nGrößte Einträge:\n" +
+      a
+        .sort((x, y) => y[1] - x[1])
+        .slice(0, 6)
+        .map(([k, n]) => "  " + kb(n).padStart(7) + "  " + k.slice(0, 40))
+        .join("\n")
+    );
+  }
   // v209: Abgleich prüfen – zeigt für den aktuellen Markt Layouts und Zeichnungen hier und im Gist nebeneinander
   $("#ghchk").onclick = async () => {
     const o = $("#ghchko");
@@ -17138,7 +17201,8 @@ canvas {
         `Layout-Liste ${sym.name}: hier ${tm(ll.u)}, Gist ${tm(lr && lr.u)}, Grabsteine hier ${(ll.x || []).length} / Gist ${((lr && lr.x) || []).length}\n` +
         `Layout          Zeichnungen\n` +
         rows.join("\n") +
-        (syncErr ? "\nLetzter Fehler: " + syncErr : "");
+        (syncErr ? "\nLetzter Fehler: " + syncErr : "") +
+        "\n\n" + lsReport();
     } catch (e) {
       o.textContent = "Fehler: " + String((e && e.message) || e).slice(0, 160);
     }

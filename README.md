@@ -3,6 +3,10 @@
 Kerzencharts für Bitcoin, Ethereum, Solana, Gold und Silber mit Zeichenwerkzeugen,
 Echtzeitkursen und Abgleich zwischen Geräten. Installierbar als App (PWA).
 
+## v210 – Speicher-Schutz
+
+Ist der Browser-Speicher voll, scheitert das Speichern von Zeichnungen, Layouts und Abgleich bisher stumm. Jetzt löscht Chartwerk in diesem Fall zuerst seine eigenen Zwischenspeicher (abrufbare Daten wie On-Chain-, COT- und ETF-Reihen) und versucht es erneut. Reicht das nicht, meldet der Abgleich „Browser-Speicher voll“. „Abgleich prüfen“ zeigt zusätzlich die Belegung des Speichers (auch durch andere Apps unter derselben Adresse), die größten Einträge und einen Schreibtest.
+
 ## v209 – Abgleich prüfen
 
 Im Fenster für den GitHub-Abgleich gibt es den Knopf „Abgleich prüfen“. Er zeigt für den aktuellen Markt nebeneinander, welche Layouts mit wie vielen Zeichnungen auf diesem Gerät und im Gist liegen, dazu Version, Gist-Kennung, Dateigröße, Zeitpunkte und den letzten Fehler. So lässt sich erkennen, wo der Abgleich hängt.
