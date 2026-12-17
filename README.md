@@ -646,3 +646,9 @@ gespeichert ist), „Neu“ (mit den gerade eingeschalteten Anzeigen), „Umbene
 „Speichern und einschalten“ speichert die Haken und den Zeitrahmen ins gewählte Profil und macht es aktiv. Der Knopf
 „Meine Ansicht“ zeigt das aktive Profil („Meine Ansicht · Name“) und schaltet es mit einem Tipp ein. Gespeichert in
 `chartwerk:myvprof`; die bisherige Einzel-Auswahl wird als Profil „Meine Auswahl“ übernommen.
+
+## Fenster ausblenden (v205)
+
+Knopf „Fenster ausblenden“ / „Fenster einblenden (n)“: blendet alle Indikator-Fenster unter dem Chart (RSI, MACD,
+Wellen, Fib-Lage, Fib + Wellen, Gesamt-Indikator) mit einem Tipp aus und wieder ein; welche an sind, bleibt erhalten
+(`chartwerk:panesoff`). Sichtbar, sobald mindestens ein Fenster eingeschaltet ist.
