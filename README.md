@@ -3,6 +3,10 @@
 Kerzencharts für Bitcoin, Ethereum, Solana, Gold und Silber mit Zeichenwerkzeugen,
 Echtzeitkursen und Abgleich zwischen Geräten. Installierbar als App (PWA).
 
+## v218 – Strahlen laufen durch
+
+Fehler behoben: Strahlen und verlängerte Linien wurden nur um ein festes Stück (3 × Bildbreite + Bildhöhe) über ihren zweiten Punkt hinaus verlängert. Lagen die Ankerpunkte weit außerhalb – z. B. Zyklustiefs 2018/2022 im Tageschart –, endete die Linie dadurch mitten im Bild oder war gar nicht zu sehen. Die Verlängerung reicht jetzt immer über den Bildrand.
+
 ## v217 – Lange gestrichelte Linien
 
 Linien werden vor dem Zeichnen auf den sichtbaren Bereich zugeschnitten. Sehr lange Linien mit Ankerpunkten weit außerhalb (z. B. Zyklustiefs 2018/2022 im Tageschart) wurden auf dem Tablet gestrichelt nur stückweise gezeichnet. Das Strichmuster bleibt dabei an derselben Stelle.

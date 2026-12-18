@@ -2259,7 +2259,7 @@ window.CW_LS = { full: 0, freed: 0 };
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 217,
+  const VERSION = 218,
     VDATE = "17.12.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -4577,7 +4577,9 @@ window.CW_LS = { full: 0, freed: 0 };
   function extPts(a, b, both) {
     const dx = b[0] - a[0],
       dy = b[1] - a[1],
-      k = (3 * (W + H)) / (Math.hypot(dx, dy) || 1);
+      // v218: Verlängerung muss über den Bildrand reichen, auch wenn die Ankerpunkte weit außerhalb liegen
+      // (z. B. Tiefs 2018/2022 im Tageschart) – bisher endete ein Strahl dann mitten im Bild
+      k = (3 * (W + H) + Math.abs(a[0]) + Math.abs(a[1]) + Math.abs(b[0]) + Math.abs(b[1])) / (Math.hypot(dx, dy) || 1);
     return [both ? a[0] - dx * k : a[0], both ? a[1] - dy * k : a[1], b[0] + dx * k, b[1] + dy * k];
   }
   function infoBox(d, ps) {
