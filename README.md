@@ -3,6 +3,10 @@
 Kerzencharts für Bitcoin, Ethereum, Solana, Gold und Silber mit Zeichenwerkzeugen,
 Echtzeitkursen und Abgleich zwischen Geräten. Installierbar als App (PWA).
 
+## v217 – Lange gestrichelte Linien
+
+Linien werden vor dem Zeichnen auf den sichtbaren Bereich zugeschnitten. Sehr lange Linien mit Ankerpunkten weit außerhalb (z. B. Zyklustiefs 2018/2022 im Tageschart) wurden auf dem Tablet gestrichelt nur stückweise gezeichnet. Das Strichmuster bleibt dabei an derselben Stelle.
+
 ## v216 – Kreuzpunkt-Test wieder entfernt
 
 Ergebnis (17.12.2026, 55 Märkte, Woche): Der Kurs trifft Kreuzpunkte nicht öfter als bei Zufallskursen (16–17 % gegen 16–20 %), wendet dort nicht öfter (46–51 % gegen 45–52 % bei den anderen Märkten) und bewegt sich danach nicht stärker – nur ein Einzelwert (große Wellen, Log, 4 Wochen, t 2,71) ohne Bestätigung nach 13 Wochen; die Zufalls-Gegenprobe lieferte ebenfalls einen Haken. Kein Beleg, Knopf entfernt.

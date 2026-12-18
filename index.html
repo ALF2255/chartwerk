@@ -2259,7 +2259,7 @@ window.CW_LS = { full: 0, freed: 0 };
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 216,
+  const VERSION = 217,
     VDATE = "17.12.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -4529,11 +4529,40 @@ window.CW_LS = { full: 0, freed: 0 };
           minute: "2-digit",
         });
   }
+  // v217: Linien vor dem Zeichnen auf den sichtbaren Bereich zuschneiden (Liang-Barsky). Sehr lange Linien mit Ankerpunkten
+  // weit außerhalb (z. B. 2018 im Tageschart) wurden auf manchen Tablets/Handys gestrichelt nur stückweise gezeichnet.
+  // Das Strichmuster bleibt über lineDashOffset an derselben Stelle, als wäre die ganze Linie gezeichnet.
   function seg(a, b, c, d) {
+    if (![a, b, c, d].every(isFinite)) return;
+    const m = 40,
+      x0 = -m,
+      y0 = -m,
+      x1 = (W || 2000) + m,
+      y1 = (H || 2000) + m,
+      dx = c - a,
+      dy = d - b;
+    let t0 = 0,
+      t1 = 1;
+    const cl = (p, q) => {
+      if (p === 0) return q >= 0;
+      const r = q / p;
+      if (p < 0) {
+        if (r > t1) return false;
+        if (r > t0) t0 = r;
+      } else {
+        if (r < t0) return false;
+        if (r < t1) t1 = r;
+      }
+      return true;
+    };
+    if (!(cl(-dx, a - x0) && cl(dx, x1 - a) && cl(-dy, b - y0) && cl(dy, y1 - b))) return;
+    const o0 = ctx.lineDashOffset;
+    if (t0 > 0) ctx.lineDashOffset = o0 + t0 * Math.hypot(dx, dy);
     ctx.beginPath();
-    ctx.moveTo(a, b);
-    ctx.lineTo(c, d);
+    ctx.moveTo(a + t0 * dx, b + t0 * dy);
+    ctx.lineTo(a + t1 * dx, b + t1 * dy);
     ctx.stroke();
+    ctx.lineDashOffset = o0;
   }
   function tag(txt, yy, bg, fg) {
     ctx.font = '12px "IBM Plex Sans",system-ui';
