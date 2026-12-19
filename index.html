@@ -1905,7 +1905,7 @@ canvas {
   <button class="chip ic" id="ems" title="EMA-Strategie einstellen und optimieren" aria-label="EMA-Einstellungen" style="padding:0 10px"><svg viewBox="0 0 22 22" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 5h9M3 11h13M3 17h9"/><circle cx="15.5" cy="5" r="2"/><circle cx="15.5" cy="17" r="2"/></svg></button>
   <button class="chip ic" id="zzb" aria-pressed="true">Zickzack</button>
   <button class="chip ic" id="zzs" title="Zickzack-Einstellungen" aria-label="Zickzack-Einstellungen" style="padding:0 10px"><svg viewBox="0 0 22 22" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 5h9M3 11h13M3 17h9"/><circle cx="15.5" cy="5" r="2"/><circle cx="15.5" cy="17" r="2"/></svg></button>
-  <button class="chip ic" id="lqb" aria-pressed="true" title="Geschätzte Liquidations-Heatmap (Binance Futures)">Liquidationen</button>
+  <button class="chip ic" id="lqb" aria-pressed="true" title="Geschätzte Liquidations-Heatmap (Binance Futures)">Liquidationen</button><button class="chip" id="lqab" title="Liquidations-Heatmap: nur noch offene Zonen zeigen oder alle (auch schon liquidierte)">Liq: offen</button>
   <button class="chip ic" id="cyb" aria-pressed="true" title="Bitcoin-Halving-Zyklus">Zyklus</button>
   <button class="chip ic" id="pib" aria-pressed="false" title="Pi Cycle (alle Märkte; Bitcoin aus Tageswerten, sonst aus den Chart-Kerzen): 111-Tage-Schnitt kreuzt über 2 × 350-Tage-Schnitt = Top-Signal ▼; 150-Tage-EMA fällt unter 0,745 × 471-Tage-Schnitt = Boden-Signal ▲ (gestrichelt)">Pi Cycle</button>
   <button class="chip ic" id="kxb" title="Test über viele Coins: Drehen Kurse an Kreuzungen von Zickzack und roter Pi-Cycle-Linie häufiger als an anderen Preisen?" style="padding:0 10px">Kreuzungs-Test</button>
@@ -2260,7 +2260,7 @@ window.CW_LS = { full: 0, freed: 0 };
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 223,
+  const VERSION = 224,
     VDATE = "17.12.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -2454,7 +2454,11 @@ window.CW_LS = { full: 0, freed: 0 };
     }
   } catch (e) {}
   const dashOf = (d) => (d.ls === "dash" ? [8, 5] : d.ls === "dot" ? [0.5, 4.5] : []);
-  let showLQ = true;
+  let showLQ = true,
+    lqAll = false; // v224: false = nur offene Zonen zeigen
+  try {
+    lqAll = localStorage.getItem("chartwerk:lqall") === "1";
+  } catch (e) {}
   try {
     showLQ = localStorage.getItem("chartwerk:lq") !== "0";
   } catch (e) {}
@@ -2497,7 +2501,8 @@ window.CW_LS = { full: 0, freed: 0 };
       ],
       lv = [],
       rs = new Float64Array(R),
-      grid = new Float32Array(N * R);
+      grid = new Float32Array(N * R),
+      Gs = new Float64Array(N);
     let G = 1,
       prev = null;
     for (let i = 0; i < N; i++) {
@@ -2519,13 +2524,14 @@ window.CW_LS = { full: 0, freed: 0 };
               const r = rowOf(q);
               if (r < 0 || r >= R) return;
               const v = (d * wt) / 2 / G;
-              lv.push({ p: q, s, r, v, a: true });
+              lv.push({ p: q, s, r, v, a: true, i0: i });
               rs[r] += v;
             });
           });
         else if (d < 0 && prev > 0) G *= cur / prev;
       }
       if (cur != null) prev = cur;
+      Gs[i] = G;
       for (let r = 0; r < R; r++) grid[i * R + r] = Math.max(0, rs[r] * G);
     }
     const vals = [];
@@ -2549,7 +2555,46 @@ window.CW_LS = { full: 0, freed: 0 };
     g.putImageData(im, 0, 0);
     let tot = 0;
     for (const q of lv) if (q.a) tot += q.v * G;
-    return { img: c2, t0: T[0], t1: T[N - 1] + 36e5, pLo, pHi, N, R, tot };
+    const op = lqOpen_(N, R, lv.filter((q) => q.a), (q, i) => q.v * Gs[i], pLo, pHi);
+    return { img: c2, t0: T[0], t1: T[N - 1] + 36e5, pLo, pHi, N, R, tot, ...op };
+  }
+  // v224: Nur noch offene Zonen: Bild nur aus den Positionen, die heute noch nicht liquidiert sind (vom Eröffnen bis heute),
+  // dazu die stärksten offenen Zonen über und unter dem Kurs (zusammengefasste Nachbarzeilen) für die Beschriftung an der Achse.
+  function lqOpen_(N, R, alive, valAt, pLo, pHi) {
+    const g2 = new Float32Array(N * R),
+      last = new Float64Array(R);
+    for (const q of alive) for (let i = q.i0; i < N; i++) g2[i * R + q.r] += valAt(q, i);
+    for (let r = 0; r < R; r++) last[r] = g2[(N - 1) * R + r];
+    const vals = [];
+    for (let j = 0; j < g2.length; j += 5) if (g2[j] > 0) vals.push(g2[j]);
+    vals.sort((a, b) => a - b);
+    const mx = vals.length ? vals[Math.floor(vals.length * 0.985)] || 1 : 1;
+    const c = document.createElement("canvas");
+    c.width = N;
+    c.height = R;
+    const g = c.getContext("2d"),
+      im = g.createImageData(N, R);
+    for (let i = 0; i < N; i++)
+      for (let r = 0; r < R; r++) {
+        const cc = hm(Math.min(1, g2[i * R + r] / mx)),
+          o = ((R - 1 - r) * N + i) * 4;
+        im.data[o] = cc[0];
+        im.data[o + 1] = cc[1];
+        im.data[o + 2] = cc[2];
+        im.data[o + 3] = cc[3];
+      }
+    g.putImageData(im, 0, 0);
+    // Zonen: Summe über 3 Zeilen, Spitzen mit Abstand
+    const w3 = new Float64Array(R);
+    for (let r = 0; r < R; r++) w3[r] = (last[r - 1] || 0) + last[r] + (last[r + 1] || 0);
+    const pk = [];
+    for (let r = 1; r < R - 1; r++) if (w3[r] > 0 && w3[r] >= w3[r - 1] && w3[r] >= w3[r + 1]) pk.push({ r, v: w3[r] });
+    pk.sort((a, b) => b.v - a.v);
+    const zs = [];
+    for (const z of pk) if (!zs.some((q) => Math.abs(q.r - z.r) < Math.max(3, R / 40))) zs.push(z);
+    const top = zs.length ? zs[0].v : 1;
+    const zones = zs.map((z) => ({ p: pLo + ((z.r + 0.5) / R) * (pHi - pLo), v: z.v, rel: z.v / top }));
+    return { imgO: c, zones };
   }
   // v223: Langfrist-Heatmap für Tag/Woche/Monat. Binance liefert das offene Interesse nur für die letzten 30 Tage,
   // deshalb wird hier geschätzt: Jede Tageskerze eröffnet Positionen im Verhältnis zu ihrem Futures-Umsatz, mit den
@@ -2598,7 +2643,7 @@ window.CW_LS = { full: 0, freed: 0 };
             const r = rowOf(q);
             if (r < 0 || r >= R) return;
             const v = (amt * wt) / 2;
-            lv.push({ p: q, s: sd, r, v, a: true });
+            lv.push({ p: q, s: sd, r, v, v0: v, a: true, i0: i });
             rs[r] += v;
           });
         });
@@ -2632,7 +2677,8 @@ window.CW_LS = { full: 0, freed: 0 };
     g.putImageData(im, 0, 0);
     let act = 0;
     for (const q of lv) if (q.a) act += q.v;
-    return { img: c2, t0: T[0], t1: T[N - 1] + 864e5, pLo, pHi, N, R, tot: oiNow > 0 ? oiNow : act, long: true, days: N };
+    const op = lqOpen_(N, R, lv.filter((q) => q.a), (q, i) => q.v0 * Math.pow(DEC, i - q.i0), pLo, pHi);
+    return { img: c2, t0: T[0], t1: T[N - 1] + 864e5, pLo, pHi, N, R, tot: oiNow > 0 ? oiNow : act, long: true, days: N, ...op };
   }
   const lqLong = () => tf && (tf.id === "1D" || tf.id === "1W" || tf.id === "1M");
   const lqKey = () => sym.id + (lqLong() ? ":L" : "");
@@ -5249,6 +5295,7 @@ window.CW_LS = { full: 0, freed: 0 };
     }
     const LQc = showLQ && LQS[sym.id] ? LQ[lqKey()] : null;
     if (LQc && LQc.img) {
+      const LIMG = lqAll || !LQc.imgO ? LQc.img : LQc.imgO;
       const xa = x(idxOfT(LQc.t0)),
         xb = x(idxOfT(LQc.t1)),
         ya = y(LQc.pHi / fxNow()),
@@ -5257,13 +5304,44 @@ window.CW_LS = { full: 0, freed: 0 };
       ctx.imageSmoothingEnabled = true;
       if (xb > 0 && xa < w) {
         ctx.globalAlpha = 0.75;
-        ctx.drawImage(LQc.img, 0, 0, LQc.N, LQc.R, xa, ya, Math.max(1, xb - xa), yb - ya);
+        ctx.drawImage(LIMG, 0, 0, LQc.N, LQc.R, xa, ya, Math.max(1, xb - xa), yb - ya);
       }
       if (xb < w) {
         ctx.globalAlpha = 0.6;
-        ctx.drawImage(LQc.img, LQc.N - 1, 0, 1, LQc.R, Math.max(0, xb), ya, w - Math.max(0, xb), yb - ya);
+        ctx.drawImage(LIMG, LQc.N - 1, 0, 1, LQc.R, Math.max(0, xb), ya, w - Math.max(0, xb), yb - ya);
       }
       ctx.restore();
+      // v224: die 3 stärksten offenen Zonen über und unter dem Kurs an der rechten Achse
+      if (LQc.zones && data.length) {
+        const px = data[data.length - 1].c * fxNow(),
+          f = fxNow(),
+          up = LQc.zones.filter((z) => z.p > px && z.rel >= 0.15).slice(0, 3),
+          dn = LQc.zones.filter((z) => z.p < px && z.rel >= 0.15).slice(0, 3);
+        ctx.save();
+        ctx.font = '600 11px "IBM Plex Sans",system-ui';
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+        [...up.map((z) => [z, 1]), ...dn.map((z) => [z, 0])].forEach(([z, u]) => {
+          const yy = y(z.p / f);
+          if (yy < TOP + 8 || yy > TOP + ph() - 8) return;
+          const t = (u ? "▲ Liq " : "▼ Liq ") + fmt(z.p / f) + " · " + Math.round(z.rel * 100) + " %",
+            tw = ctx.measureText(t).width + 10;
+          ctx.globalAlpha = 0.85;
+          ctx.fillStyle = "#11151c";
+          ctx.fillRect(w - tw - 4, yy - 8, tw, 16);
+          ctx.globalAlpha = 1;
+          ctx.strokeStyle = u ? "rgba(255,200,60,.9)" : "rgba(120,220,120,.9)";
+          ctx.setLineDash([2, 3]);
+          ctx.beginPath();
+          ctx.moveTo(Math.max(0, xb), yy);
+          ctx.lineTo(w - tw - 4, yy);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = u ? "#ffd166" : "#8be08b";
+          ctx.fillText(t, w - 8, yy);
+        });
+        ctx.restore();
+      }
     }
     if (showZN) {
       ctx.font = '11px "IBM Plex Sans",system-ui';
@@ -6236,6 +6314,11 @@ window.CW_LS = { full: 0, freed: 0 };
     $("#trb").setAttribute("aria-pressed", showTR);
     $("#cyb").setAttribute("aria-pressed", showCY);
     $("#lqb").setAttribute("aria-pressed", showLQ);
+    if ($("#lqab")) {
+      $("#lqab").style.display = showLQ && LQS[sym.id] ? "" : "none";
+      $("#lqab").textContent = lqAll ? "Liq: alle" : "Liq: offen";
+      $("#lqab").setAttribute("aria-pressed", !lqAll);
+    }
     $("#lqb").style.display = LQS[sym.id] ? "" : "none";
     $("#cyb").style.display = sym.id === "BTC" ? "" : "none";
     $("#pib").setAttribute("aria-pressed", showPI);
@@ -11882,6 +11965,14 @@ window.CW_LS = { full: 0, freed: 0 };
     showEMA = !showEMA;
     try {
       localStorage.setItem("chartwerk:ema", showEMA ? "1" : "0");
+    } catch (e) {}
+    ui();
+    draw();
+  };
+  $("#lqab").onclick = () => {
+    lqAll = !lqAll;
+    try {
+      localStorage.setItem("chartwerk:lqall", lqAll ? "1" : "0");
     } catch (e) {}
     ui();
     draw();

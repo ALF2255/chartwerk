@@ -3,6 +3,10 @@
 Kerzencharts für Bitcoin, Ethereum, Solana, Gold und Silber mit Zeichenwerkzeugen,
 Echtzeitkursen und Abgleich zwischen Geräten. Installierbar als App (PWA).
 
+## v224 – Liquidationen: nur offene Zonen, stärkste Zonen an der Achse
+
+Die Liquidations-Heatmap zeigt standardmäßig nur noch Zonen, die heute noch offen sind (Positionen, die bisher nicht liquidiert wurden – vom Eröffnen bis heute). Schon abgeräumte Blöcke verschwinden. Der Knopf „Liq: offen / alle“ schaltet zurück auf die volle Karte. An der rechten Achse stehen die bis zu 3 stärksten offenen Zonen über (▲, gelb) und unter dem Kurs (▼, grün) mit Preis und Stärke im Verhältnis zur stärksten Zone.
+
 ## v223 – Liquidations-Heatmap für Tag, Woche, Monat
 
 Im Tages-, Wochen- und Monatschart zeigt die Liquidations-Heatmap jetzt einen langen Zeitraum (bis rund 2,7 Jahre Tageskerzen der Binance-Futures). Weil Binance das offene Interesse nur 30 Tage zurück liefert, ist das eine Schätzung: Jede Tageskerze eröffnet Positionen im Verhältnis zu ihrem Futures-Umsatz (Hebel 10/25/50/100×, halb long, halb short), Positionen verschwinden, wenn der Kurs ihre Liquidationsmarke erreicht, und laufen sonst mit 45 Tagen Halbwertszeit aus. In 1 Std und 4 Std bleibt die genauere 20-Tage-Karte aus dem offenen Interesse.
