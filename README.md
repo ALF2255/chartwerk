@@ -3,6 +3,10 @@
 Kerzencharts für Bitcoin, Ethereum, Solana, Gold und Silber mit Zeichenwerkzeugen,
 Echtzeitkursen und Abgleich zwischen Geräten. Installierbar als App (PWA).
 
+## v221 – Zeichnungen bleiben an ihren Punkten
+
+Eine Zeichnung lässt sich nur noch verschieben, wenn sie bereits ausgewählt ist: Das erste Antippen wählt sie aus, Ziehen verschiebt dabei den Chart. Erst ein zweites Anfassen der ausgewählten Zeichnung verschiebt sie bzw. ihre Punkte. Außerdem werden Zeichnungen bei Log-Skala im Verhältnis verschoben, damit sich die Steigung nicht verbiegt.
+
 ## v220 – EMA-RSI-Test wieder entfernt
 
 Ergebnis (19.12.2026, alle Coins, Gold; 4 Std, Tag, Woche): Long löst praktisch nie aus (4 Std 17–18 Trades, Tag 2, Woche 1) und war negativ (Ziel 2 R: −0,58 R je Trade). Short ohne Vorteil (4 Std +0,08 R, t ≈ 0; Tag −0,42 R je Trade, −53 R in Summe). Gegen Einstiege nur mit Trendfilter nirgends besser, Zufalls-Gegenprobe ähnlich. Kein Beleg, Knopf entfernt.

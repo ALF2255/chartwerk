@@ -2259,7 +2259,7 @@ window.CW_LS = { full: 0, freed: 0 };
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 220,
+  const VERSION = 221,
     VDATE = "17.12.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -16465,6 +16465,15 @@ window.CW_LS = { full: 0, freed: 0 };
         draw();
         return;
       }
+      // v221: Eine Zeichnung lässt sich nur verschieben, wenn sie schon ausgewählt ist. Das erste Antippen wählt sie nur aus;
+      // wer dabei zieht, verschiebt den Chart – so löst sich keine Linie mehr versehentlich von ihren Ankerpunkten.
+      if (k >= 0 && k !== sel) {
+        sel = k;
+        act = { k: "pan", x0: px, y0: py, e0: view.end, m0: view.man ? { ...view.man } : null };
+        ui();
+        draw();
+        return;
+      }
       if (k >= 0) {
         sel = k;
         act = {
@@ -16582,9 +16591,11 @@ window.CW_LS = { full: 0, freed: 0 };
         act.y0 = p[1];
       }
       const di = (p[0] - act.x0) / view.bw,
-        dp = pOf(p[1]) - pOf(act.y0);
+        dp = pOf(p[1]) - pOf(act.y0),
+        // v221: bei Log-Skala im Verhältnis verschieben, sonst verbiegt sich die Linie (unterer Punkt würde weiter wandern)
+        fr = logY && pOf(act.y0) > 0 && pOf(p[1]) > 0 ? pOf(p[1]) / pOf(act.y0) : null;
       if (Math.hypot(p[0] - act.x0, p[1] - act.y0) > 0) act.ch = true;
-      drawings[sel].pts = act.o.map((q) => ({ t: tOfIdx(idxOfT(q.t) + di), p: q.p + dp }));
+      drawings[sel].pts = act.o.map((q) => ({ t: tOfIdx(idxOfT(q.t) + di), p: fr ? q.p * fr : q.p + dp }));
     } else if (act.k === "pt") {
       if (act.th && !act.go && Math.hypot(p[0] - act.sx, p[1] - act.sy) < act.th) {
       } else {
