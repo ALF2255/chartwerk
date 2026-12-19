@@ -3,6 +3,10 @@
 Kerzencharts für Bitcoin, Ethereum, Solana, Gold und Silber mit Zeichenwerkzeugen,
 Echtzeitkursen und Abgleich zwischen Geräten. Installierbar als App (PWA).
 
+## v220 – EMA-RSI-Test wieder entfernt
+
+Ergebnis (19.12.2026, alle Coins, Gold; 4 Std, Tag, Woche): Long löst praktisch nie aus (4 Std 17–18 Trades, Tag 2, Woche 1) und war negativ (Ziel 2 R: −0,58 R je Trade). Short ohne Vorteil (4 Std +0,08 R, t ≈ 0; Tag −0,42 R je Trade, −53 R in Summe). Gegen Einstiege nur mit Trendfilter nirgends besser, Zufalls-Gegenprobe ähnlich. Kein Beleg, Knopf entfernt.
+
 ## v219 – EMA-RSI-Test
 
 Knopf „EMA-RSI-Test“ im Fenster Nachfrage prüft eine fremde Strategie: Long über steigender EMA 200, wenn der RSI 21 unter 30 nach oben dreht (Short gespiegelt über 70 unter fallender EMA 200). Einstieg zur nächsten Eröffnung, Stop am letzten Swing (10 Kerzen), Ausstieg bei 2 R oder bei Schluss jenseits der EMA 50. Ergebnis in R nach Gebühren, über alle Coins, Gold und Silber in 4 Std, Tag und Woche; Vergleich mit Einstiegen nur nach Trendfilter, Gegenprobe auf Zufallskursen, Beleg erst ab 30 Trades.
