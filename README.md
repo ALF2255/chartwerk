@@ -3,6 +3,10 @@
 Kerzencharts für Bitcoin, Ethereum, Solana, Gold und Silber mit Zeichenwerkzeugen,
 Echtzeitkursen und Abgleich zwischen Geräten. Installierbar als App (PWA).
 
+## v222 – Wiederholen
+
+Neben „Rückgängig“ gibt es den Knopf „Wiederholen“ (Pfeil nach rechts, Strg+Y bzw. Strg+Umschalt+Z). Er holt zurückgenommene Schritte wieder – z. B. wenn man beim Zurücknehmen eines versehentlichen Löschens einen Schritt zu weit gegangen ist. Jede neue Änderung leert die Wiederholen-Liste.
+
 ## v221 – Zeichnungen bleiben an ihren Punkten
 
 Eine Zeichnung lässt sich nur noch verschieben, wenn sie bereits ausgewählt ist: Das erste Antippen wählt sie aus, Ziehen verschiebt dabei den Chart. Erst ein zweites Anfassen der ausgewählten Zeichnung verschiebt sie bzw. ihre Punkte. Außerdem werden Zeichnungen bei Log-Skala im Verhältnis verschoben, damit sich die Steigung nicht verbiegt.

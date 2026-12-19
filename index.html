@@ -1979,6 +1979,7 @@ canvas {
   <div id="swatches" style="display:contents"></div>
   <div class="sep"></div>
   <button class="tb" id="undo" title="Rückgängig (Strg+Z)" aria-label="Rückgängig"><svg viewBox="0 0 22 22"><path d="M8 5L4 9l4 4"/><path d="M4 9h9.5a4.5 4.5 0 010 9H9"/></svg></button>
+  <button class="tb" id="redo" title="Wiederholen (Strg+Y)" aria-label="Wiederholen"><svg viewBox="0 0 22 22"><path d="M14 5l4 4-4 4"/><path d="M18 9H8.5a4.5 4.5 0 000 9H13"/></svg></button>
   <button class="tb" id="del" title="Auswahl löschen (Entf)" aria-label="Auswahl löschen"><svg viewBox="0 0 22 22"><path d="M4 6h14M8.5 6V4h5v2M6 6l1 13h8l1-13"/></svg></button>
   <button class="tb" id="navc" title="Leiste einklappen" aria-label="Leiste einklappen"><svg viewBox="0 0 22 22"><path d="M13 5l-6 6 6 6"/><path d="M18 5v12"/></svg></button>
   <button class="tb" id="clear" title="Alle Zeichnungen löschen" aria-label="Alle Zeichnungen löschen"><svg viewBox="0 0 22 22"><rect x="3" y="3" width="16" height="16" rx="2.5"/><path d="M8 8l6 6M14 8l-6 6"/></svg></button>
@@ -2259,7 +2260,7 @@ window.CW_LS = { full: 0, freed: 0 };
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 221,
+  const VERSION = 222,
     VDATE = "17.12.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -2420,7 +2421,8 @@ window.CW_LS = { full: 0, freed: 0 };
     drawings = [],
     known = null, // v152: Zeichnungs-IDs, die dieses Gerät für den aktuellen Markt kennt
     sel = -1,
-    undo = [],
+    undo = mkUndo(),
+    redo = [], // v222: Wiederholen (Schritte, die mit Rückgängig zurückgenommen wurden)
     showMA = true,
     showMA2 = true, // 200-Tage-Linie
     ma200 = [],
@@ -6149,6 +6151,7 @@ window.CW_LS = { full: 0, freed: 0 };
     gpUI();
     indUI();
     $("#undo").disabled = !undo.length;
+    $("#redo").disabled = !redo.length;
     $("#del").disabled = sel < 0 || locked(drawings[sel]);
     $("#lock").disabled = sel < 0 || lockAll;
     $("#lock").setAttribute("aria-pressed", sel >= 0 && !!drawings[sel]?.lk);
@@ -11241,7 +11244,8 @@ window.CW_LS = { full: 0, freed: 0 };
     const tch = applyLay(curLay());
     load();
     sel = -1;
-    undo = [];
+    undo = mkUndo();
+    redo = [];
     chanP = -1;
     if (tch) loadData(true);
     else {
@@ -11334,7 +11338,8 @@ window.CW_LS = { full: 0, freed: 0 };
     else applyLay(curLay());
     load();
     sel = -1;
-    undo = [];
+    undo = mkUndo();
+    redo = [];
     chanP = -1;
     loadData(true);
   };
@@ -11491,7 +11496,8 @@ window.CW_LS = { full: 0, freed: 0 };
     } catch (e) {}
     load();
     sel = -1;
-    undo = [];
+    undo = mkUndo();
+    redo = [];
     chanP = -1;
     toast(cur === "EUR" ? "Anzeige in Euro. Zeichnungen gelten je Währung." : "Anzeige in Dollar.");
     loadData(false);
@@ -15525,7 +15531,7 @@ window.CW_LS = { full: 0, freed: 0 };
         { id: "line", n: "Linien", t: ["trend", "ray", "ext", "chan", "info", "hline"] },
         { id: "fib", n: "Fibonacci", t: ["fib", "fan"] },
         { id: "shape", n: "Formen", t: ["rect", "brush", "goal"] },
-        { id: "tools", n: "Tools", b: ["cursor", "cross", "mag", "lockall", "lock", "vis", "obt", "fibset", "bk", "undo", "del", "clear"] },
+        { id: "tools", n: "Tools", b: ["cursor", "cross", "mag", "lockall", "lock", "vis", "obt", "fibset", "bk", "undo", "redo", "del", "clear"] },
       ],
       ALLT = TABS.flatMap((t) => t.t || []),
       // auch die Tools lassen sich als Favorit in die Leiste legen (v61); „Auswählen“ steht dort ohnehin immer
@@ -16278,8 +16284,19 @@ window.CW_LS = { full: 0, freed: 0 };
       toast("Gelöscht. Rückgängig ist möglich.");
     }
   });
+  // v222: Jede neue Änderung (undo.push) leert die Wiederholen-Liste
+  function mkUndo() {
+    const a = [];
+    a.push = function (...x) {
+      if (typeof redo !== "undefined") redo.length = 0;
+      return Array.prototype.push.apply(this, x);
+    };
+    return a;
+  }
   function doUndo() {
     if (!undo.length) return;
+    redo.push(snap());
+    if (redo.length > 100) redo.shift();
     drawings = JSON.parse(undo.pop());
     sel = -1;
     save();
@@ -16299,7 +16316,17 @@ window.CW_LS = { full: 0, freed: 0 };
     ui();
     draw();
   }
+  function doRedo() {
+    if (!redo.length) return;
+    Array.prototype.push.call(undo, snap());
+    drawings = JSON.parse(redo.pop());
+    sel = -1;
+    save();
+    ui();
+    draw();
+  }
   $("#undo").onclick = doUndo;
+  $("#redo").onclick = doRedo;
   $("#del").onclick = doDel;
   $("#clear").onclick = () => {
     const b = $("#clear");
@@ -16340,6 +16367,9 @@ window.CW_LS = { full: 0, freed: 0 };
     } else if ((e.key === "Delete" || e.key === "Backspace") && sel >= 0) {
       e.preventDefault();
       doDel();
+    } else if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === "y" || (e.shiftKey && e.key.toLowerCase() === "z"))) {
+      e.preventDefault();
+      doRedo();
     } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
       e.preventDefault();
       doUndo();
@@ -17190,7 +17220,8 @@ window.CW_LS = { full: 0, freed: 0 };
       if (changed && !act) {
         load();
         sel = -1;
-        undo = [];
+        undo = mkUndo();
+    redo = [];
       } else if (changed) syncAgain = true;
       lastSync = Date.now();
       if (CW_LS.full && Date.now() - CW_LS.full < 120000)
