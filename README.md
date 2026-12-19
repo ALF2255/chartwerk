@@ -3,6 +3,10 @@
 Kerzencharts für Bitcoin, Ethereum, Solana, Gold und Silber mit Zeichenwerkzeugen,
 Echtzeitkursen und Abgleich zwischen Geräten. Installierbar als App (PWA).
 
+## v223 – Liquidations-Heatmap für Tag, Woche, Monat
+
+Im Tages-, Wochen- und Monatschart zeigt die Liquidations-Heatmap jetzt einen langen Zeitraum (bis rund 2,7 Jahre Tageskerzen der Binance-Futures). Weil Binance das offene Interesse nur 30 Tage zurück liefert, ist das eine Schätzung: Jede Tageskerze eröffnet Positionen im Verhältnis zu ihrem Futures-Umsatz (Hebel 10/25/50/100×, halb long, halb short), Positionen verschwinden, wenn der Kurs ihre Liquidationsmarke erreicht, und laufen sonst mit 45 Tagen Halbwertszeit aus. In 1 Std und 4 Std bleibt die genauere 20-Tage-Karte aus dem offenen Interesse.
+
 ## v222 – Wiederholen
 
 Neben „Rückgängig“ gibt es den Knopf „Wiederholen“ (Pfeil nach rechts, Strg+Y bzw. Strg+Umschalt+Z). Er holt zurückgenommene Schritte wieder – z. B. wenn man beim Zurücknehmen eines versehentlichen Löschens einen Schritt zu weit gegangen ist. Jede neue Änderung leert die Wiederholen-Liste.

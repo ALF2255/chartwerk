@@ -2260,7 +2260,7 @@ window.CW_LS = { full: 0, freed: 0 };
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 222,
+  const VERSION = 223,
     VDATE = "17.12.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -2551,15 +2551,111 @@ window.CW_LS = { full: 0, freed: 0 };
     for (const q of lv) if (q.a) tot += q.v * G;
     return { img: c2, t0: T[0], t1: T[N - 1] + 36e5, pLo, pHi, N, R, tot };
   }
+  // v223: Langfrist-Heatmap für Tag/Woche/Monat. Binance liefert das offene Interesse nur für die letzten 30 Tage,
+  // deshalb wird hier geschätzt: Jede Tageskerze eröffnet Positionen im Verhältnis zu ihrem Futures-Umsatz, mit den
+  // üblichen Hebeln (10/25/50/100×) zur Hälfte long und short. Positionen werden geschlossen, wenn der Kurs ihre
+  // Liquidationsmarke erreicht, und laufen sonst langsam aus (Halbwertszeit 45 Tage). Die Summe der offenen Marken
+  // wird am Ende auf das heutige offene Interesse gesetzt.
+  function buildLQL(kl, oiNow) {
+    const N = kl.length,
+      R = 240,
+      T = kl.map((k) => k[0]),
+      Hh = kl.map((k) => +k[2]),
+      Ll = kl.map((k) => +k[3]),
+      C = kl.map((k) => +k[4]),
+      QV = kl.map((k) => +k[7] || +k[5] * +k[4]);
+    const pLo = Math.min(...Ll) * 0.8,
+      pHi = Math.max(...Hh) * 1.2,
+      rowOf = (q) => Math.floor(((q - pLo) / (pHi - pLo)) * R);
+    const LV = [
+        [10, 0.3],
+        [25, 0.3],
+        [50, 0.25],
+        [100, 0.15],
+      ],
+      DEC = Math.pow(0.5, 1 / 45),
+      lv = [],
+      grid = new Float32Array(N * R);
+    let rs = new Float64Array(R);
+    for (let i = 0; i < N; i++) {
+      // Auslaufen
+      for (let r = 0; r < R; r++) rs[r] *= DEC;
+      for (const q of lv) if (q.a) q.v *= DEC;
+      // Liquidationen in dieser Kerze
+      for (const q of lv)
+        if (q.a && (q.s ? Hh[i] >= q.p : Ll[i] <= q.p)) {
+          rs[q.r] -= q.v;
+          q.a = false;
+        }
+      // neue Positionen
+      const amt = QV[i];
+      if (amt > 0)
+        LV.forEach(([L, wt]) => {
+          [
+            [0, C[i] * (1 - 1 / L)],
+            [1, C[i] * (1 + 1 / L)],
+          ].forEach(([sd, q]) => {
+            const r = rowOf(q);
+            if (r < 0 || r >= R) return;
+            const v = (amt * wt) / 2;
+            lv.push({ p: q, s: sd, r, v, a: true });
+            rs[r] += v;
+          });
+        });
+      // sehr kleine Reste entfernen (Speicher)
+      if (i % 50 === 49)
+        for (let k = lv.length - 1; k >= 0; k--)
+          if (!lv[k].a || lv[k].v < 1e-9 * amt) {
+            if (lv[k].a) rs[lv[k].r] -= lv[k].v;
+            lv.splice(k, 1);
+          }
+      for (let r = 0; r < R; r++) grid[i * R + r] = Math.max(0, rs[r]);
+    }
+    const vals = [];
+    for (let j = 0; j < grid.length; j += 5) if (grid[j] > 0) vals.push(grid[j]);
+    vals.sort((a, b) => a - b);
+    const mx = vals.length ? vals[Math.floor(vals.length * 0.985)] || 1 : 1;
+    const c2 = document.createElement("canvas");
+    c2.width = N;
+    c2.height = R;
+    const g = c2.getContext("2d"),
+      im = g.createImageData(N, R);
+    for (let i = 0; i < N; i++)
+      for (let r = 0; r < R; r++) {
+        const c = hm(Math.min(1, grid[i * R + r] / mx)),
+          o = ((R - 1 - r) * N + i) * 4;
+        im.data[o] = c[0];
+        im.data[o + 1] = c[1];
+        im.data[o + 2] = c[2];
+        im.data[o + 3] = c[3];
+      }
+    g.putImageData(im, 0, 0);
+    let act = 0;
+    for (const q of lv) if (q.a) act += q.v;
+    return { img: c2, t0: T[0], t1: T[N - 1] + 864e5, pLo, pHi, N, R, tot: oiNow > 0 ? oiNow : act, long: true, days: N };
+  }
+  const lqLong = () => tf && (tf.id === "1D" || tf.id === "1W" || tf.id === "1M");
+  const lqKey = () => sym.id + (lqLong() ? ":L" : "");
   const LQS = { BTC: "BTCUSDT", ETH: "ETHUSDT", SOL: "SOLUSDT", ZEC: "ZECUSDT", XAU: "XAUUSDT", XAG: "XAGUSDT", OIL: "BZUSDT" }; // v145: + ETH, SOL, ZEC
   async function loadLQ(force) {
-    const sid = sym.id,
-      fs = LQS[sid];
+    const sid0 = sym.id,
+      fs = LQS[sid0],
+      sid = lqKey();
     if (!showLQ || !fs || lqBusy) return;
     const c = LQ[sid];
-    if (!force && c && Date.now() - c.at < 15 * 60e3) return;
+    if (!force && c && Date.now() - c.at < (lqLong() ? 60 : 15) * 60e3) return;
     lqBusy = true;
     try {
+      if (lqLong()) {
+        const [kl, oi] = await Promise.all([
+          getJSON("https://fapi.binance.com/fapi/v1/klines?symbol=" + fs + "&interval=1d&limit=1000"),
+          getJSON("https://fapi.binance.com/fapi/v1/openInterest?symbol=" + fs).catch(() => null),
+        ]);
+        if (!Array.isArray(kl) || kl.length < 30) throw new Error("keine Daten");
+        const oiv = oi && +oi.openInterest > 0 ? +oi.openInterest * +kl[kl.length - 1][4] : 0;
+        LQ[sid] = buildLQL(kl, oiv);
+        LQ[sid].at = Date.now();
+      } else {
       const [kl, oi] = await Promise.all([
         getJSON("https://fapi.binance.com/fapi/v1/klines?symbol=" + fs + "&interval=1h&limit=500"),
         getJSON("https://fapi.binance.com/futures/data/openInterestHist?symbol=" + fs + "&period=1h&limit=500"),
@@ -2567,6 +2663,7 @@ window.CW_LS = { full: 0, freed: 0 };
       if (!Array.isArray(kl) || !Array.isArray(oi) || kl.length < 50) throw new Error("keine Daten");
       LQ[sid] = buildLQ(kl, oi);
       LQ[sid].at = Date.now();
+      }
     } catch (e) {
       LQ[sid] = { at: Date.now(), err: String((e && e.message) || e).slice(0, 60) };
     } finally {
@@ -5150,7 +5247,7 @@ window.CW_LS = { full: 0, freed: 0 };
       ctx.textAlign = "left";
       ctx.textBaseline = "middle";
     }
-    const LQc = showLQ && LQS[sym.id] ? LQ[sym.id] : null;
+    const LQc = showLQ && LQS[sym.id] ? LQ[lqKey()] : null;
     if (LQc && LQc.img) {
       const xa = x(idxOfT(LQc.t0)),
         xb = x(idxOfT(LQc.t1)),
@@ -5840,8 +5937,8 @@ window.CW_LS = { full: 0, freed: 0 };
               : `– (zu wenig Daten für ${ma200n} Kerzen)`
           }</span>`
         : "") +
-      (showLQ && LQS[sym.id] && LQ[sym.id]
-        ? `<span class="m"><b style="color:#5ec962">Liquidationen</b> ${LQ[sym.id].err ? "nicht erreichbar" : "geschätzt, " + (sym.m ? "nur Binance-Trader, " : "") + "letzte 20 Tage, Binance Futures"}</span>`
+      (showLQ && LQS[sym.id] && LQ[lqKey()]
+        ? `<span class="m"><b style="color:#5ec962">Liquidationen</b> ${LQ[lqKey()].err ? "nicht erreichbar" : "geschätzt, " + (sym.m ? "nur Binance-Trader, " : "") + (LQ[lqKey()].long ? "Langfrist aus Umsatz, " + Math.round(LQ[lqKey()].days / 30) + " Monate" : "letzte 20 Tage") + ", Binance Futures"}</span>`
         : "") +
       (showCY && sym.id === "BTC" && cyState()
         ? (() => {
@@ -11794,7 +11891,7 @@ window.CW_LS = { full: 0, freed: 0 };
     try {
       localStorage.setItem("chartwerk:lq", showLQ ? "1" : "0");
     } catch (e) {}
-    if (showLQ) loadLQ(LQ[sym.id] && LQ[sym.id].err);
+    if (showLQ) loadLQ(LQ[lqKey()] && LQ[lqKey()].err);
     ui();
     draw();
   };
