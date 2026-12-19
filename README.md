@@ -3,6 +3,10 @@
 Kerzencharts für Bitcoin, Ethereum, Solana, Gold und Silber mit Zeichenwerkzeugen,
 Echtzeitkursen und Abgleich zwischen Geräten. Installierbar als App (PWA).
 
+## v227 – Angst-&-Gier-Test
+
+Knopf „Angst & Gier“ im Fenster Nachfrage: Lädt den Crypto Fear & Greed Index (alternative.me, kostenlos, seit 2018) und prüft, was Bitcoin 30/90/180/365 Tage nach dem ersten Tag extremer Angst (≤ 20 bzw. ≤ 10) bzw. extremer Gier (≥ 80 bzw. ≥ 90) machte – gegen alle Tage und gegen 5.000 Zufallsziehungen gleich vieler Tage. Dazu die Liste aller Ereignisse und der heutige Wert.
+
 ## v226 – Liquidations-Test wieder entfernt
 
 Ergebnis (19.12.2026, 56 Märkte, Tageskerzen der Binance-Futures): Die stärkere offene Liquidationszone wurde nicht öfter zuerst erreicht als nach den Abständen erwartet – eher minimal seltener (14 Tage 40 % gegen 42 %, t −2,6; 30 Tage 41 % gegen 42 %), Gegenprobe ruhig. Unterschied von 1 Punkt praktisch bedeutungslos: kein Magnet. Die stärkere Zone ist nur in 41 % die nähere. Heatmap bleibt als Bild, wird aber nicht in „Ähnliche Lage“ eingebaut.
