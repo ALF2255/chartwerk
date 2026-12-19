@@ -3,6 +3,10 @@
 Kerzencharts für Bitcoin, Ethereum, Solana, Gold und Silber mit Zeichenwerkzeugen,
 Echtzeitkursen und Abgleich zwischen Geräten. Installierbar als App (PWA).
 
+## v226 – Liquidations-Test wieder entfernt
+
+Ergebnis (19.12.2026, 56 Märkte, Tageskerzen der Binance-Futures): Die stärkere offene Liquidationszone wurde nicht öfter zuerst erreicht als nach den Abständen erwartet – eher minimal seltener (14 Tage 40 % gegen 42 %, t −2,6; 30 Tage 41 % gegen 42 %), Gegenprobe ruhig. Unterschied von 1 Punkt praktisch bedeutungslos: kein Magnet. Die stärkere Zone ist nur in 41 % die nähere. Heatmap bleibt als Bild, wird aber nicht in „Ähnliche Lage“ eingebaut.
+
 ## v225 – Liquidations-Test
 
 Knopf „Liquidations-Test“ im Fenster Nachfrage: Prüft über alle Märkte mit Binance-Futures (Tageskerzen, bis rund 4 Jahre), ob der Kurs zuerst zur stärkeren offenen Liquidationszone läuft (Schätzung wie die Langfrist-Heatmap). Jeden 7. Tag wird die stärkste offene Zone über und unter dem Kurs bestimmt; gezählt wird, welche innerhalb von 14 bzw. 30 Tagen zuerst berührt wird – gegen die Erwartung aus den Abständen (die nähere wird auch ohne Magnet öfter zuerst erreicht). Mit Gegenprobe auf Zufallskursen. Nichts an Heatmap oder „Ähnliche Lage“ geändert.
