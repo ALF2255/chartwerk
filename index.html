@@ -2262,7 +2262,7 @@ window.CW_LS = { full: 0, freed: 0 };
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 229,
+  const VERSION = 230,
     VDATE = "17.12.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -16635,6 +16635,16 @@ window.CW_LS = { full: 0, freed: 0 };
     if (ptrs.size > 2) return;
     const [px, py] = p,
       tol = isMouse(e) ? 7 : 14;
+    // v230: Antippen der Kästen Gesamtbild / Ähnliche Lage klappt sie auf und zu
+    for (const kk of ["gb", "sl"]) {
+      const r = BOXR[kk];
+      if (r && ((kk === "gb" && showGB) || (kk === "sl" && showSL)) && px >= r[0] && px <= r[0] + r[2] && py >= r[1] && py <= r[1] + r[3]) {
+        BOXO[kk] = !BOXO[kk];
+        ptrs.delete(e.pointerId);
+        draw();
+        return;
+      }
+    }
     if (px > pw() && py < TOP + ph()) {
       if (Date.now() - lastTap < 320 && lastTapA) {
         view.man = null;
@@ -19084,7 +19094,11 @@ window.CW_LS = { full: 0, freed: 0 };
     slC = { k: key, L };
     return L;
   }
+  // v230: Gesamtbild und Ähnliche Lage klappen nur noch auf bewusstes Antippen/Anklicken auf (nicht mehr beim Drüberfahren)
+  var BOXO = { gb: false, sl: false },
+    BOXR = {};
   function slDraw(w, bot, ch) {
+    ch = BOXO.sl;
     const LL = slCalc() || [[tf.id === "1W" ? "Ähnliche Lage: Wochenkerzen werden geladen …" : "Ähnliche Lage: zu wenige Kerzen in diesem Zeitrahmen", "#d1d4dc", 0]];
     const L =
       ch || LL.length < 4
@@ -19118,9 +19132,11 @@ window.CW_LS = { full: 0, freed: 0 };
       ctx.fillStyle = q[1];
       ctx.fillText(q[0], x0 + 10, y0 + 14 + i * 17, bw - 20);
     });
+    BOXR.sl = [x0, y0, bw, bh];
     ctx.restore();
   }
   function gbDraw(w, bot, ch) {
+    ch = BOXO.gb;
     const LL = gbCalc() || [["Gesamtbild: Wochenkerzen werden geladen …", "#d1d4dc", 0]];
     lastGB = LL;
     // v194: eingeklappt nur eine Zeile; ausführlich, solange das Fadenkreuz da ist (Drüberfahren / Antippen)
@@ -19154,6 +19170,7 @@ window.CW_LS = { full: 0, freed: 0 };
       ctx.fillText(q[0], x0 + 10, y0 + 14 + i * 17, bw - 20);
     });
     gbBot = y0 + bh;
+    BOXR.gb = [x0, y0, bw, bh];
     ctx.restore();
   }
   function askText() {

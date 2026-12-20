@@ -3,6 +3,10 @@
 Kerzencharts für Bitcoin, Ethereum, Solana, Gold und Silber mit Zeichenwerkzeugen,
 Echtzeitkursen und Abgleich zwischen Geräten. Installierbar als App (PWA).
 
+## v230 – Kästen nur auf Antippen
+
+Die Kästen „Gesamtbild“ und „Ähnliche Lage“ oben rechts klappen nicht mehr auf, sobald Maus, Stift oder Fadenkreuz über den Chart fahren. Sie öffnen und schließen sich nur noch durch bewusstes Antippen bzw. Anklicken des Kastens selbst.
+
 ## v229 – LED an der Log-Taste
 
 Die Log-Taste hat jetzt dieselbe LED wie die Schalter: grün, wenn die Log-Skala an ist, grauer Ring, wenn aus. Sie zählt dabei nicht als Anzeige (bleibt beim Zuklappen der Leiste sichtbar und erscheint nicht in „Alle … an“).
