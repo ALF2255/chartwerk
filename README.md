@@ -3,6 +3,10 @@
 Kerzencharts für Bitcoin, Ethereum, Solana, Gold und Silber mit Zeichenwerkzeugen,
 Echtzeitkursen und Abgleich zwischen Geräten. Installierbar als App (PWA).
 
+## v231 – Sweep-Test
+
+Knöpfe „Sweep Tag“ und „Sweep Woche“ im Fenster Nachfrage (Test aus Instagram-Bildern, „Liquidity Sweep / Fakeout“): Ein bestätigtes Tief (je 5 Kerzen, Woche 3) wird kurz unterschritten, der Kurs schließt aber in derselben oder einer der 2 folgenden Kerzen wieder darüber → Kauf zum Schluss. Stopp knapp unter dem Sweep-Tief, Ziel das alte Hoch dazwischen (Variante 2 R), Variante „nur Docht“. Vergleich gegen Zufall (gleiche Abstände) und gegen „Kauf nach jedem Bruch“ ohne Rückeroberung. Alle Coins und Gold, nur Käufe, 0,1 % Gebühr je Seite, t je Woche gemittelt. Gegenprobe an Zufallskursen ruhig (alle |t| < 2,5). Nur Test, nichts im Chart.
+
 ## v230 – Kästen nur auf Antippen
 
 Die Kästen „Gesamtbild“ und „Ähnliche Lage“ oben rechts klappen nicht mehr auf, sobald Maus, Stift oder Fadenkreuz über den Chart fahren. Sie öffnen und schließen sich nur noch durch bewusstes Antippen bzw. Anklicken des Kastens selbst.
