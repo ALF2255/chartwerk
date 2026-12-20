@@ -128,7 +128,8 @@ header {
   box-shadow: inset 0 0 0 1.5px #5d6670;
 }
 /* v147: LED an jedem Schalter der Leiste – grün = eingeschaltet, grauer Ring = aus */
-.bar .chip.ic[aria-pressed]::before {
+.bar .chip.ic[aria-pressed]::before,
+.bar .chip.lgl[aria-pressed]::before {
   content: "";
   display: inline-block;
   width: 7px;
@@ -139,7 +140,8 @@ header {
   background: transparent;
   box-shadow: inset 0 0 0 1.5px #5d6670;
 }
-.bar .chip.ic[aria-pressed="true"]::before {
+.bar .chip.ic[aria-pressed="true"]::before,
+.bar .chip.lgl[aria-pressed="true"]::before {
   background: #26d07c;
   box-shadow: 0 0 5px 1px rgba(38, 208, 124, 0.7);
 }
@@ -1948,7 +1950,7 @@ canvas {
   <button class="chip ic" id="gpb" aria-pressed="false" title="Kurslücken übers Wochenende (wie an der Börse): offene Lücken als Zonen und wie oft sie geschlossen werden">Gaps</button>
   <button class="chip" id="askb" title="Frag Claude: Chart als Bild und alle Zahlen (Kurs, Boden-Check, Kauf-Stufen, On-Chain, Prognose) über das Teilen-Menü an die Claude-App – die Zahlen landen zusätzlich in der Zwischenablage" style="color:#e8a87c">✦ Frag Claude</button>
   <button class="chip" id="moreb" aria-expanded="false" title="Selten genutzte Anzeigen und Tests ein- oder ausblenden">Weitere ▾</button>
-  <button class="chip" id="fit" title="Ansicht zurücksetzen (Taste R)">↺ Ansicht</button><button class="chip" id="logb" aria-pressed="false" title="Logarithmische Preisachse: gleiche Abstände bedeuten gleiche Prozent – für lange Zeiträume und Trendlinien bei Bitcoin üblich">Log</button><button class="chip" id="poffb" aria-pressed="false" title="Alle Indikator-Fenster unter dem Chart (RSI, MACD, Wellen, Fib-Lage, Fib + Wellen, Gesamt-Indikator) mit einem Tipp aus- und wieder einblenden – welche an sind, bleibt gespeichert">Fenster ausblenden</button><button class="chip" id="pzb" title="Höhe der Indikator-Fenster unter dem Chart: normal → groß → sehr groß (der Chart selbst bleibt mindestens 170 Pixel hoch)">Fenster: normal</button></div>
+  <button class="chip" id="fit" title="Ansicht zurücksetzen (Taste R)">↺ Ansicht</button><button class="chip lgl" id="logb" aria-pressed="false" title="Logarithmische Preisachse: gleiche Abstände bedeuten gleiche Prozent – für lange Zeiträume und Trendlinien bei Bitcoin üblich">Log</button><button class="chip" id="poffb" aria-pressed="false" title="Alle Indikator-Fenster unter dem Chart (RSI, MACD, Wellen, Fib-Lage, Fib + Wellen, Gesamt-Indikator) mit einem Tipp aus- und wieder einblenden – welche an sind, bleibt gespeichert">Fenster ausblenden</button><button class="chip" id="pzb" title="Höhe der Indikator-Fenster unter dem Chart: normal → groß → sehr groß (der Chart selbst bleibt mindestens 170 Pixel hoch)">Fenster: normal</button></div>
  </div>
  <nav class="tools" aria-label="Zeichenwerkzeuge">
   <button class="tb mob" id="penb" title="Zeichenleiste ein / aus (lang drücken: alle Werkzeuge)" aria-label="Zeichenleiste" aria-pressed="false"><svg viewBox="0 0 22 22"><path d="M4 18l1-4L15 4l3 3L8 17z"/><path d="M13 6l3 3"/></svg></button>
@@ -2260,7 +2262,7 @@ window.CW_LS = { full: 0, freed: 0 };
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 228,
+  const VERSION = 229,
     VDATE = "17.12.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },

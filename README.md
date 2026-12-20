@@ -3,6 +3,10 @@
 Kerzencharts für Bitcoin, Ethereum, Solana, Gold und Silber mit Zeichenwerkzeugen,
 Echtzeitkursen und Abgleich zwischen Geräten. Installierbar als App (PWA).
 
+## v229 – LED an der Log-Taste
+
+Die Log-Taste hat jetzt dieselbe LED wie die Schalter: grün, wenn die Log-Skala an ist, grauer Ring, wenn aus. Sie zählt dabei nicht als Anzeige (bleibt beim Zuklappen der Leiste sichtbar und erscheint nicht in „Alle … an“).
+
 ## v228 – Angst-&-Gier-Test wieder entfernt
 
 Ergebnis (20.12.2026, Bitcoin seit 2018): Kaufen am ersten Tag extremer Angst (≤ 20, 17 Fälle) war schlechter als ein zufälliger Tag – nach 90 Tagen −4 % statt +14 %, nach 180 Tagen +1 % statt +32 % (Zufall in 86–95 % der Ziehungen besser). Extreme Angst kommt meist früh im Abschwung. ≤ 10 (12 Fälle) gemischt, getragen von März 2020. Extreme Gier (≥ 80, 7 Fälle) kein Verkaufssignal – danach meist weiter hoch. Kein nutzbarer Beleg, Knopf entfernt.
