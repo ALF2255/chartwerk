@@ -1923,7 +1923,7 @@ canvas {
   <button class="chip ic" id="znb" aria-pressed="true">Zonen</button>
   <button class="chip ic" id="rzb" aria-pressed="false" title="Kauf- und Verkaufszonen deiner ★ Fib-Regel: grüner Hintergrund, solange die Regel investiert war; dazu die Preisbereiche, in denen jetzt gekauft oder verkauft würde">Regel-Zonen</button><button class="chip ic" id="swb" aria-pressed="false" title="Tage und Prozent der großen Bewegungen: vom Hoch bis zum Tief und vom Tief bis zum nächsten Hoch (Hochs und Tiefs der ★ Fib-Zyklen)">Tage H/T</button><button class="chip" id="swf" title="Nur große Bewegungen für „Tage H/T“: alle → ab 30 % → ab 50 % (kleine Zwischenbewegungen werden zusammengefasst)">H/T: alle</button>
   <button class="chip ic" id="pgb" aria-pressed="true">Prognose</button>
-  <button class="chip ic" id="pgtb" title="Rückblick-Test der Prognose für diesen Markt und Zeitrahmen: Stimmen Ziel-Rechner, Trichter und Höher/Tiefer? Nur mit Daten von davor gerechnet." style="padding:0 10px">Prognose-Test</button><button class="chip ic" id="nfb" title="Wer kauft Bitcoin? ETF-Flüsse (SoSoValue) und Coinbase-Aufschlag, mit Vorlauf-Test" style="padding:0 10px">Nachfrage</button><button class="chip ic" id="amb" title="Richtungs-Ampel für Bitcoin: Chance höher in 4 Wochen (öffnet das Nachfrage-Fenster)" style="padding:0 10px">Richtung</button>
+  <button class="chip ic" id="pgtb" title="Rückblick-Test der Prognose für diesen Markt und Zeitrahmen: Stimmen Ziel-Rechner, Trichter und Höher/Tiefer? Nur mit Daten von davor gerechnet." style="padding:0 10px">Prognose-Test</button><button class="chip ic" id="fjb" title="Fahnen-Tagebuch: deine Preisfahnen mit ihren Prozenten speichern und später live nachprüfen, ob die Marke erreicht wurde" style="padding:0 10px">Fahnen-Tagebuch</button><button class="chip ic" id="stwb" aria-pressed="true" title="Warnung, wenn die Kurse veraltet oder nur simuliert sind">Daten-Check</button><button class="chip ic" id="nfb" title="Wer kauft Bitcoin? ETF-Flüsse (SoSoValue) und Coinbase-Aufschlag, mit Vorlauf-Test" style="padding:0 10px">Nachfrage</button><button class="chip ic" id="amb" title="Richtungs-Ampel für Bitcoin: Chance höher in 4 Wochen (öffnet das Nachfrage-Fenster)" style="padding:0 10px">Richtung</button>
   <button class="chip ic" id="scb" aria-pressed="true">Szenarien</button>
   <button class="chip ic" id="mwb" aria-pressed="false" title="Kalshi/Polymarket: was der Markt für feste Termine einpreist">Marktwetten</button>
   <button class="chip ic" id="htb" aria-pressed="false" title="Kalshi/Polymarket: Welche Hochs und Tiefs werden bis zum Termin erreicht?">Hoch/Tief-Wetten</button>
@@ -2070,6 +2070,14 @@ canvas {
   <div id="pgtt" style="overflow-x:auto"></div>
   <div id="pgtn" class="m" style="font-size:12px;margin-top:8px"></div>
   <div class="prow"><button class="chip" id="pgtre">Neu rechnen</button><button class="chip" id="pgtbo" title="Lila „Bestätigung ↑“ im Wochenchart an rund 50 Coins gegenprüfen">Gegenprobe ↑ alle Coins</button><button class="chip csvb" data-p="pgtp" title="Ergebnis als CSV-Datei speichern (Excel, Numbers, Google Sheets)">CSV</button><button class="chip pri" id="pgtok">Fertig</button></div>
+ </div>
+ <div class="panel" id="fjp" role="dialog" aria-label="Fahnen-Tagebuch">
+  <h2 id="fjh">Fahnen-Tagebuch</h2>
+  <div id="fjs"></div>
+  <div class="cmpwipe">Tabelle seitlich wischen für weitere Spalten →</div>
+  <div id="fjt" style="overflow-x:auto"></div>
+  <div id="fjn" class="m" style="font-size:12px;margin-top:8px"></div>
+  <div class="prow"><button class="chip pri" id="fjadd" title="Alle sichtbaren Preisfahnen dieses Markts mit ihren jetzigen Prozenten speichern">Fahnen eintragen</button><button class="chip" id="fjre">Nachprüfen</button><button class="chip" id="fjclr">Leeren</button><button class="chip csvb" data-p="fjp" title="Ergebnis als CSV-Datei speichern (Excel, Numbers, Google Sheets)">CSV</button><button class="chip" id="fjok">Fertig</button></div>
  </div>
  <div class="panel" id="myvp" role="dialog" aria-label="Meine Ansicht · Auswahl">
   <h2>Meine Ansicht · Auswahl</h2>
@@ -2262,7 +2270,7 @@ window.CW_LS = { full: 0, freed: 0 };
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 232,
+  const VERSION = 233,
     VDATE = "17.12.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -12459,6 +12467,298 @@ window.CW_LS = { full: 0, freed: 0 };
   }
   $("#pgtbo").onclick = () => boRun();
   $("#pgtok").onclick = () => $("#pgtp").classList.remove("on");
+  // ===== Fahnen-Tagebuch (v233): Preisfahnen live nachprüfen =====
+  // „Fahnen eintragen“ speichert jede sichtbare Preisfahne mit Zeitpunkt, Kurs und den Prozenten, die sie gerade zeigt
+  // (neutral und, wenn vorhanden, mit Trend). Später prüft Chartwerk mit echten Kursen, ob die Marke im jeweiligen Zeitraum
+  // erreicht wurde. Anders als der Prognose-Test ist das ein echter Test: Die Kurse danach gab es beim Eintragen noch nicht.
+  // Nur Kerzen, die ganz im Zeitraum liegen, zählen. „Nicht erreicht“ erst, wenn der Zeitraum vorbei ist und die Kerzen
+  // mindestens 65 % davon abdecken – sonst bleibt der Eintrag offen (kürzeren Zeitrahmen öffnen).
+  // Eigenständig: liest nur data/drawings/goalProb, ändert nichts daran. Gespeichert nur auf diesem Gerät (chartwerk:fj).
+  const FJK = "chartwerk:fj",
+    fjLive = () => src === "binance" || src === "bfut" || src === "twelve";
+  let fj = [];
+  try {
+    const a = JSON.parse(localStorage.getItem(FJK) || "[]");
+    if (Array.isArray(a)) fj = a.filter((e) => e && e.s && e.B > 0 && e.S > 0 && Array.isArray(e.p0));
+  } catch (e) {}
+  const fjSave = () => {
+    try {
+      localStorage.setItem(FJK, JSON.stringify(fj));
+    } catch (e) {
+      toast("Fahnen-Tagebuch: Speichern nicht möglich");
+    }
+  };
+  const fjNum = (v) => v.toLocaleString("de-DE", { maximumSignificantDigits: v >= 1000 ? 7 : 5 });
+  function fjAdd() {
+    if (!fjLive() || data.length < 30) {
+      toast("Nur mit echten Kursen möglich (nicht bei „Simuliert“)");
+      return;
+    }
+    const G = drawings.filter((d) => d.k === "goal" && !d.hd && d.pts && d.pts[0] && d.pts[0].p > 0);
+    if (!G.length) {
+      toast("Keine sichtbare Preisfahne im Chart");
+      return;
+    }
+    const now = Date.now(),
+      S = data[data.length - 1].c,
+      tr = trendMu();
+    let k = 0,
+      dup = 0;
+    G.forEach((d) => {
+      const B = d.pts[0].p;
+      if (Math.abs(B / S - 1) < 0.0005) return;
+      if (fj.some((e) => e.s === sym.id && Math.abs(e.B / B - 1) < 0.001 && now - e.t0 < 864e5)) {
+        dup++;
+        return;
+      }
+      const r0 = goalProb(B),
+        r1 = tr ? goalProb(B, tr.mu) : null;
+      if (!r0) return;
+      fj.push({
+        id: now.toString(36) + k,
+        s: sym.id,
+        n: sym.name,
+        tf: tf.id,
+        t0: now,
+        S,
+        B,
+        tm: (d.o && d.o.tm) || gld.tm || "neu",
+        mu: tr ? tr.mu : null,
+        p0: r0.map((x) => Math.round(x[1] * 1e4) / 1e4),
+        p1: r1 ? r1.map((x) => Math.round(x[1] * 1e4) / 1e4) : null,
+        r: HZ.map(() => null),
+      });
+      k++;
+    });
+    if (fj.length > 600) fj = fj.slice(-600);
+    fjSave();
+    toast(k ? `${k} Fahne${k > 1 ? "n" : ""} eingetragen` + (dup ? ` · ${dup} schon heute drin` : "") : dup ? "Diese Fahnen sind heute schon eingetragen" : "Nichts eingetragen");
+    fjCheck();
+    fjShow();
+  }
+  // Ergebnis je Zeitraum: 1 = erreicht, 0 = nicht erreicht, null = offen
+  function fjCheck() {
+    if (!fjLive() || !data.length) return 0;
+    const m = ms(),
+      n = data.length,
+      lastEnd = data[n - 1].t + m,
+      now = Date.now();
+    let ch = 0;
+    fj.forEach((e) => {
+      if (e.s !== sym.id) return;
+      const up = e.B > e.S;
+      HZ.forEach(([, dd], k) => {
+        if (e.r[k] != null) return;
+        const end = e.t0 + dd * 864e5;
+        let cov = 0,
+          hit = false;
+        for (let i = 0; i < n; i++) {
+          const b = data[i];
+          if (b.t < e.t0) continue;
+          if (b.t + m > end) break;
+          if (b.t + m <= now) cov += m; // laufende Kerze: Treffer zählt, Abdeckung erst wenn fertig
+          if (up ? b.h >= e.B : b.l <= e.B) {
+            hit = true;
+            break;
+          }
+        }
+        if (hit) {
+          e.r[k] = 1;
+          ch++;
+        } else if (now > end && lastEnd >= end && cov >= 0.65 * (end - e.t0)) {
+          e.r[k] = 0;
+          ch++;
+        }
+      });
+    });
+    if (ch) fjSave();
+    return ch;
+  }
+  function fjShow() {
+    if (!$("#fjp").classList.contains("on")) return;
+    const sm = $("#fjs"),
+      el = $("#fjt"),
+      pc = (x) => (x == null ? "–" : Math.round(x * 100) + " %");
+    $("#fjh").textContent = "Fahnen-Tagebuch";
+    if (!fj.length) {
+      sm.innerHTML =
+        '<p>Noch keine Einträge. Setze eine oder mehrere Preisfahnen und tippe auf <b>„Fahnen eintragen“</b>. Chartwerk merkt sich dann, was die Fahne jetzt sagt, und prüft später mit echten Kursen nach.</p>';
+      el.innerHTML = "";
+      $("#fjn").innerHTML = "";
+      return;
+    }
+    // Kalibrierung über alle geprüften Zeiträume
+    const BIN = [0.1, 0.25, 0.5, 0.75, 0.9, 1.0001],
+      mk = () => BIN.map(() => ({ n: 0, p: 0, y: 0 })),
+      C0 = mk(),
+      C1 = mk(),
+      put = (C, pv, y) => {
+        const b = C[BIN.findIndex((x) => pv < x)];
+        b.n++;
+        b.p += pv;
+        b.y += y;
+      };
+    let N = 0,
+      P0 = 0,
+      Y = 0,
+      open = 0,
+      N1 = 0;
+    fj.forEach((e) =>
+      e.r.forEach((y, k) => {
+        if (y == null) {
+          open++;
+          return;
+        }
+        N++;
+        P0 += e.p0[k];
+        Y += y;
+        put(C0, e.p0[k], y);
+        if (e.p1) {
+          N1++;
+          put(C1, e.p1[k], y);
+        }
+      }),
+    );
+    const flags = fj.length,
+      MIN = 30;
+    let verdict;
+    if (N < MIN)
+      verdict = `<b>Noch zu wenige geprüfte Fälle</b> (${N} von mindestens ${MIN}) – noch keine Aussage möglich. Das braucht Geduld: Ein 1-Monats-Wert ist erst nach einem Monat geprüft.`;
+    else {
+      const pv = P0 / N,
+        yv = Y / N,
+        se = Math.sqrt(Math.max(pv * (1 - pv), 0.01) / N) * 2.5;
+      verdict =
+        yv - pv > se
+          ? '<b class="dn">Fahnen sind zu vorsichtig</b> – Marken werden deutlich öfter erreicht als vorhergesagt.'
+          : pv - yv > se
+            ? '<b class="up">Fahnen sind zu optimistisch</b> – Marken werden deutlich seltener erreicht als vorhergesagt.'
+            : '<b class="up">Passt</b> – kein Unterschied, der größer ist als der Zufall.';
+    }
+    sm.innerHTML =
+      `<p>${flags} Fahne${flags > 1 ? "n" : ""} eingetragen · ${N} Zeiträume geprüft · ${open} noch offen.<br>` +
+      (N ? `Vorhergesagt Ø <b>${pc(P0 / N)}</b>, eingetreten <b>${pc(Y / N)}</b>.<br>` : "") +
+      verdict +
+      "</p>";
+    const cls = (pv, yv, nn) => {
+      if (nn < 10) return "";
+      const se = Math.sqrt(Math.max(pv * (1 - pv), 0.01) / nn) * 2.5;
+      return yv - pv > se ? "dn" : pv - yv > se ? "up" : "";
+    };
+    let h = "";
+    if (N) {
+      h += `<p style="margin-top:6px"><b>Kalibrierung</b>: Wenn die Fahne X % sagte – wie oft wurde die Marke erreicht?</p><table class="cmpt"><tr><th>Vorhersage</th><th>Fälle</th><th>Ø vorhergesagt</th><th>eingetreten</th>${N1 ? "<th>mit Trend: Fälle</th><th>Ø vorhergesagt</th><th>eingetreten</th>" : ""}</tr>`;
+      BIN.forEach((x, k) => {
+        const a = C0[k],
+          b = C1[k];
+        if (!a.n && !b.n) return;
+        const lo = k ? BIN[k - 1] : 0;
+        h +=
+          `<tr><td>${Math.round(lo * 100)}–${Math.round(Math.min(1, x) * 100)} %</td><td>${a.n}</td><td>${a.n ? pc(a.p / a.n) : "–"}</td><td class="${cls(a.p / a.n, a.y / a.n, a.n)}"><b>${a.n ? pc(a.y / a.n) : "–"}</b></td>` +
+          (N1 ? `<td>${b.n}</td><td>${b.n ? pc(b.p / b.n) : "–"}</td><td class="${cls(b.p / b.n, b.y / b.n, b.n)}"><b>${b.n ? pc(b.y / b.n) : "–"}</b></td>` : "") +
+          "</tr>";
+      });
+      h += "</table>";
+    }
+    // Einträge, neueste zuerst
+    const dt = (t) => new Date(t).toLocaleString("de-DE", { day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit" }),
+      now = Date.now();
+    h += `<p style="margin-top:10px"><b>Einträge</b> (Prozent beim Eintragen · ✓ erreicht · ✗ nicht erreicht · … läuft noch · ? offen)</p><table class="cmpt"><tr><th>Eingetragen</th><th>Markt</th><th>Ziel</th>${HZ.map(([l]) => `<th>${l}</th>`).join("")}</tr>`;
+    fj.slice()
+      .reverse()
+      .slice(0, 80)
+      .forEach((e) => {
+        const ch = (e.B / e.S - 1) * 100;
+        h +=
+          `<tr><td>${dt(e.t0)}</td><td>${e.n}</td><td>${fjNum(e.B)} <small>(${ch >= 0 ? "+" : "−"}${Math.abs(ch).toLocaleString("de-DE", { maximumFractionDigits: 1 })} %)</small></td>` +
+          HZ.map(([, dd], k) => {
+            const y = e.r[k],
+              mark = y === 1 ? ' <b class="up">✓</b>' : y === 0 ? ' <b class="dn">✗</b>' : now < e.t0 + dd * 864e5 ? " …" : " ?";
+            return `<td>${pfmt(e.p0[k])}${mark}</td>`;
+          }).join("") +
+          "</tr>";
+      });
+    h += "</table>";
+    el.innerHTML = h;
+    const other = [...new Set(fj.filter((e) => e.s !== sym.id && e.r.some((y) => y == null)).map((e) => e.n))];
+    $("#fjn").innerHTML =
+      (fjLive() ? "" : "<b>Gerade simulierte Kurse – es wird nichts nachgeprüft.</b> ") +
+      "Nachgeprüft wird beim Öffnen des Markts mit den geladenen Kerzen. Nur Kerzen ganz im Zeitraum zählen; „?“ heißt: Zeitraum vorbei, aber der Zeitrahmen ist zu grob – einen kürzeren öffnen (z. B. 1 Std für 4h, 4 Std für 3T). " +
+      (other.length ? "Offene Einträge auch bei: " + other.join(", ") + ". " : "") +
+      "Die 7 Zeiträume einer Fahne hängen zusammen, deshalb ist die Färbung nur ein grober Hinweis (rot = öfter erreicht als vorhergesagt, grün = seltener, erst ab 10 Fällen). Gespeichert nur auf diesem Gerät. Nur Rückblick – keine Anlageberatung.";
+  }
+  $("#fjb").onclick = () => {
+    if (openPanel("#fjp")) {
+      fjCheck();
+      fjShow();
+    }
+  };
+  $("#fjadd").onclick = () => fjAdd();
+  $("#fjre").onclick = () => {
+    const c = fjCheck();
+    fjShow();
+    toast(fjLive() ? (c ? c + " Ergebnis" + (c > 1 ? "se" : "") + " nachgetragen" : "Nichts Neues zu prüfen") : "Simulierte Kurse – nichts geprüft");
+  };
+  $("#fjclr").onclick = () => {
+    if (!fj.length || !confirm(`Alle ${fj.length} Einträge im Fahnen-Tagebuch löschen? Das lässt sich nicht rückgängig machen.`)) return;
+    fj = [];
+    fjSave();
+    fjShow();
+  };
+  $("#fjok").onclick = () => $("#fjp").classList.remove("on");
+  // ===== Daten-Check (v233): Warnung bei veralteten oder simulierten Kursen =====
+  // Live: Die letzte Kerze ist die laufende – ist ihr Beginn älter als eine Kerzenlänge plus Spielraum, hängt die Quelle.
+  // Spielraum: Binance 10 Min., Binance Futures / Twelve Data 15 Min. Abfrage + 20 Min. Bei Gold, Silber, Öl, Devisen
+  // am Wochenende (Markt zu) keine Warnung. Erst warnen, wenn es zwei Prüfungen hintereinander (30 s Abstand) so ist.
+  let stwOn = true,
+    stwBad = 0;
+  try {
+    stwOn = localStorage.getItem("chartwerk:stw") !== "0";
+  } catch (e) {}
+  const stwEl = document.createElement("div");
+  stwEl.id = "stw";
+  stwEl.setAttribute("role", "status");
+  stwEl.style.cssText =
+    "position:absolute;top:6px;left:50%;transform:translateX(-50%);z-index:6;display:none;max-width:92%;padding:5px 12px;border-radius:8px;background:#b42318;color:#fff;font-size:13px;font-weight:600;line-height:1.35;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.4);pointer-events:none";
+  $("#stage").appendChild(stwEl);
+  const ago = (x) => {
+    const mn = Math.round(x / 6e4);
+    return mn < 90 ? mn + " Min." : mn < 48 * 60 ? Math.round(mn / 60) + " Std." : Math.round(mn / 1440) + " Tagen";
+  };
+  function stwCheck() {
+    let msg = "";
+    if (stwOn && net !== null && src !== "wait") {
+      if (src === "sim") msg = "⚠ Simulierte Kurse – keine echten Marktdaten";
+      else if (data.length && document.visibilityState === "visible") {
+        const m = ms(),
+          age = Date.now() - data[data.length - 1].t,
+          tol = Math.max(src === "binance" ? 10 * 6e4 : 35 * 6e4, tf.id === "1M" ? 2 * 864e5 : 0, sym.m ? (tf.h >= 24 ? 3 * 864e5 : 3 * 36e5) : 0),
+          closed = (src === "twelve" || src === "bfut") && sym.m && !mktOpen();
+        if (!closed && age > m + tol) msg = "⚠ Kurse veraltet – seit etwa " + ago(age - m) + " keine neue Kerze";
+      }
+    }
+    stwBad = msg ? stwBad + 1 : 0;
+    const show = msg && (src === "sim" || stwBad >= 2);
+    stwEl.textContent = show ? msg : "";
+    stwEl.style.display = show ? "block" : "none";
+  }
+  const stwBtn = () => $("#stwb").setAttribute("aria-pressed", stwOn);
+  $("#stwb").onclick = () => {
+    stwOn = !stwOn;
+    try {
+      localStorage.setItem("chartwerk:stw", stwOn ? "1" : "0");
+    } catch (e) {}
+    stwBtn();
+    stwBad = stwOn ? 1 : 0;
+    stwCheck();
+    toast(stwOn ? "Daten-Check an" : "Daten-Check aus");
+  };
+  stwBtn();
+  setInterval(() => {
+    stwCheck();
+    if (fj.length && fjCheck()) fjShow();
+  }, 30000);
+  setTimeout(stwCheck, 8000);
   // ===== v92 Nachfrage: ETF-Flüsse (SoSoValue, eigener Schlüssel) und Coinbase-Aufschlag mit Vorlauf-Test. Nur Anzeige. =====
   (function () {
     const D = 864e5,
@@ -14867,7 +15167,7 @@ window.CW_LS = { full: 0, freed: 0 };
     draw();
   }
   function openPanel(id) {
-    ["#fibp", "#glp", "#panel", "#bkp", "#zzp", "#chp", "#colp", "#fnp", "#obp", "#drp", "#wlp", "#layp", "#emp", "#cmpp", "#kxp", "#pgtp", "#nfp"].forEach((p) => {
+    ["#fibp", "#glp", "#panel", "#bkp", "#zzp", "#chp", "#colp", "#fnp", "#obp", "#drp", "#wlp", "#layp", "#emp", "#cmpp", "#kxp", "#pgtp", "#nfp", "#fjp"].forEach((p) => {
       if (p !== id) $(p).classList.remove("on");
     });
     return $(id).classList.toggle("on");
@@ -16198,7 +16498,7 @@ window.CW_LS = { full: 0, freed: 0 };
   (function moreMenu() {
     // v109 aufgeräumt: vorne bleiben ★ Fib, MACD-Kauf, MA 200 T, Zickzack, Liquidationen, Zyklus, Kerzen, Kerzen-Regel, Trend, Zonen,
     // Regel-Zonen, Tage H/T, Nachfrage, Szenarien, Hoch/Tief-Wetten, Spot, Gaps – alles andere unter „Weitere“ (nichts gelöscht)
-    const MV = ["oc0", "oc1", "oc2", "ma", "ma1b", "emb", "ems", "pgb", "pgtb", "rsib", "mcb", "mcf", "msb", "msf", "msx", "dvb", "dvs", "pib", "hrb", "mwb", "kxb", "fxb", "spc", "amb", "cmpb", "spm", "sps", "spq", "spz", "spsl", "spx", "spnb", "spf"],
+    const MV = ["oc0", "oc1", "oc2", "ma", "ma1b", "emb", "ems", "pgb", "pgtb", "fjb", "stwb", "rsib", "mcb", "mcf", "msb", "msf", "msx", "dvb", "dvs", "pib", "hrb", "mwb", "kxb", "fxb", "spc", "amb", "cmpb", "spm", "sps", "spq", "spz", "spsl", "spx", "spnb", "spf"],
       bar = $(".bar"),
       btn = $("#moreb");
     MV.forEach((id) => {
