@@ -3,6 +3,18 @@
 Kerzencharts für Bitcoin, Ethereum, Solana, Gold und Silber mit Zeichenwerkzeugen,
 Echtzeitkursen und Abgleich zwischen Geräten. Installierbar als App (PWA).
 
+## v234 – ECHO wieder eingebaut (Prognose aus dem ähnlichsten Abschnitt)
+
+Knopf „ECHO“ (unter „Weitere“) mit Einstellungs-Knopf daneben – nachgebaut nach der Idee des TradingView-Indikators LuxAlgo „ECHO“, selbst geschrieben.
+Die letzten Kerzen (Prognosefenster) werden mit allen gleich langen Abschnitten davor verglichen (Auswertungsfenster = Anzahl der Verschiebungen).
+Der Abschnitt mit der höchsten Korrelation (Modus „Ähnlichkeit“) bzw. der niedrigsten („Gegenteil“) wird gewählt; die Kursänderungen, die danach kamen,
+werden als gepunktete Linie nach rechts fortgeschrieben. Aufbau: Kumulativ (letzter Kurs + Änderungen), Mittelwert (Ø der letzten Kerzen + Änderung),
+Lineare Regression (Trendlinie der letzten Kerzen + Änderung). Quelle wählbar (Schluss, Eröffnung, Hoch, Tief, Mittelwerte). Stil: Farbe, Linienart, Stärke,
+dazu drei Flächen: Referenz (orange), ähnlichster Abschnitt (grün), Suchfenster (grau). Am Ende der Linie steht die Korrelation r. Standard: 55 / 34, Ähnlichkeit, Kumulativ, Schlusskurs.
+Nur Anzeige.
+
+Knopf „Test“ im ECHO-Fenster: Rückblick-Test für den gewählten Markt und Zeitrahmen. Alle ¼ Prognosefenster wird ECHO nur mit den Kerzen bis dahin gerechnet und nach ¼, ½ und ganzem Prognosefenster mit dem echten Schlusskurs verglichen – für alle 6 Fassungen (Ähnlichkeit/Gegenteil × Kumulativ/Mittelwert/Lineare Regression). Spalten: Treffer der Richtung, Zufall (erwartete Quote ohne Zusammenhang), t-Wert (Überlappung berücksichtigt), beide Hälften, Fehler gegenüber „Kurs bleibt gleich“, Ø Kursänderung nach ↑- bzw. ↓-Prognose. Beleg = t ab 2 und beide Hälften über Zufall. Gegenprobe mit simulierten Kursen: kein Beleg (wie es sein muss).
+
 ## v232 – Sweep-Test wieder entfernt
 
 Ergebnis (20.12.2026, 55 Märkte): Tag – alle Varianten im Mittel rund −1,7 % je Trade; Hauptregel t 1,66 gegen Zufall, nur Docht 2,43, Ziel 2 R 3,08 nur durch die Wochenmittelung (je Trade unter dem Zufall, keine Hälfte ≥ 2,5, eine von vier Varianten). Woche – alle Varianten |t| < 1,5 gegen Zufall, Kauf nach jedem Bruch schlechter als Zufall (−2,75). Die Rückeroberung ist etwas besser als ein beliebiger Bruch, schlägt aber den Zufall nicht. Kein Beleg, Knöpfe und Code entfernt (im Git-Verlauf, v231).
