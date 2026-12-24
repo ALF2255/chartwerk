@@ -3,6 +3,10 @@
 Kerzencharts für Bitcoin, Ethereum, Solana, Gold und Silber mit Zeichenwerkzeugen,
 Echtzeitkursen und Abgleich zwischen Geräten. Installierbar als App (PWA).
 
+## v236 – Verkaufszonen (Bitcoin)
+
+Schalter „Verkaufszonen“ (Standard: aus, nur Bitcoin): Plan vom 24.12.2026 für das nächste Hoch. Zone 1 = altes Rekordhoch (120.000–126.200), Zone 2 = kurz vor dem erwarteten Hoch (135.000–145.000), gestrichelte Linie = Ziel 150.000, senkrecht das erwartete Zeitfenster (29.08.–05.11.2029). Die Legende zeigt den Abstand zur nächsten Zone, auch wenn die Zonen außerhalb des Bildes liegen. Feste Werte (`vpCfg`), Euro-Anzeige wird umgerechnet. Nur Orientierung, kein Verkaufssignal; Grundsatz ist halten.
+
 ## v235 – Treffer-Spanne (80-%-Bereich für den Schlusskurs)
 
 Schalter „Treffer-Spanne“ (Standard: aus), alle Märkte und Zeitrahmen. Zeigt, in welchem Bereich die laufende Kerze mit rund 80 % Trefferquote schließt. Die Spanne steht fest, sobald die Kerze beginnt; orange Punkte = Schluss lag außerhalb. Die Legende zeigt die gemessene Trefferquote für den gewählten Markt und Zeitrahmen (nur fertige Kerzen). Sagt, wie weit der Kurs üblicherweise läuft, nicht die Richtung – kein Kauf- oder Verkaufssignal.

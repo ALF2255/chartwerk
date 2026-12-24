@@ -1918,7 +1918,7 @@ canvas {
   <button class="chip ic" id="rpb" aria-pressed="false" title="Realized Price (Durchschnitts-Einstand aller Bitcoin, On-Chain, Coin Metrics) und seine Bänder −20 / −30 / −40 %. Historisch lagen die Bärenmarkt-Tiefs grob zwischen −20 und −40 %. Nur Bitcoin.">RP-Bänder</button>
   <button class="chip ic" id="ocb" aria-pressed="false" title="On-Chain-Linien von bitcoin-data.com (kostenlos, letzte 4 Jahre, täglich): LTH Realized Price (Einstand Langfrist-Halter), True Market Mean (Einstand aktiver Anleger), Delta Price (tiefer historischer Boden). Nur Bitcoin.">On-Chain</button><button class="chip ic" id="oc0" aria-pressed="true" title="LTH Realized Price ein/aus">LTH</button><button class="chip ic" id="oc1" aria-pressed="true" title="True Market Mean ein/aus">TMM</button><button class="chip ic" id="oc2" aria-pressed="true" title="Delta Price ein/aus">Delta</button>
   <button class="chip ic" id="bcb" aria-pressed="false" title="Boden-Check: drei Boden-Szenarien aus Realized Price, LTH-Einstand, Delta Price und Kauf-Stufe 1 – zeigt, welches gerade gilt. Nur Bitcoin. Orientierung, keine Empfehlung.">Boden-Check</button>
-  <button class="chip ic" id="tsb" aria-pressed="false" title="Treffer-Spanne: In diesem Bereich schließt die laufende Kerze mit rund 80 % Trefferquote. Berechnet nur aus den Kerzen davor und steht fest, sobald die Kerze beginnt. Orange Punkte = Schluss lag außerhalb. Sagt, WIE WEIT der Kurs üblicherweise läuft, nicht ob er steigt oder fällt – kein Kauf- oder Verkaufssignal.">Treffer-Spanne</button><button class="chip ic" id="w2b" aria-pressed="false" title="200-Wochen-Linie (Durchschnitt der letzten 200 Wochenschlüsse) mit Bändern −10 / −20 %: langfristiger Einstand aller Käufer. Alle Märkte.">200W</button><button class="chip ic" id="vwb" aria-pressed="false" title="Verankerter VWAP ab dem tiefsten Wochentief der letzten 4 Jahre: volumengewichteter Durchschnittspreis der Käufer seit dem Start der Rally. Volumen von PAXG (Binance) als Ersatz, da Spot-Gold keins hat. Nur Gold.">VWAP</button><button class="chip ic" id="cob" aria-pressed="false" title="COT der US-Aufsicht CFTC (wöchentlich, kostenlos): Netto-Position der Spekulanten (Managed Money) in % des offenen Interesses, als Balken unten im Chart. COT-Index = Lage in der 3-Jahres-Spanne (unter 10 % = extrem pessimistisch, oft nahe Böden). Nur Gold.">COT</button>
+  <button class="chip ic" id="tsb" aria-pressed="false" title="Treffer-Spanne: In diesem Bereich schließt die laufende Kerze mit rund 80 % Trefferquote. Berechnet nur aus den Kerzen davor und steht fest, sobald die Kerze beginnt. Orange Punkte = Schluss lag außerhalb. Sagt, WIE WEIT der Kurs üblicherweise läuft, nicht ob er steigt oder fällt – kein Kauf- oder Verkaufssignal.">Treffer-Spanne</button><button class="chip ic" id="vpb" aria-pressed="false" title="Verkaufszonen (nur Bitcoin): dein Plan für das nächste Hoch. Zone 1 am alten Rekordhoch (120.000–126.200), Zone 2 kurz vor deinem Ziel (135.000–145.000), Linie = dein erwartetes Hoch 150.000. Senkrecht: erwartetes Zeitfenster Ende August bis Anfang November 2029. Nur Orientierung, kein Verkaufssignal – Grundsatz ist halten.">Verkaufszonen</button><button class="chip ic" id="w2b" aria-pressed="false" title="200-Wochen-Linie (Durchschnitt der letzten 200 Wochenschlüsse) mit Bändern −10 / −20 %: langfristiger Einstand aller Käufer. Alle Märkte.">200W</button><button class="chip ic" id="vwb" aria-pressed="false" title="Verankerter VWAP ab dem tiefsten Wochentief der letzten 4 Jahre: volumengewichteter Durchschnittspreis der Käufer seit dem Start der Rally. Volumen von PAXG (Binance) als Ersatz, da Spot-Gold keins hat. Nur Gold.">VWAP</button><button class="chip ic" id="cob" aria-pressed="false" title="COT der US-Aufsicht CFTC (wöchentlich, kostenlos): Netto-Position der Spekulanten (Managed Money) in % des offenen Interesses, als Balken unten im Chart. COT-Index = Lage in der 3-Jahres-Spanne (unter 10 % = extrem pessimistisch, oft nahe Böden). Nur Gold.">COT</button>
   <button class="chip ic" id="bgb" aria-pressed="true" title="Farbige Hintergründe von Regel-Zonen (investiert) und Kerzen-Regel (drinnen/draußen) ein- und ausblenden">Hintergrund</button>
   <button class="chip ic" id="trb" aria-pressed="true">Trend</button>
   <button class="chip ic" id="znb" aria-pressed="true">Zonen</button>
@@ -2294,7 +2294,7 @@ window.CW_LS = { full: 0, freed: 0 };
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 235,
+  const VERSION = 236,
     VDATE = "22.12.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -3371,6 +3371,10 @@ window.CW_LS = { full: 0, freed: 0 };
   let showTS = false; // v235: Treffer-Spanne (80-%-Bereich für den Schluss der laufenden Kerze)
   try {
     showTS = localStorage.getItem("chartwerk:ts") === "1";
+  } catch (e) {}
+  let showVP = false; // v236: Verkaufszonen (Plan des Nutzers für das nächste BTC-Hoch)
+  try {
+    showVP = localStorage.getItem("chartwerk:vp") === "1";
   } catch (e) {}
   let showW2 = false, // v139: 200-Wochen-Linie, verankerter VWAP (Gold), COT (Gold)
     showVW = false,
@@ -5776,6 +5780,7 @@ window.CW_LS = { full: 0, freed: 0 };
     if (showKS && data.length > 3) ksDraw(w, i0, i1, bot);
     if (showOC && sym.id === "BTC" && data.length > 3) ocDraw(w, i0, i1, bot);
     if (showTS && data.length > 3) tsDraw(w, i0, i1, bot);
+    if (showVP && sym.id === "BTC" && data.length > 3) vpDraw(w, bot);
     if (showW2 && data.length > 3) w2Draw(w, i0, i1, bot);
     if (showGS && data.length > 3) gsLineDraw(w, i0, i1, bot); // v198: Langfrist-Trendlinie zum Gesamt-Indikator
     if (showSL && data.length > 3) slFan(w, bot); // v202: Grafik „Ähnliche Lage“
@@ -6275,7 +6280,8 @@ window.CW_LS = { full: 0, freed: 0 };
           spShort(i) +
           fmShort(i) +
           fmBil() +
-          tsText(i, true)
+          tsText(i, true) +
+          vpText()
         : legendFull(i));
     const h = $("#legend").offsetHeight;
     if (h !== lgH) {
@@ -6370,7 +6376,8 @@ window.CW_LS = { full: 0, freed: 0 };
       spText(i) +
       fmShort(i) +
       fmBil() +
-      tsText(i, false)
+      tsText(i, false) +
+      vpText()
     );
   }
 
@@ -6633,6 +6640,8 @@ window.CW_LS = { full: 0, freed: 0 };
     $("#slb").setAttribute("aria-pressed", showSL);
     $("#bcb").style.display = sym.id === "BTC" || sym.id === "XAU" ? "" : "none";
     $("#tsb").setAttribute("aria-pressed", showTS);
+    $("#vpb").setAttribute("aria-pressed", showVP);
+    $("#vpb").style.display = sym.id === "BTC" ? "" : "none";
     $("#w2b").setAttribute("aria-pressed", showW2);
     $("#vwb").setAttribute("aria-pressed", showVW);
     $("#vwb").style.display = sym.id === "XAU" ? "" : "none";
@@ -10113,7 +10122,7 @@ window.CW_LS = { full: 0, freed: 0 };
   $("#pmacd").onclick = () => pstSet("macd");
   $("#pnk").onclick = () => pstSet("nk");
   // v168: „Meine Ansicht“ – nur Wochenchart, ★ Fib-Käufe, Kauf-Stufen, Boden-Check; zweiter Tipp stellt die vorherige Ansicht wieder her
-  const MYV_IDS = ["ma", "ma1b", "ma2b", "emb", "zzb", "lqb", "cyb", "pib", "ecb", "hrb", "krb", "ksb", "rpb", "ocb", "bcb", "tsb", "w2b", "vwb", "cob", "trb", "znb", "rzb", "swb", "pgb", "scb", "mwb", "htb", "gpb", "rsib", "mcb", "msb", "dvb", "spb", "fmb", "wtb", "flb", "fwb", "gsb", "gbb", "slb", "fmrb", "fmfb"],
+  const MYV_IDS = ["ma", "ma1b", "ma2b", "emb", "zzb", "lqb", "cyb", "pib", "ecb", "hrb", "krb", "ksb", "rpb", "ocb", "bcb", "tsb", "vpb", "w2b", "vwb", "cob", "trb", "znb", "rzb", "swb", "pgb", "scb", "mwb", "htb", "gpb", "rsib", "mcb", "msb", "dvb", "spb", "fmb", "wtb", "flb", "fwb", "gsb", "gbb", "slb", "fmrb", "fmfb"],
     // v199: Standard = die Ansicht vom 16.12.2026 (Zickzack, Kauf-Stufen, 200W, Wellen, Fib-Lage, Fib + Wellen,
     // Gesamt-Indikator, ★ Fib-Käufe mit Fib-Bilanz); eigene Auswahl über „Ansicht merken“ (chartwerk:myvset)
     MYV_DEF = ["zzb", "ksb", "w2b", "wtb", "flb", "fwb", "gsb", "fmb", "fmrb"],
@@ -20162,6 +20171,62 @@ window.CW_LS = { full: 0, freed: 0 };
     }
     ctx.restore();
   }
+  // v236: Verkaufszonen – Plan vom 24.12.2026 (nur BTC, Werte in USD): Zone 1 = altes Rekordhoch, Zone 2 = kurz vor dem vom
+  // Nutzer erwarteten Hoch von 150.000. Zeitfenster aus den Abständen der letzten Zyklen. Fest gesetzt, kein Signal: Grundsatz
+  // ist halten; feste Teilverkäufe oben kosteten in den Tests Ertrag (v91).
+  function vpCfg() {
+    const f = bdFx(Date.now());
+    return { Z: [[120000 * f, 126200 * f], [135000 * f, 145000 * f]], ziel: 150000 * f, t0: Date.UTC(2029, 7, 29), t1: Date.UTC(2029, 10, 5) };
+  }
+  function vpText() {
+    if (!showVP || sym.id !== "BTC" || !data.length) return "";
+    const V = vpCfg(),
+      c = data[data.length - 1].c,
+      k = V.Z.findIndex((z) => c <= z[1]),
+      st = k < 0 ? "Kurs über Zone 2" : c >= V.Z[k][0] ? `<b style="color:#ff6fa5">Kurs in Zone ${k + 1}</b>` : `bis Zone ${k + 1} noch +${Math.round((V.Z[k][0] / c - 1) * 100)} %`;
+    return `<span><b style="color:#ff6fa5">Verkaufszonen</b> ${V.Z.map((z) => fmt(z[0]) + "–" + fmt(z[1])).join(" · ")} · ${st} · sonst halten</span>`;
+  }
+  function vpDraw(w, bot) {
+    const V = vpCfg(),
+      n = data.length;
+    ctx.save();
+    // Zeitfenster: über das Ende der Daten hinaus mit der Kerzenlänge fortgeschrieben
+    const X = (t) => x(n - 1 + (t - data[n - 1].t) / ms()),
+      xa = Math.max(0, X(V.t0)),
+      xb = Math.min(w, X(V.t1));
+    if (xb > xa) {
+      ctx.fillStyle = "rgba(255,111,165,.08)";
+      ctx.fillRect(xa, TOP, xb - xa, bot - TOP);
+      ctx.font = "600 10px system-ui";
+      ctx.textAlign = "right";
+      ctx.fillStyle = "#ff6fa5";
+      ctx.fillText("Hoch erwartet: Ende Aug.–Anf. Nov. 2029", Math.max(xb, 230), bot - 8);
+    }
+    V.Z.forEach((z, k) => {
+      const ya = Math.max(TOP, y(z[1])),
+        yb = Math.min(bot, y(z[0]));
+      if (yb <= ya) return;
+      ctx.fillStyle = "rgba(255,111,165,.14)";
+      ctx.fillRect(0, ya, w, yb - ya);
+      ctx.strokeStyle = "rgba(255,111,165,.7)";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(-1, ya, w + 2, yb - ya);
+      tagR(w, z[0], `Verkaufszone ${k + 1} · ${fmt(z[0])}–${fmt(z[1])}`, "#ff6fa5", bot, true);
+    });
+    const yz = y(V.ziel);
+    if (yz > TOP && yz < bot) {
+      ctx.strokeStyle = "#ff6fa5";
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([7, 5]);
+      ctx.beginPath();
+      ctx.moveTo(0, yz);
+      ctx.lineTo(w, yz);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      tagR(w, V.ziel, `Dein Ziel · ${fmt(V.ziel)}`, "#ff6fa5", bot, true);
+    }
+    ctx.restore();
+  }
   function w2Draw(w, i0, i1, bot) {
     const S = w2Ser();
     ctx.save();
@@ -21232,6 +21297,7 @@ window.CW_LS = { full: 0, freed: 0 };
   };
   [
     ["#tsb", "ts", () => (showTS = !showTS)],
+    ["#vpb", "vp", () => (showVP = !showVP)],
     ["#w2b", "w2", () => (showW2 = !showW2)],
     ["#vwb", "vw", () => (showVW = !showVW)],
     ["#cob", "co", () => (showCO = !showCO)],
