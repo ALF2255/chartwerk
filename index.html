@@ -1918,7 +1918,7 @@ canvas {
   <button class="chip ic" id="rpb" aria-pressed="false" title="Realized Price (Durchschnitts-Einstand aller Bitcoin, On-Chain, Coin Metrics) und seine Bänder −20 / −30 / −40 %. Historisch lagen die Bärenmarkt-Tiefs grob zwischen −20 und −40 %. Nur Bitcoin.">RP-Bänder</button>
   <button class="chip ic" id="ocb" aria-pressed="false" title="On-Chain-Linien von bitcoin-data.com (kostenlos, letzte 4 Jahre, täglich): LTH Realized Price (Einstand Langfrist-Halter), True Market Mean (Einstand aktiver Anleger), Delta Price (tiefer historischer Boden). Nur Bitcoin.">On-Chain</button><button class="chip ic" id="oc0" aria-pressed="true" title="LTH Realized Price ein/aus">LTH</button><button class="chip ic" id="oc1" aria-pressed="true" title="True Market Mean ein/aus">TMM</button><button class="chip ic" id="oc2" aria-pressed="true" title="Delta Price ein/aus">Delta</button>
   <button class="chip ic" id="bcb" aria-pressed="false" title="Boden-Check: drei Boden-Szenarien aus Realized Price, LTH-Einstand, Delta Price und Kauf-Stufe 1 – zeigt, welches gerade gilt. Nur Bitcoin. Orientierung, keine Empfehlung.">Boden-Check</button>
-  <button class="chip ic" id="w2b" aria-pressed="false" title="200-Wochen-Linie (Durchschnitt der letzten 200 Wochenschlüsse) mit Bändern −10 / −20 %: langfristiger Einstand aller Käufer. Alle Märkte.">200W</button><button class="chip ic" id="vwb" aria-pressed="false" title="Verankerter VWAP ab dem tiefsten Wochentief der letzten 4 Jahre: volumengewichteter Durchschnittspreis der Käufer seit dem Start der Rally. Volumen von PAXG (Binance) als Ersatz, da Spot-Gold keins hat. Nur Gold.">VWAP</button><button class="chip ic" id="cob" aria-pressed="false" title="COT der US-Aufsicht CFTC (wöchentlich, kostenlos): Netto-Position der Spekulanten (Managed Money) in % des offenen Interesses, als Balken unten im Chart. COT-Index = Lage in der 3-Jahres-Spanne (unter 10 % = extrem pessimistisch, oft nahe Böden). Nur Gold.">COT</button>
+  <button class="chip ic" id="tsb" aria-pressed="false" title="Treffer-Spanne: In diesem Bereich schließt die laufende Kerze mit rund 80 % Trefferquote. Berechnet nur aus den Kerzen davor und steht fest, sobald die Kerze beginnt. Orange Punkte = Schluss lag außerhalb. Sagt, WIE WEIT der Kurs üblicherweise läuft, nicht ob er steigt oder fällt – kein Kauf- oder Verkaufssignal.">Treffer-Spanne</button><button class="chip ic" id="w2b" aria-pressed="false" title="200-Wochen-Linie (Durchschnitt der letzten 200 Wochenschlüsse) mit Bändern −10 / −20 %: langfristiger Einstand aller Käufer. Alle Märkte.">200W</button><button class="chip ic" id="vwb" aria-pressed="false" title="Verankerter VWAP ab dem tiefsten Wochentief der letzten 4 Jahre: volumengewichteter Durchschnittspreis der Käufer seit dem Start der Rally. Volumen von PAXG (Binance) als Ersatz, da Spot-Gold keins hat. Nur Gold.">VWAP</button><button class="chip ic" id="cob" aria-pressed="false" title="COT der US-Aufsicht CFTC (wöchentlich, kostenlos): Netto-Position der Spekulanten (Managed Money) in % des offenen Interesses, als Balken unten im Chart. COT-Index = Lage in der 3-Jahres-Spanne (unter 10 % = extrem pessimistisch, oft nahe Böden). Nur Gold.">COT</button>
   <button class="chip ic" id="bgb" aria-pressed="true" title="Farbige Hintergründe von Regel-Zonen (investiert) und Kerzen-Regel (drinnen/draußen) ein- und ausblenden">Hintergrund</button>
   <button class="chip ic" id="trb" aria-pressed="true">Trend</button>
   <button class="chip ic" id="znb" aria-pressed="true">Zonen</button>
@@ -2294,7 +2294,7 @@ window.CW_LS = { full: 0, freed: 0 };
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 234,
+  const VERSION = 235,
     VDATE = "22.12.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -3367,6 +3367,10 @@ window.CW_LS = { full: 0, freed: 0 };
   let showKS = false; // v117: Kauf-Stufen für neues Kapital (Staffel + Rest bei grüner Glatt-Kerze)
   try {
     showKS = localStorage.getItem("chartwerk:ks") === "1";
+  } catch (e) {}
+  let showTS = false; // v235: Treffer-Spanne (80-%-Bereich für den Schluss der laufenden Kerze)
+  try {
+    showTS = localStorage.getItem("chartwerk:ts") === "1";
   } catch (e) {}
   let showW2 = false, // v139: 200-Wochen-Linie, verankerter VWAP (Gold), COT (Gold)
     showVW = false,
@@ -5771,6 +5775,7 @@ window.CW_LS = { full: 0, freed: 0 };
     ksLbl = [];
     if (showKS && data.length > 3) ksDraw(w, i0, i1, bot);
     if (showOC && sym.id === "BTC" && data.length > 3) ocDraw(w, i0, i1, bot);
+    if (showTS && data.length > 3) tsDraw(w, i0, i1, bot);
     if (showW2 && data.length > 3) w2Draw(w, i0, i1, bot);
     if (showGS && data.length > 3) gsLineDraw(w, i0, i1, bot); // v198: Langfrist-Trendlinie zum Gesamt-Indikator
     if (showSL && data.length > 3) slFan(w, bot); // v202: Grafik „Ähnliche Lage“
@@ -6269,7 +6274,8 @@ window.CW_LS = { full: 0, freed: 0 };
           dvShort(i) +
           spShort(i) +
           fmShort(i) +
-          fmBil()
+          fmBil() +
+          tsText(i, true)
         : legendFull(i));
     const h = $("#legend").offsetHeight;
     if (h !== lgH) {
@@ -6363,7 +6369,8 @@ window.CW_LS = { full: 0, freed: 0 };
       wtText(i) +
       spText(i) +
       fmShort(i) +
-      fmBil()
+      fmBil() +
+      tsText(i, false)
     );
   }
 
@@ -6625,6 +6632,7 @@ window.CW_LS = { full: 0, freed: 0 };
     $("#gbb").setAttribute("aria-pressed", showGB);
     $("#slb").setAttribute("aria-pressed", showSL);
     $("#bcb").style.display = sym.id === "BTC" || sym.id === "XAU" ? "" : "none";
+    $("#tsb").setAttribute("aria-pressed", showTS);
     $("#w2b").setAttribute("aria-pressed", showW2);
     $("#vwb").setAttribute("aria-pressed", showVW);
     $("#vwb").style.display = sym.id === "XAU" ? "" : "none";
@@ -10105,7 +10113,7 @@ window.CW_LS = { full: 0, freed: 0 };
   $("#pmacd").onclick = () => pstSet("macd");
   $("#pnk").onclick = () => pstSet("nk");
   // v168: „Meine Ansicht“ – nur Wochenchart, ★ Fib-Käufe, Kauf-Stufen, Boden-Check; zweiter Tipp stellt die vorherige Ansicht wieder her
-  const MYV_IDS = ["ma", "ma1b", "ma2b", "emb", "zzb", "lqb", "cyb", "pib", "ecb", "hrb", "krb", "ksb", "rpb", "ocb", "bcb", "w2b", "vwb", "cob", "trb", "znb", "rzb", "swb", "pgb", "scb", "mwb", "htb", "gpb", "rsib", "mcb", "msb", "dvb", "spb", "fmb", "wtb", "flb", "fwb", "gsb", "gbb", "slb", "fmrb", "fmfb"],
+  const MYV_IDS = ["ma", "ma1b", "ma2b", "emb", "zzb", "lqb", "cyb", "pib", "ecb", "hrb", "krb", "ksb", "rpb", "ocb", "bcb", "tsb", "w2b", "vwb", "cob", "trb", "znb", "rzb", "swb", "pgb", "scb", "mwb", "htb", "gpb", "rsib", "mcb", "msb", "dvb", "spb", "fmb", "wtb", "flb", "fwb", "gsb", "gbb", "slb", "fmrb", "fmfb"],
     // v199: Standard = die Ansicht vom 16.12.2026 (Zickzack, Kauf-Stufen, 200W, Wellen, Fib-Lage, Fib + Wellen,
     // Gesamt-Indikator, ★ Fib-Käufe mit Fib-Bilanz); eigene Auswahl über „Ansicht merken“ (chartwerk:myvset)
     MYV_DEF = ["zzb", "ksb", "w2b", "wtb", "flb", "fwb", "gsb", "fmb", "fmrb"],
@@ -20023,6 +20031,137 @@ window.CW_LS = { full: 0, freed: 0 };
     tagR(w, v, `Trend-Linie ${TR.len} W · ${fmt(v)} · ${up ? "steigt" : "fällt"} (Kurs ${d >= 0 ? "+" : "−"}${Math.abs(d * 100).toFixed(0)} %)`, col, bot, true);
     ctx.restore();
   }
+  // v235: Treffer-Spanne – Bereich, in dem der Schluss der nächsten Kerze mit 80 % Wahrscheinlichkeit liegt.
+  // Schwankung = Mittel aus kurzer, mittlerer und langer Schwankung (7/30/90 Kerzen, Woche 4/13/52). Die Grenzen sind das
+  // 10-%- und 90-%-Quantil der bisherigen Kursänderungen, gemessen in dieser Schwankung (letzte 1000 bzw. 260 Kerzen).
+  // Je Kerze nur Daten von davor. Einstellungen auf Daten bis 2019 gewählt, 2020 bis 05/2026 einmalig geprüft (README v235).
+  // Ergebnis: lo[i]/hi[i] = Spanne für den Schluss der Kerze i, bekannt seit dem Schluss von i − 1 (Länge n + 1).
+  function tsBand(cl, wk) {
+    const n = cl.length,
+      K = wk ? [4, 13, 52] : [7, 30, 90],
+      MEM = wk ? 260 : 1000,
+      MIN = wk ? 52 : 100,
+      lo = new Array(n + 1).fill(null),
+      hi = new Array(n + 1).fill(null),
+      q2 = [0], // Summe der quadrierten Änderungen
+      Z = [], // gemessene Änderungen in Reihenfolge
+      S = []; // dieselben sortiert
+    const find = (v) => {
+      let a = 0,
+        b = S.length;
+      while (a < b) {
+        const m = (a + b) >> 1;
+        if (S[m] < v) a = m + 1;
+        else b = m;
+      }
+      return a;
+    };
+    const quant = (q) => {
+      const h = (S.length - 1) * q,
+        f = Math.floor(h);
+      return S[f] + (h - f) * ((S[f + 1] ?? S[f]) - S[f]);
+    };
+    let sp = null; // Schwankung am Ende der Vorkerze
+    for (let i = 0; i < n; i++) {
+      const r = i ? Math.log(cl[i] / cl[i - 1]) : 0;
+      q2.push(q2[i] + r * r);
+      if (sp != null) {
+        const z = r / sp;
+        Z.push(z);
+        S.splice(find(z), 0, z);
+        if (Z.length > MEM) S.splice(find(Z[Z.length - MEM - 1]), 1);
+      }
+      sp = null;
+      if (i + 1 < K[2] + 1) continue;
+      sp = K.reduce((a, k) => a + Math.sqrt(Math.max(1e-12, (q2[i + 1] - q2[i + 1 - k]) / k)), 0) / 3;
+      if (S.length < MIN) continue;
+      lo[i + 1] = cl[i] * Math.exp(quant(0.1) * sp);
+      hi[i + 1] = cl[i] * Math.exp(quant(0.9) * sp);
+    }
+    return { lo, hi };
+  }
+  var tsC = { k: "", o: null }; // var: kann schon beim ersten Zeichnen gebraucht werden
+  function tsObj() {
+    const n = data.length;
+    if (n < 4) return null;
+    // m = Zahl der fertigen Kerzen; die laufende Kerze geht nie in die Rechnung oder Trefferquote ein
+    const m = closeOf(data[n - 1].t) <= Date.now() ? n : n - 1,
+      key = [sym.id, tf.id, m, data[0].t, data[0].c, data[m - 1].t, data[m - 1].c].join("|");
+    if (tsC.k === key) return tsC.o;
+    const B = tsBand(
+      data.slice(0, m).map((b) => b.c),
+      tf.id === "1W",
+    );
+    const H = [];
+    for (let i = 0; i < m; i++) if (B.lo[i] != null) H.push(data[i].c >= B.lo[i] && data[i].c <= B.hi[i] ? 1 : 0);
+    const q = (A) => (A.length ? A.reduce((a, v) => a + v, 0) / A.length : null);
+    const o = { ...B, m, n: H.length, all: q(H), last: q(H.slice(-100)) };
+    tsC = { k: key, o };
+    return o;
+  }
+  function tsP(v) {
+    return Math.round(v * 100) + " %";
+  }
+  function tsText(i, sh) {
+    if (!showTS) return "";
+    const hd = '<b style="color:#4dd0e1">Treffer-Spanne</b> ',
+      T = tsObj();
+    if (!T || T.lo[T.m] == null) return `<span>${hd}zu wenige Kerzen</span>`;
+    const j = T.lo[i] == null ? T.m : i,
+      ok = j < T.m ? (data[j].c >= T.lo[j] && data[j].c <= T.hi[j] ? ' <b class="up">getroffen</b>' : ' <b style="color:#ff9f43">daneben</b>') : "",
+      rng = `${fmt(T.lo[j])} – ${fmt(T.hi[j])}${ok}`,
+      hit = T.n >= 30 ? `Treffer ${tsP(T.all)} (${T.n} Kerzen)` : `erst ${T.n} geprüfte Kerzen`;
+    if (sh) return `<span>${hd}${rng} · ${hit}</span>`;
+    return `<span>${hd}${rng} · ${hit}${T.n > 100 ? `, letzte 100: ${tsP(T.last)}` : ""} · Ziel 80 % · Schlusskurs, keine Richtung, kein Kaufsignal</span>`;
+  }
+  function tsDraw(w, i0, i1, bot) {
+    const T = tsObj();
+    if (!T) return;
+    ctx.save();
+    // Band über die fertigen Kerzen und die laufende
+    const run = [];
+    for (let i = Math.max(0, i0); i <= Math.min(i1, data.length - 1); i++) if (T.lo[i] != null) run.push(i);
+    if (run.length > 1) {
+      ctx.beginPath();
+      run.forEach((i, k) => (k ? ctx.lineTo(x(i), y(T.hi[i])) : ctx.moveTo(x(i), y(T.hi[i]))));
+      for (let k = run.length - 1; k >= 0; k--) ctx.lineTo(x(run[k]), y(T.lo[run[k]]));
+      ctx.closePath();
+      ctx.fillStyle = "rgba(77,208,225,.10)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(77,208,225,.45)";
+      ctx.lineWidth = 1;
+      [T.hi, T.lo].forEach((A) => {
+        ctx.beginPath();
+        run.forEach((i, k) => (k ? ctx.lineTo(x(i), y(A[i])) : ctx.moveTo(x(i), y(A[i]))));
+        ctx.stroke();
+      });
+      // daneben: Schluss außerhalb der Spanne
+      ctx.fillStyle = "#ff9f43";
+      run.forEach((i) => {
+        if (i >= T.m || (data[i].c >= T.lo[i] && data[i].c <= T.hi[i])) return;
+        ctx.beginPath();
+        ctx.arc(x(i), y(data[i].c), Math.max(1.6, Math.min(3, view.bw * 0.3)), 0, 7);
+        ctx.fill();
+      });
+    }
+    // aktuelle Spanne: Kasten ab der laufenden (oder nächsten) Kerze nach rechts
+    const a = T.lo[T.m],
+      b = T.hi[T.m];
+    if (a != null) {
+      const xa = x(T.m) - view.bw / 2,
+        xb = Math.min(w, xa + Math.max(view.bw, 46));
+      if (xa < w) {
+        ctx.fillStyle = "rgba(77,208,225,.20)";
+        ctx.fillRect(xa, y(b), xb - xa, y(a) - y(b));
+        ctx.strokeStyle = "#4dd0e1";
+        ctx.lineWidth = 1.4;
+        ctx.strokeRect(xa, y(b), xb - xa, y(a) - y(b));
+      }
+      tagR(w, b, `80 % bis ${fmt(b)}`, "#4dd0e1", bot);
+      tagR(w, a, `80 % ab ${fmt(a)}`, "#4dd0e1", bot);
+    }
+    ctx.restore();
+  }
   function w2Draw(w, i0, i1, bot) {
     const S = w2Ser();
     ctx.save();
@@ -21092,6 +21231,7 @@ window.CW_LS = { full: 0, freed: 0 };
     draw();
   };
   [
+    ["#tsb", "ts", () => (showTS = !showTS)],
     ["#w2b", "w2", () => (showW2 = !showW2)],
     ["#vwb", "vw", () => (showVW = !showVW)],
     ["#cob", "co", () => (showCO = !showCO)],

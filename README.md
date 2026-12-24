@@ -3,6 +3,14 @@
 Kerzencharts für Bitcoin, Ethereum, Solana, Gold und Silber mit Zeichenwerkzeugen,
 Echtzeitkursen und Abgleich zwischen Geräten. Installierbar als App (PWA).
 
+## v235 – Treffer-Spanne (80-%-Bereich für den Schlusskurs)
+
+Schalter „Treffer-Spanne“ (Standard: aus), alle Märkte und Zeitrahmen. Zeigt, in welchem Bereich die laufende Kerze mit rund 80 % Trefferquote schließt. Die Spanne steht fest, sobald die Kerze beginnt; orange Punkte = Schluss lag außerhalb. Die Legende zeigt die gemessene Trefferquote für den gewählten Markt und Zeitrahmen (nur fertige Kerzen). Sagt, wie weit der Kurs üblicherweise läuft, nicht die Richtung – kein Kauf- oder Verkaufssignal.
+
+Rechnung (`tsBand`): Schwankung = Mittel aus 7/30/90 Kerzen (Woche 4/13/52), Grenzen = 10-%- und 90-%-Quantil der bisherigen Änderungen in Einheiten dieser Schwankung (letzte 1000 Kerzen, Woche 260). Je Kerze nur Daten von davor.
+
+Prüfung (24.12.2026, Coin Metrics, 16 Märkte inkl. PAXG, Einstellung nur auf Daten bis 2019 gewählt): 2020 bis 05/2026 im Tag 79,4 % Treffer (Hälften 79,5 / 79,4), Woche 78,1 % (79,0 / 77,3); BTC Tag 79,3 %, Woche 80,2 %. 4 Std, 1 Std und Monat nicht vorab geprüft.
+
 ## v234 – ECHO wieder eingebaut (Prognose aus dem ähnlichsten Abschnitt)
 
 Knopf „ECHO“ (unter „Weitere“) mit Einstellungs-Knopf daneben – nachgebaut nach der Idee des TradingView-Indikators LuxAlgo „ECHO“, selbst geschrieben.
