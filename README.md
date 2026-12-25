@@ -3,6 +3,12 @@
 Kerzencharts für Bitcoin, Ethereum, Solana, Gold und Silber mit Zeichenwerkzeugen,
 Echtzeitkursen und Abgleich zwischen Geräten. Installierbar als App (PWA).
 
+## v238 – „Ähnliche Lage“ ehrlicher gerechnet
+
+Prüfung mit echten Kursen (Coin Metrics, 16 Märkte, Einstellung auf Daten bis 2019, Test 2020–05/2026): Die alten Prozentwerte waren zu extrem. Woche/13 W: bei Anzeige ab 75 % (hoch oder tief) nur 45 % richtig. Andere Merkmale und nächste Nachbarn (kNN) brachten keine bessere Richtung.
+
+Neu: jede Phase zählt gleich viel (nicht jede Kerze); dazu die ganze Geschichte des Marktes mit dem Gewicht von 20 Phasen, gedämpft mit 10 Fällen 50/50 (auch in Band und Mitte, sonst zieht der alte Bullenmarkt die Linie zu hoch); nur fertige Kerzen (kein Kippen innerhalb der Kerze), Grafik ab dem letzten Schluss; Anzeige „x von y Phasen höher“ und Spanne. Brier-Wert (kleiner = besser, 0,25 = Münzwurf) Woche 4/13/52 W: 0,257/0,273/0,311 → 0,250/0,252/0,252; Tag 5/20/60 T: 0,259/0,266/0,282 → 0,252/0,252/0,254. Die Richtung bleibt mit rund 50–52 % Zufall.
+
 ## v237 – Ethereum: RP-Bänder, Delta Price, Boden-Check, Kauf-Stufen, Verkaufszonen
 
 Eigene Werte für ETH, Bitcoin unverändert (getrennter Speicher `RPE`, `chartwerk:rpeth`). Quelle Coin Metrics, gratis: Realized Price = Kurs ÷ MVRV; Delta Price = Realized Price − Ø Marktwert ÷ Menge. LTH und True Market Mean gibt es für ETH nicht kostenlos → ausgeblendet.
