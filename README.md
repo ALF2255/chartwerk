@@ -3,6 +3,16 @@
 Kerzencharts für Bitcoin, Ethereum, Solana, Gold und Silber mit Zeichenwerkzeugen,
 Echtzeitkursen und Abgleich zwischen Geräten. Installierbar als App (PWA).
 
+## v237 – Ethereum: RP-Bänder, Delta Price, Boden-Check, Kauf-Stufen, Verkaufszonen
+
+Eigene Werte für ETH, Bitcoin unverändert (getrennter Speicher `RPE`, `chartwerk:rpeth`). Quelle Coin Metrics, gratis: Realized Price = Kurs ÷ MVRV; Delta Price = Realized Price − Ø Marktwert ÷ Menge. LTH und True Market Mean gibt es für ETH nicht kostenlos → ausgeblendet.
+
+- RP-Bänder −20/−40/−60 % (Tiefs nach Tagesschluss: 2016 −21 %, 2022 −40 %, 2018 −70 %).
+- Kauf-Stufen −75/−85/−92 % unter dem Rekord-Wochenschluss. Im Rückblick aus nur 2 Bärenmärkten gewählt.
+- Boden-Check: Grenze 1/2 = RP −20 % (Ersatz für den LTH-Einstand), Typisch = RP −40 % / Kauf-Stufe 1, Extrem = RP −60 % / Delta Price.
+- Verkaufszonen 4.700–4.956 und 5.300–5.700, Linie 5.900 (Fib 1,236), Zeitfenster Juni–Okt. 2029.
+- Gesamtbild/Gesamt-Indikator: MVRV-Hinweis bei ETH unter 0,8 bzw. über 2 (gleich selten wie 1 und 3 bei Bitcoin).
+
 ## v236 – Verkaufszonen (Bitcoin)
 
 Schalter „Verkaufszonen“ (Standard: aus, nur Bitcoin): Plan vom 24.12.2026 für das nächste Hoch. Zone 1 = altes Rekordhoch (120.000–126.200), Zone 2 = kurz vor dem erwarteten Hoch (135.000–145.000), gestrichelte Linie = Ziel 150.000, senkrecht das erwartete Zeitfenster (29.08.–05.11.2029). Die Legende zeigt den Abstand zur nächsten Zone, auch wenn die Zonen außerhalb des Bildes liegen. Feste Werte (`vpCfg`), Euro-Anzeige wird umgerechnet. Nur Orientierung, kein Verkaufssignal; Grundsatz ist halten.

@@ -1914,11 +1914,11 @@ canvas {
   <button class="chip ic" id="ecb" aria-pressed="false" title="ECHO (nachgebaut nach LuxAlgo ECHO): sucht im Auswertungsfenster den Kursabschnitt, der den letzten Kerzen am ähnlichsten ist, und schreibt dessen Fortsetzung als gepunktete Prognose nach rechts. Nur Anzeige, keine Regel.">ECHO</button><button class="chip ic" id="ecs" title="ECHO-Einstellungen" aria-label="ECHO-Einstellungen" style="padding:0 10px"><svg viewBox="0 0 22 22" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 5h9M3 11h13M3 17h9"/><circle cx="15.5" cy="5" r="2"/><circle cx="15.5" cy="17" r="2"/></svg></button>
   <button class="chip ic" id="hrb" aria-pressed="false" title="Hash Ribbons (nur Bitcoin): 30-Tage-Schnitt der Hashrate unter dem 60er = Miner-Kapitulation (orange Fläche); Kauf ▲, wenn sie vorbei ist und der Kurs dreht (10- über 20-Tage-Schnitt)">Hash Ribbons</button>
   <button class="chip ic" id="hab" aria-pressed="false" title="Kerzen-Darstellung: normal → Heikin Ashi → Glatt (eigene Variante: Heikin Ashi aus geglätteten Kursen). Nur Anzeige, Marken ▲▼ beim Farbwechsel">Kerzen: normal</button>
-  <button class="chip ic" id="krb" aria-pressed="false" title="Kerzen-Regel (eigene Regel für neues Kapital, getrennt von ★ Fib): grüne Heikin-Ashi- bzw. glatte Kerze = drinnen, rote = draußen. Zeigt Kauf-/Verkaufszonen und die Schwelle für den nächsten Wochenschluss. Welche Kerzen: Knopf „Kerzen“ (normal = Glatt)">Kerzen-Regel</button><button class="chip ic" id="ksb" aria-pressed="false" title="Kauf-Stufen für neues Kapital (getestet 06.12.: Bitcoin und Gold): 3 Stufen unter dem Rekordhoch je ¼ (Bitcoin −70/−77/−81 %, Gold −33/−39/−45 %), Rest und nicht erreichte Stufen bei der ersten grünen Glatt-Kerze, nachdem Stufe 1 erreicht ist">Kauf-Stufen</button>
-  <button class="chip ic" id="rpb" aria-pressed="false" title="Realized Price (Durchschnitts-Einstand aller Bitcoin, On-Chain, Coin Metrics) und seine Bänder −20 / −30 / −40 %. Historisch lagen die Bärenmarkt-Tiefs grob zwischen −20 und −40 %. Nur Bitcoin.">RP-Bänder</button>
-  <button class="chip ic" id="ocb" aria-pressed="false" title="On-Chain-Linien von bitcoin-data.com (kostenlos, letzte 4 Jahre, täglich): LTH Realized Price (Einstand Langfrist-Halter), True Market Mean (Einstand aktiver Anleger), Delta Price (tiefer historischer Boden). Nur Bitcoin.">On-Chain</button><button class="chip ic" id="oc0" aria-pressed="true" title="LTH Realized Price ein/aus">LTH</button><button class="chip ic" id="oc1" aria-pressed="true" title="True Market Mean ein/aus">TMM</button><button class="chip ic" id="oc2" aria-pressed="true" title="Delta Price ein/aus">Delta</button>
-  <button class="chip ic" id="bcb" aria-pressed="false" title="Boden-Check: drei Boden-Szenarien aus Realized Price, LTH-Einstand, Delta Price und Kauf-Stufe 1 – zeigt, welches gerade gilt. Nur Bitcoin. Orientierung, keine Empfehlung.">Boden-Check</button>
-  <button class="chip ic" id="tsb" aria-pressed="false" title="Treffer-Spanne: In diesem Bereich schließt die laufende Kerze mit rund 80 % Trefferquote. Berechnet nur aus den Kerzen davor und steht fest, sobald die Kerze beginnt. Orange Punkte = Schluss lag außerhalb. Sagt, WIE WEIT der Kurs üblicherweise läuft, nicht ob er steigt oder fällt – kein Kauf- oder Verkaufssignal.">Treffer-Spanne</button><button class="chip ic" id="vpb" aria-pressed="false" title="Verkaufszonen (nur Bitcoin): dein Plan für das nächste Hoch. Zone 1 am alten Rekordhoch (120.000–126.200), Zone 2 kurz vor deinem Ziel (135.000–145.000), Linie = dein erwartetes Hoch 150.000. Senkrecht: erwartetes Zeitfenster Ende August bis Anfang November 2029. Nur Orientierung, kein Verkaufssignal – Grundsatz ist halten.">Verkaufszonen</button><button class="chip ic" id="w2b" aria-pressed="false" title="200-Wochen-Linie (Durchschnitt der letzten 200 Wochenschlüsse) mit Bändern −10 / −20 %: langfristiger Einstand aller Käufer. Alle Märkte.">200W</button><button class="chip ic" id="vwb" aria-pressed="false" title="Verankerter VWAP ab dem tiefsten Wochentief der letzten 4 Jahre: volumengewichteter Durchschnittspreis der Käufer seit dem Start der Rally. Volumen von PAXG (Binance) als Ersatz, da Spot-Gold keins hat. Nur Gold.">VWAP</button><button class="chip ic" id="cob" aria-pressed="false" title="COT der US-Aufsicht CFTC (wöchentlich, kostenlos): Netto-Position der Spekulanten (Managed Money) in % des offenen Interesses, als Balken unten im Chart. COT-Index = Lage in der 3-Jahres-Spanne (unter 10 % = extrem pessimistisch, oft nahe Böden). Nur Gold.">COT</button>
+  <button class="chip ic" id="krb" aria-pressed="false" title="Kerzen-Regel (eigene Regel für neues Kapital, getrennt von ★ Fib): grüne Heikin-Ashi- bzw. glatte Kerze = drinnen, rote = draußen. Zeigt Kauf-/Verkaufszonen und die Schwelle für den nächsten Wochenschluss. Welche Kerzen: Knopf „Kerzen“ (normal = Glatt)">Kerzen-Regel</button><button class="chip ic" id="ksb" aria-pressed="false" title="Kauf-Stufen für neues Kapital (getestet: Bitcoin, Gold, Ethereum): 3 Stufen unter dem Rekordhoch je ¼ (Bitcoin −70/−77/−81 %, Gold −33/−39/−45 %, Ethereum −75/−85/−92 % aus nur 2 Bärenmärkten), Rest und nicht erreichte Stufen bei der ersten grünen Glatt-Kerze, nachdem Stufe 1 erreicht ist">Kauf-Stufen</button>
+  <button class="chip ic" id="rpb" aria-pressed="false" title="Realized Price (Durchschnitts-Einstand aller Bitcoin, On-Chain, Coin Metrics) und seine Bänder −20 / −30 / −40 %. Historisch lagen die Bärenmarkt-Tiefs grob zwischen −20 und −40 %. Ethereum: −20 / −40 / −60 %, weil ETH viel tiefer fiel. Nur Bitcoin und Ethereum.">RP-Bänder</button>
+  <button class="chip ic" id="ocb" aria-pressed="false" title="On-Chain-Linien von bitcoin-data.com (kostenlos, letzte 4 Jahre, täglich): LTH Realized Price (Einstand Langfrist-Halter), True Market Mean (Einstand aktiver Anleger), Delta Price (tiefer historischer Boden). Bei Ethereum nur Delta Price (Coin Metrics); LTH und TMM gibt es dort nicht kostenlos.">On-Chain</button><button class="chip ic" id="oc0" aria-pressed="true" title="LTH Realized Price ein/aus">LTH</button><button class="chip ic" id="oc1" aria-pressed="true" title="True Market Mean ein/aus">TMM</button><button class="chip ic" id="oc2" aria-pressed="true" title="Delta Price ein/aus">Delta</button>
+  <button class="chip ic" id="bcb" aria-pressed="false" title="Boden-Check: drei Boden-Szenarien aus Realized Price, LTH-Einstand, Delta Price und Kauf-Stufe 1 – zeigt, welches gerade gilt. Bitcoin, Ethereum (mit eigenen Grenzen) und Gold. Orientierung, keine Empfehlung.">Boden-Check</button>
+  <button class="chip ic" id="tsb" aria-pressed="false" title="Treffer-Spanne: In diesem Bereich schließt die laufende Kerze mit rund 80 % Trefferquote. Berechnet nur aus den Kerzen davor und steht fest, sobald die Kerze beginnt. Orange Punkte = Schluss lag außerhalb. Sagt, WIE WEIT der Kurs üblicherweise läuft, nicht ob er steigt oder fällt – kein Kauf- oder Verkaufssignal.">Treffer-Spanne</button><button class="chip ic" id="vpb" aria-pressed="false" title="Verkaufszonen (Bitcoin und Ethereum). Ethereum: Zone 1 4.700–4.956 (alte Hochs 2021/2025), Zone 2 5.300–5.700, Linie 5.900 (Fib 1,236). Bitcoin: dein Plan für das nächste Hoch. Zone 1 am alten Rekordhoch (120.000–126.200), Zone 2 kurz vor deinem Ziel (135.000–145.000), Linie = dein erwartetes Hoch 150.000. Senkrecht: erwartetes Zeitfenster Ende August bis Anfang November 2029. Nur Orientierung, kein Verkaufssignal – Grundsatz ist halten.">Verkaufszonen</button><button class="chip ic" id="w2b" aria-pressed="false" title="200-Wochen-Linie (Durchschnitt der letzten 200 Wochenschlüsse) mit Bändern −10 / −20 %: langfristiger Einstand aller Käufer. Alle Märkte.">200W</button><button class="chip ic" id="vwb" aria-pressed="false" title="Verankerter VWAP ab dem tiefsten Wochentief der letzten 4 Jahre: volumengewichteter Durchschnittspreis der Käufer seit dem Start der Rally. Volumen von PAXG (Binance) als Ersatz, da Spot-Gold keins hat. Nur Gold.">VWAP</button><button class="chip ic" id="cob" aria-pressed="false" title="COT der US-Aufsicht CFTC (wöchentlich, kostenlos): Netto-Position der Spekulanten (Managed Money) in % des offenen Interesses, als Balken unten im Chart. COT-Index = Lage in der 3-Jahres-Spanne (unter 10 % = extrem pessimistisch, oft nahe Böden). Nur Gold.">COT</button>
   <button class="chip ic" id="bgb" aria-pressed="true" title="Farbige Hintergründe von Regel-Zonen (investiert) und Kerzen-Regel (drinnen/draußen) ein- und ausblenden">Hintergrund</button>
   <button class="chip ic" id="trb" aria-pressed="true">Trend</button>
   <button class="chip ic" id="znb" aria-pressed="true">Zonen</button>
@@ -2294,7 +2294,7 @@ window.CW_LS = { full: 0, freed: 0 };
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 236,
+  const VERSION = 237,
     VDATE = "22.12.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -5778,15 +5778,15 @@ window.CW_LS = { full: 0, freed: 0 };
     if (showKR && data.length > 3) krDraw(w, i0, i1, bot);
     ksLbl = [];
     if (showKS && data.length > 3) ksDraw(w, i0, i1, bot);
-    if (showOC && sym.id === "BTC" && data.length > 3) ocDraw(w, i0, i1, bot);
+    if (showOC && rpHas() && data.length > 3) ocDraw(w, i0, i1, bot);
     if (showTS && data.length > 3) tsDraw(w, i0, i1, bot);
-    if (showVP && sym.id === "BTC" && data.length > 3) vpDraw(w, bot);
+    if (showVP && rpHas() && data.length > 3) vpDraw(w, bot);
     if (showW2 && data.length > 3) w2Draw(w, i0, i1, bot);
     if (showGS && data.length > 3) gsLineDraw(w, i0, i1, bot); // v198: Langfrist-Trendlinie zum Gesamt-Indikator
     if (showSL && data.length > 3) slFan(w, bot); // v202: Grafik „Ähnliche Lage“
     if (showVW && sym.id === "XAU" && data.length > 3) vwDraw(w, i0, i1, bot);
     if (showCO && sym.id === "XAU" && data.length > 3) coDraw(w, i0, i1, bot);
-    if (showRP && sym.id === "BTC" && data.length > 3) rpDraw(w, i0, i1, bot);
+    if (showRP && rpHas() && data.length > 3) rpDraw(w, i0, i1, bot);
     if (HA && !showKR) {
       // Marken beim Farbwechsel (erste grüne nach roter bzw. erste rote nach grüner Kerze)
       ctx.save();
@@ -6224,7 +6224,7 @@ window.CW_LS = { full: 0, freed: 0 };
       ctx.textAlign = "left";
       ctx.fillText(s, tx + 7, H - BX / 2 + 1);
     }
-    if (showBC && (sym.id === "BTC" || sym.id === "XAU") && data.length > 3) (sym.id === "XAU" ? gcDraw : bcDraw)(w, bot); // v138/v139: zuletzt, damit nichts darüber liegt
+    if (showBC && (rpHas() || sym.id === "XAU") && data.length > 3) (sym.id === "XAU" ? gcDraw : sym.id === "ETH" ? ecDraw : bcDraw)(w, bot); // v138/v139: zuletzt, damit nichts darüber liegt
     if (showGB && data.length > 3) gbDraw(w, bot, ch); // v191: Gesamtbild (v194: eingeklappt, mit Fadenkreuz ausführlich)
     if (showSL && data.length > 3) slDraw(w, bot, ch); // v201: Ähnliche Lage
     legend();
@@ -6638,21 +6638,21 @@ window.CW_LS = { full: 0, freed: 0 };
     $("#bcb").setAttribute("aria-pressed", showBC);
     $("#gbb").setAttribute("aria-pressed", showGB);
     $("#slb").setAttribute("aria-pressed", showSL);
-    $("#bcb").style.display = sym.id === "BTC" || sym.id === "XAU" ? "" : "none";
+    $("#bcb").style.display = rpHas() || sym.id === "XAU" ? "" : "none";
     $("#tsb").setAttribute("aria-pressed", showTS);
     $("#vpb").setAttribute("aria-pressed", showVP);
-    $("#vpb").style.display = sym.id === "BTC" ? "" : "none";
+    $("#vpb").style.display = rpHas() ? "" : "none";
     $("#w2b").setAttribute("aria-pressed", showW2);
     $("#vwb").setAttribute("aria-pressed", showVW);
     $("#vwb").style.display = sym.id === "XAU" ? "" : "none";
     $("#cob").setAttribute("aria-pressed", showCO);
     $("#cob").style.display = sym.id === "XAU" ? "" : "none";
-    $("#ocb").style.display = sym.id === "BTC" ? "" : "none";
+    $("#ocb").style.display = rpHas() ? "" : "none";
     [0, 1, 2].forEach((k) => {
       $("#oc" + k).setAttribute("aria-pressed", ocOn[k]);
-      $("#oc" + k).style.display = showOC && sym.id === "BTC" ? "" : "none";
+      $("#oc" + k).style.display = showOC && (sym.id === "BTC" || (sym.id === "ETH" && k === 2)) ? "" : "none";
     });
-    $("#rpb").style.display = sym.id === "BTC" ? "" : "none";
+    $("#rpb").style.display = rpHas() ? "" : "none";
     $("#bgb").setAttribute("aria-pressed", showBG);
     $("#swf").textContent = swMin ? `H/T: ab ${swMin} %` : "H/T: alle";
     $("#swf").setAttribute("aria-pressed", swMin > 0);
@@ -14443,7 +14443,7 @@ window.CW_LS = { full: 0, freed: 0 };
             W.forEach((b, i) => b.c > ath && ((ath = b.c), (athI = i)));
             let mn = Infinity;
             for (let j = athI; j < W.length; j++) mn = Math.min(mn, W[j].c);
-            const LV = M.g ? [-0.33, -0.39, -0.45] : [-0.7, -0.77, -0.81];
+            const LV = ksLV(M.id, M.g);
             r.dd = now / ath - 1;
             r.st = LV.filter((v) => mn / ath - 1 <= v).length;
             r.nextSt = r.st < 3 ? ath * (1 + LV[r.st]) : null;
@@ -15118,7 +15118,7 @@ window.CW_LS = { full: 0, freed: 0 };
               return k;
             },
             Wn = Wb.length,
-            LV = S.m ? [-0.33, -0.39, -0.45] : [-0.7, -0.77, -0.81],
+            LV = ksLV(S.id, S.m),
             keep = FX_M;
           let fib = null;
           FX_M = S.m ? 1 : 0;
@@ -19047,6 +19047,78 @@ window.CW_LS = { full: 0, freed: 0 };
       if (dc && Array.isArray(dc.d)) (RP.dl = dc.d), (RP.dlAt = dc.at || 0);
     }
   } catch (e) {}
+  // v237: Ethereum – eigener Speicher, getrennt von Bitcoin (die ★ Fib-Regel und ihr RP-Stopp nutzen weiter nur RP).
+  // Coin Metrics gibt für ETH das MVRV gratis frei: Realized Price = Kurs ÷ MVRV; Delta Price wie bei Bitcoin.
+  // Bänder −20/−40/−60 %: Tiefs (Tagesschluss) 2016 −21 %, 2022 −40 %, 2018 −70 % unter dem Realized Price.
+  const RPE = { d: null, dl: null, at: 0, busy: false, err: null, try: 0 },
+    RPE_LV = [RP_LV[0], [-0.2, "RP −20 %", RP_LV[1][2], [5, 5]], [-0.4, "RP −40 %", RP_LV[2][2], []], [-0.6, "RP −60 %", RP_LV[3][2], [5, 5]]];
+  try {
+    const c = JSON.parse(localStorage.getItem("chartwerk:rpeth") || "null");
+    if (c && Array.isArray(c.d) && c.d.length > 100 && Array.isArray(c.dl)) (RPE.d = c.d), (RPE.dl = c.dl), (RPE.at = c.at || 0);
+  } catch (e) {}
+  function rpHas() {
+    return sym.id === "BTC" || sym.id === "ETH";
+  }
+  function rpS() {
+    return sym.id === "ETH" ? RPE : RP;
+  }
+  function rpNeed() {
+    if (sym.id === "ETH") {
+      if (!RPE.d || Date.now() - RPE.at > 6 * 36e5) rpeLoad();
+    } else if (!RP.d || (!RP.dl && !RP.noDl) || Date.now() - RP.at > 6 * 36e5 || (RP.dl && Date.now() - (RP.dlAt || 0) > 24 * 36e5)) rpLoad();
+  }
+  // Coin-Metrics-Zeilen [Tag, Kurs, MVRV, Marktwert, Menge] → Realized Price und Delta Price
+  function rpeCalc(rows) {
+    const d = [],
+      dl = [],
+      rd = (v) => Math.round(v * 100) / 100;
+    let cum = 0;
+    rows.forEach(([t, p, mv, mc, sp], i) => {
+      cum += mc;
+      const r = p / mv,
+        v = r - cum / (i + 1) / sp;
+      d.push([t, rd(r)]);
+      if (v > 0) dl.push([t, rd(v)]);
+    });
+    return { d, dl };
+  }
+  async function rpeLoad() {
+    if (RPE.busy || Date.now() - RPE.try < 60000) return;
+    RPE.busy = true;
+    RPE.try = Date.now();
+    try {
+      const u = "https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?assets=eth&metrics=PriceUSD,CapMVRVCur,CapMrktCurUSD,SplyCur&frequency=1d&page_size=10000&start_time=2015-08-08",
+        errs = [];
+      let rows = null;
+      for (const pr of ["", "https://kalshi.moberlaender71.workers.dev/?url=", "https://corsproxy.io/?url=", "https://api.allorigins.win/raw?url="]) {
+        try {
+          const j = await getJSON(pr ? pr + encodeURIComponent(u) : u, 25000);
+          if (!j || !Array.isArray(j.data) || j.data.length < 1000) throw new Error("Format");
+          rows = j.data
+            .map((q) => [Math.floor(Date.parse(String(q.time).slice(0, 10) + "T00:00:00Z") / 864e5), +q.PriceUSD, +q.CapMVRVCur, +q.CapMrktCurUSD, +q.SplyCur])
+            .filter((q) => q.every((v) => v > 0 && isFinite(v)));
+          if (rows.length < 1000) throw new Error("zu wenig Daten");
+          break;
+        } catch (e) {
+          rows = null;
+          errs.push((pr ? "Umweg" : "direkt") + " " + (e && e.name === "AbortError" ? "Zeit" : e instanceof TypeError ? "gesperrt" : (e && e.message) || "Fehler"));
+        }
+      }
+      if (!rows) throw new Error(errs.join(", "));
+      rows.sort((a, b) => a[0] - b[0]);
+      Object.assign(RPE, rpeCalc(rows), { at: Date.now(), err: null });
+      // Speicher schonen: älter als 400 Tage nur ein Wert je Woche
+      const k0 = rows[rows.length - 1][0] - 400,
+        thin = (A) => A.filter((q) => q[0] >= k0 || q[0] % 7 === 0);
+      try {
+        localStorage.setItem("chartwerk:rpeth", JSON.stringify({ d: thin(RPE.d), dl: thin(RPE.dl), at: RPE.at }));
+      } catch (e) {}
+    } catch (e) {
+      RPE.err = "Coin Metrics: " + ((e && e.message) || "Fehler");
+    }
+    RPE.busy = false;
+    draw();
+  }
   // v143: Realized Price von bitcoin-data.com (Coin Metrics gibt den Realized Cap gratis nicht frei),
   // Delta Price = Realized Price − Average Cap / Menge, Average Cap aus der Coin-Metrics-Marktwert-Historie ab 18.07.2010 (gratis)
   async function rpLoad() {
@@ -19292,8 +19364,9 @@ window.CW_LS = { full: 0, freed: 0 };
     return d[lo][1];
   };
   function ocDraw(w, i0, i1, bot) {
-    if (!RP.d || (!RP.dl && !RP.noDl) || Date.now() - RP.at > 6 * 36e5 || (RP.dl && Date.now() - (RP.dlAt || 0) > 24 * 36e5)) rpLoad(); // v143: Delta Price kommt aus den Coin-Metrics-Daten
-    ocLoad();
+    const eth = sym.id === "ETH";
+    rpNeed(); // v143: Delta Price kommt aus den Coin-Metrics-Daten
+    if (!eth) ocLoad();
     const n = data.length,
       a = Math.max(0, i0 - 1),
       b = Math.min(n - 1, i1 + 1),
@@ -19301,9 +19374,10 @@ window.CW_LS = { full: 0, freed: 0 };
       miss = [];
     ctx.save();
     OC.forEach((q, k) => {
-      if (!ocOn[k]) return;
+      if (!ocOn[k] || (eth && k !== 2)) return;
+      if (eth) q = { ...q, d: RPE.dl, err: RPE.err };
       if (!q.d) {
-        miss.push(q.nm + (q.err ? ": " + q.err : q.k === "dlt2" && RP.busy ? " wird aus Coin-Metrics-Daten gerechnet …" : " wird geladen …") + (q.k === "dlt2" && RP.dlErr ? " (" + RP.dlErr + ")" : ""));
+        miss.push(q.nm + (q.err ? ": " + q.err : q.k === "dlt2" && rpS().busy ? " wird aus Coin-Metrics-Daten gerechnet …" : " wird geladen …") + (q.k === "dlt2" && !eth && RP.dlErr ? " (" + RP.dlErr + ")" : ""));
         return;
       }
       ctx.beginPath();
@@ -19353,11 +19427,14 @@ window.CW_LS = { full: 0, freed: 0 };
   // Orientierung: zählt, wie viele gerade für Boden-Gegend bzw. Hoch-Gegend sprechen. Keine Kaufregel.
   var gbC = { k: "", L: null },
     lastGB = null;
+  function mvLim() {
+    return sym.id === "ETH" ? [0.8, 2] : [1, 3];
+  }
   function gbCalc() {
     const WD = tf.id === "1W" ? data : ksWeek();
     if (!WD || WD.length < 40) return null;
     const n = WD.length,
-      key = [sym.id, n, WD[n - 1].c, RP.d ? RP.d.length : 0].join("|");
+      key = [sym.id, n, WD[n - 1].c, rpS().d ? rpS().d.length : 0].join("|");
     if (gbC.k === key) return gbC.L;
     const D0 = data;
     let fl = null,
@@ -19400,22 +19477,23 @@ window.CW_LS = { full: 0, freed: 0 };
     let ath = -Infinity,
       ai = 0;
     cl.forEach((c, i) => c > ath && ((ath = c), (ai = i)));
-    const LV = sym.m ? [-0.33, -0.39, -0.45] : [-0.7, -0.77, -0.81],
+    const LV = ksLV(),
       dd = cl[n - 1] / ath - 1;
     let mn = Infinity;
     for (let j = ai; j < n; j++) mn = Math.min(mn, cl[j]);
     const st = LV.filter((q) => mn / ath - 1 <= q).length;
     // v195: Kauf-Stufen nur dort, wo sie getestet sind (wie im Chart: KS_OK); bei kurzer Geschichte zusätzlich Hinweis
     if (KS_OK.includes(sym.id)) R.push(["Kauf-Stufen", `${P(dd)} vom Rekord${st ? ` · Stufe ${st} erreicht` : ` · Stufe 1 bei ${N(ath * (1 + LV[0]))}`}`, st ? 1 : dd > -0.1 ? -1 : 0]);
-    // 6 Realized Price (nur Bitcoin)
-    if (sym.id === "BTC") {
-      if (!RP.d) rpLoad();
+    // 6 Realized Price (Bitcoin; v237 Ethereum mit Schwellen 0,8 / 2 – dort gleich selten wie 1 / 3 bei Bitcoin)
+    if (rpHas()) {
+      if (!rpS().d) rpNeed();
       const now = Date.now(),
-        rp = rpAt(now),
-        px = data[data.length - 1].c / bdFx(now);
+        rp = rpAt(now, rpS()),
+        px = data[data.length - 1].c / bdFx(now),
+        [mL, mH] = mvLim();
       if (rp) {
         const mv = px / rp;
-        R.push(["Realized Price", `MVRV ${mv.toFixed(2).replace(".", ",")}${mv < 1 ? " · Kurs unter dem Einstand aller Anleger" : mv > 3 ? " · weit über dem Einstand" : ""}`, mv < 1 ? 1 : mv > 3 ? -1 : 0]);
+        R.push(["Realized Price", `MVRV ${mv.toFixed(2).replace(".", ",")}${mv < 1 ? " · Kurs unter dem Einstand aller Anleger" : mv > mH ? " · weit über dem Einstand" : ""}${mL < 1 ? " · Boden-Zone unter 0,8" : ""}`, mv < mL ? 1 : mv > mH ? -1 : 0]);
       }
     }
     const b = R.filter((q) => q[2] > 0).length,
@@ -19468,8 +19546,9 @@ window.CW_LS = { full: 0, freed: 0 };
     }
     const cl = WD.map((b) => b.c),
       mc = macdOf(cl),
-      LV = sym.m ? -0.33 : -0.7,
-      btc = sym.id === "BTC",
+      LV = ksLV()[0],
+      btc = rpHas(),
+      [mL, mH] = mvLim(),
       s = new Array(n).fill(null),
       b = new Array(n).fill(0),
       t = new Array(n).fill(0);
@@ -19491,11 +19570,11 @@ window.CW_LS = { full: 0, freed: 0 };
       }
       const dd = cl[i] / ath - 1;
       if (KS_OK.includes(sym.id)) add(mn / ath - 1 <= LV ? 1 : dd > -0.1 ? -1 : 0);
-      if (btc && RP.d) {
-        const rp = rpAt(WD[i].t);
+      if (btc && rpS().d) {
+        const rp = rpAt(WD[i].t, rpS());
         if (rp) {
           const mv = cl[i] / bdFx(WD[i].t) / rp;
-          add(mv < 1 ? 1 : mv > 3 ? -1 : 0);
+          add(mv < mL ? 1 : mv > mH ? -1 : 0);
         }
       }
       if (i >= 30) s[i] = b[i] - t[i];
@@ -19518,9 +19597,9 @@ window.CW_LS = { full: 0, freed: 0 };
       WD = wk ? data : ksWeek();
     if (!WD || WD.length < 40) return null;
     const n0 = data.length,
-      key = [sym.id, tf.id, WD.length, WD[WD.length - 1].c, n0, data[n0 - 1].t, data[n0 - 1].c, RP.d ? RP.d.length : 0].join("|");
+      key = [sym.id, tf.id, WD.length, WD[WD.length - 1].c, n0, data[n0 - 1].t, data[n0 - 1].c, rpS().d ? rpS().d.length : 0].join("|");
     if (gsC.k === key) return gsC.o;
-    if (sym.id === "BTC" && !RP.d) rpLoad();
+    if (rpHas() && !rpS().d) rpNeed();
     const G = gsWeekly(WD);
     let o;
     if (wk) o = { ...G, wk: false };
@@ -19713,7 +19792,7 @@ window.CW_LS = { full: 0, freed: 0 };
     const WD = data;
     if (!WD || WD.length < 80) return null;
     const n = WD.length,
-      key = [sym.id, n, WD[n - 1].c, RP.d ? RP.d.length : 0].join("|");
+      key = [sym.id, n, WD[n - 1].c, rpS().d ? rpS().d.length : 0].join("|");
     if (slC.k === key) return slC.L;
     const G = gsWeekly(WD),
       cl = WD.map((b) => b.c),
@@ -19886,7 +19965,7 @@ window.CW_LS = { full: 0, freed: 0 };
       let a = 0;
       WD.forEach((q, i) => q.c > WD[a].c && (a = i));
       const top = WD[a].c,
-        LV = sym.m ? [-0.33, -0.39, -0.45] : [-0.7, -0.77, -0.81];
+        LV = ksLV();
       L.push(`Rekord-Wochenschluss ${f(top)} (jetzt ${((b.c / top - 1) * 100).toFixed(1).replace(".", ",").replace("-", "−")} %) · Kauf-Stufen ${LV.map((p, i) => `${i + 1}: ${f(top * (1 + p))} (${Math.round(p * 100)} %)`).join(" · ")}`);
       const S = w2Ser();
       if (S) L.push(`200-Wochen-Linie ${f(S[S.length - 1][1])} (−10 %: ${f(S[S.length - 1][1] * 0.9)}, −20 %: ${f(S[S.length - 1][1] * 0.8)})`);
@@ -19896,6 +19975,11 @@ window.CW_LS = { full: 0, freed: 0 };
       if (rp != null) L.push(`Realized Price ${f(rp * fx)} · MVRV ${(b.c / (rp * fx)).toFixed(2).replace(".", ",")} · RP −20 %: ${f(rp * 0.8 * fx)} · −30 %: ${f(rp * 0.7 * fx)} · −40 %: ${f(rp * 0.6 * fx)}`);
       const oc = OC.map((q) => [q.nm, serAt(q.d, now)]).filter((q) => q[1] != null);
       if (oc.length) L.push(oc.map(([nm, v]) => `${nm} ${f(v * fx)}`).join(" · "));
+    }
+    if (sym.id === "ETH") {
+      const rp = rpAt(now, RPE),
+        dv = serAt(RPE.dl, now);
+      if (rp != null) L.push(`Realized Price ${f(rp * fx)} · MVRV ${(b.c / (rp * fx)).toFixed(2).replace(".", ",")} · RP −20 %: ${f(rp * 0.8 * fx)} · −40 %: ${f(rp * 0.6 * fx)} · −60 %: ${f(rp * 0.4 * fx)}${dv != null ? ` · Delta Price ${f(dv * fx)}` : ""}`);
     }
     if (sym.id === "XAU") {
       if (GV.d) L.push(`VWAP (PAXG) ab ${new Date(GV.anc).toLocaleDateString("de-DE")}: ${f(GV.d[GV.d.length - 1][1] * fx)}`);
@@ -20176,10 +20260,12 @@ window.CW_LS = { full: 0, freed: 0 };
   // ist halten; feste Teilverkäufe oben kosteten in den Tests Ertrag (v91).
   function vpCfg() {
     const f = bdFx(Date.now());
-    return { Z: [[120000 * f, 126200 * f], [135000 * f, 145000 * f]], ziel: 150000 * f, t0: Date.UTC(2029, 7, 29), t1: Date.UTC(2029, 10, 5) };
+    // v237: Ethereum – Zone 1 = alte Hochs 2021/2025, Linie = Fib 1,236 vom Tief 2022 (882) zum Hoch 2025 (4.956) ≈ 5.900
+    if (sym.id === "ETH") return { Z: [[4700 * f, 4956 * f], [5300 * f, 5700 * f]], ziel: 5900 * f, zn: "Fib 1,236", tn: "Juni–Okt. 2029", t0: Date.UTC(2029, 5, 5), t1: Date.UTC(2029, 9, 20) };
+    return { zn: "Dein Ziel", tn: "Ende Aug.–Anf. Nov. 2029", Z: [[120000 * f, 126200 * f], [135000 * f, 145000 * f]], ziel: 150000 * f, t0: Date.UTC(2029, 7, 29), t1: Date.UTC(2029, 10, 5) };
   }
   function vpText() {
-    if (!showVP || sym.id !== "BTC" || !data.length) return "";
+    if (!showVP || !rpHas() || !data.length) return "";
     const V = vpCfg(),
       c = data[data.length - 1].c,
       k = V.Z.findIndex((z) => c <= z[1]),
@@ -20200,7 +20286,7 @@ window.CW_LS = { full: 0, freed: 0 };
       ctx.font = "600 10px system-ui";
       ctx.textAlign = "right";
       ctx.fillStyle = "#ff6fa5";
-      ctx.fillText("Hoch erwartet: Ende Aug.–Anf. Nov. 2029", Math.max(xb, 230), bot - 8);
+      ctx.fillText("Hoch erwartet: " + V.tn, Math.max(xb, 230), bot - 8);
     }
     V.Z.forEach((z, k) => {
       const ya = Math.max(TOP, y(z[1])),
@@ -20223,7 +20309,7 @@ window.CW_LS = { full: 0, freed: 0 };
       ctx.lineTo(w, yz);
       ctx.stroke();
       ctx.setLineDash([]);
-      tagR(w, V.ziel, `Dein Ziel · ${fmt(V.ziel)}`, "#ff6fa5", bot, true);
+      tagR(w, V.ziel, `${V.zn} · ${fmt(V.ziel)}`, "#ff6fa5", bot, true);
     }
     ctx.restore();
   }
@@ -20542,6 +20628,44 @@ window.CW_LS = { full: 0, freed: 0 };
     }
     bcBox(w, bot, L);
   }
+  // v237: Boden-Check Ethereum. LTH-Einstand gibt es nicht kostenlos → Grenze 1/2 ist RP −20 %; „Typisch“ = RP −40 % (Tief 2022)
+  // bzw. Kauf-Stufe 1, „Extrem“ = RP −60 % und Delta Price (Tiefs 2018 und 2022 lagen 1 bzw. 5 % darüber). Nur 2 große Bärenmärkte.
+  function ecDraw(w, bot) {
+    rpNeed();
+    const WD = ksWeek(),
+      now = Date.now(),
+      fx = bdFx(now),
+      rp = rpAt(now, RPE),
+      dlt = serAt(RPE.dl, now),
+      px = data[data.length - 1].c / fx,
+      L = [];
+    if (rp == null || !WD || WD.length < 10) L.push([RPE.err ? "Boden-Check: " + RPE.err : "Boden-Check: Daten werden geladen …", "#d1d4dc", 0]);
+    else {
+      let a = 0;
+      WD.forEach((b, i) => b.c > WD[a].c && (a = i));
+      let lo = Infinity,
+        li = a;
+      for (let i = a + 1; i < WD.length; i++) if (WD[i].l < lo) (lo = WD[i].l), (li = i);
+      lo = lo / bdFx(WD[li].t);
+      const wkDone = WD[WD.length - 1].t + 7 * 864e5 <= now,
+        lastC = (wkDone ? WD[WD.length - 1] : WD[WD.length - 2]) || WD[WD.length - 1],
+        wc = lastC.c / bdFx(lastC.t),
+        ks1 = (WD[a].c / bdFx(WD[a].t)) * (1 + ksLV()[0]),
+        r20 = rp * 0.8,
+        r40 = rp * 0.6,
+        zU = Math.min(r40, ks1),
+        zO = Math.max(r40, ks1),
+        k = (v) => fmt(v * fx),
+        act = wc < zU ? 3 : wc < r20 ? 2 : 1,
+        pc = Math.round((lo / rp - 1) * 100);
+      L.push([`Boden-Check · MVRV ${(px / rp).toFixed(2).replace(".", ",")} · Wochenschluss ${k(wc)}`, "#d1d4dc", 0]);
+      if (isFinite(lo)) L.push([`${act === 1 ? "▶" : "  "} 1 Boden drin: ${k(lo)} (RP ${String(pc).replace("-", "−")} %) · ${px > rp ? "bestätigt: Kurs über Realized Price" : px > r20 ? "hält: Kurs über RP −20 % " + k(r20) : "wackelt: Kurs unter RP −20 % " + k(r20)}`, act === 1 ? "#26a69a" : "#8a8f98", act === 1]);
+      L.push([`${act === 2 ? "▶" : "  "} 2 Typisch: ${k(zU)} – ${k(zO)} (RP −40 % / Kauf-Stufe 1) · ${lo <= zO ? "erreicht" : `noch ${Math.round((1 - zO / px) * 100)} % entfernt`}`, act === 2 ? "#f2c94c" : "#8a8f98", act === 2]);
+      L.push([`${act === 3 ? "▶" : "  "} 3 Extrem: unter ${k(rp * 0.4)} (RP −60 %)${dlt != null ? ` · Delta Price ${k(dlt)}` : ""}`, act === 3 ? "#ef5350" : "#8a8f98", act === 3]);
+      L.push([act === 1 ? "Wechsel zu 2: Wochenschluss unter " + k(r20) : act === 2 ? `Zurück zu 1: Wochenschluss über ${k(r20)} · zu 3: unter ${k(zU)}` : "Zurück zu 2: Wochenschluss über " + k(zU), "#8a8f98", 0]);
+    }
+    bcBox(w, bot, L);
+  }
   function bcBox(w, bot, L) {
     lastBC = L;
     ctx.save();
@@ -20611,8 +20735,8 @@ window.CW_LS = { full: 0, freed: 0 };
     } catch (e) {}
   }
   // Realized Price an einem Zeitpunkt (ms); nach dem letzten Tag gilt der letzte Wert
-  function rpAt(t) {
-    const d = RP.d,
+  function rpAt(t, R = RP) {
+    const d = R.d,
       k = Math.floor(t / 864e5);
     if (!d || !d.length || k < d[0][0]) return null;
     let lo = 0,
@@ -20626,20 +20750,22 @@ window.CW_LS = { full: 0, freed: 0 };
     return d[lo][1];
   }
   function rpDraw(w, i0, i1, bot) {
-    if (!RP.d || (!RP.dl && !RP.noDl) || Date.now() - RP.at > 6 * 36e5 || (RP.dl && Date.now() - (RP.dlAt || 0) > 24 * 36e5)) rpLoad();
+    const Q = rpS(),
+      LVS = sym.id === "ETH" ? RPE_LV : RP_LV;
+    rpNeed();
     ctx.save();
     ctx.font = '600 11px "IBM Plex Sans",system-ui';
     ctx.textAlign = "right";
-    if (!RP.d) {
+    if (!Q.d) {
       ctx.fillStyle = "#f7931a";
       const yy = bot - 44 * (1 + (showKR ? 1 : 0) + (showKS ? 1 : 0));
-      if (RP.err) {
+      if (Q.err) {
         const xr = freeR(w, yy) - 10;
-        const L = String(RP.err).split("\n");
+        const L = String(Q.err).split("\n");
         ctx.fillText("RP-Bänder: Daten nicht erreichbar – neuer Versuch in 1 Min.", xr, yy - 14 * L.length);
         ctx.font = "10px system-ui";
         L.forEach((t, k) => ctx.fillText(t, xr, yy - 14 * (L.length - 1 - k)));
-      } else ctx.fillText(RP.busy ? "RP-Bänder: Realized Price wird geladen … (bis zu 1–2 Min.)" : "RP-Bänder: Realized Price wird geladen …", freeR(w, yy) - 10, yy);
+      } else ctx.fillText(Q.busy ? "RP-Bänder: Realized Price wird geladen … (bis zu 1–2 Min.)" : "RP-Bänder: Realized Price wird geladen …", freeR(w, yy) - 10, yy);
       ctx.restore();
       return;
     }
@@ -20650,16 +20776,16 @@ window.CW_LS = { full: 0, freed: 0 };
     ctx.beginPath();
     let st = false;
     for (let i = a; i <= b; i++) {
-      const r = rpAt(data[i].t);
+      const r = rpAt(data[i].t, Q);
       if (r == null) continue;
       const yy = y(r * 0.8 * bdFx(data[i].t));
       st ? ctx.lineTo(x(i), yy) : ctx.moveTo(x(i), yy);
       st = true;
     }
     for (let i = b; i >= a && st; i--) {
-      const r = rpAt(data[i].t);
+      const r = rpAt(data[i].t, Q);
       if (r == null) continue;
-      ctx.lineTo(x(i), y(r * 0.6 * bdFx(data[i].t)));
+      ctx.lineTo(x(i), y(r * (1 + LVS[3][0]) * bdFx(data[i].t)));
     }
     if (st) {
       ctx.closePath();
@@ -20667,11 +20793,11 @@ window.CW_LS = { full: 0, freed: 0 };
       ctx.fill();
     }
     // Linien
-    RP_LV.forEach(([f, , col, dash]) => {
+    LVS.forEach(([f, , col, dash]) => {
       ctx.beginPath();
       let on = false;
       for (let i = a; i <= b; i++) {
-        const r = rpAt(data[i].t);
+        const r = rpAt(data[i].t, Q);
         if (r == null) {
           on = false;
           continue;
@@ -20687,11 +20813,11 @@ window.CW_LS = { full: 0, freed: 0 };
       ctx.setLineDash([]);
     });
     // Beschriftung am rechten Rand mit dem aktuellen Wert
-    const last = rpAt(data[n - 1].t),
+    const last = rpAt(data[n - 1].t, Q),
       fxL = bdFx(data[n - 1].t);
     if (last != null) {
       ctx.font = "600 10px system-ui";
-      RP_LV.forEach(([f, nm, col]) => {
+      LVS.forEach(([f, nm, col]) => {
         const v = last * (1 + f) * fxL,
           yy = y(v);
         if (yy < TOP || yy > bot) return;
@@ -20722,11 +20848,15 @@ window.CW_LS = { full: 0, freed: 0 };
     }
     ctx.restore();
   }
-  const KS_OK = ["BTC", "XAU"];
+  const KS_OK = ["BTC", "XAU", "ETH"]; // v237: ETH mit eigenen Stufen
+  // Stufen unter dem Rekord-Wochenschluss. ETH fiel 2018 um 94 %, 2022 um 79 % → tiefer als Bitcoin (nur 2 Fälle, im Rückblick gewählt)
+  function ksLV(id = sym.id, m = sym.m) {
+    return m ? [-0.33, -0.39, -0.45] : id === "ETH" ? [-0.75, -0.85, -0.92] : [-0.7, -0.77, -0.81];
+  }
   function ksCalc(data = ksWeek()) {
     const tf = TFS.find((t) => t.id === "1W"),
       n = data.length,
-      LV = sym.m ? [-0.33, -0.39, -0.45] : [-0.7, -0.77, -0.81],
+      LV = ksLV(),
       H = haCalc(data, 2),
       g = (i) => H[i].c >= H[i].o,
       done = data[n - 1].t + tf.h * 36e5 <= Date.now(),
@@ -20753,14 +20883,14 @@ window.CW_LS = { full: 0, freed: 0 };
     return { P, LV, last };
   }
   function ksDraw(w, i0, i1, bot) {
-    // v133: nur für Bitcoin und Gold getestet – bei anderen Märkten passen die Stufen nicht (Silber fiel 2026 um 68 %, Daten erst ab 2026)
+    // v133: nur für Bitcoin, Gold und Ethereum getestet – bei anderen Märkten passen die Stufen nicht (Silber fiel 2026 um 68 %, Daten erst ab 2026)
     if (!KS_OK.includes(sym.id)) {
       ctx.save();
       ctx.font = '600 11px "IBM Plex Sans",system-ui';
       ctx.textAlign = "right";
       ctx.fillStyle = "#f2c94c";
       const yy = bot - (showKR ? 88 : 44);
-      ctx.fillText(`Kauf-Stufen: nur für Bitcoin und Gold getestet – für ${sym.name} ausgeblendet`, freeR(w, yy) - 10, yy);
+      ctx.fillText(`Kauf-Stufen: nur für Bitcoin, Gold und Ethereum getestet – für ${sym.name} ausgeblendet`, freeR(w, yy) - 10, yy);
       ctx.restore();
       return;
     }
