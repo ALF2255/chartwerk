@@ -2294,7 +2294,7 @@ window.CW_LS = { full: 0, freed: 0 };
     return o;
   };
   // Version: bei jeder Änderung zusammen mit dem Cache-Namen in sw.js („chartwerk-vNN“) hochzählen
-  const VERSION = 239,
+  const VERSION = 240,
     VDATE = "22.12.2026";
   const SYMS = [
     { id: "BTC", name: "Bitcoin", pair: "BTC/USD", p: 95000, v: 0.03, m: 0, bn: "BTCUSDT" },
@@ -5764,12 +5764,14 @@ window.CW_LS = { full: 0, freed: 0 };
       ctx.fillRect(xx - cw / 2, bot - vv, cw, vv);
     }
     const HA = showHA ? haCalc(data, showHA) : null;
+    ctx.setLineDash([]);
     for (let i = i0; i <= i1; i++) {
       const b = HA ? HA[i] : data[i],
         u = b.c >= b.o,
         xx = Math.round(x(i)) + 0.5,
         col = u ? UP : DN;
       ctx.strokeStyle = ctx.fillStyle = col;
+      ctx.lineWidth = Math.min(1, cw); // v240: Docht immer dünn – vorher galt die zuletzt benutzte Strichstärke
       seg(xx, y(b.h), xx, y(b.l));
       const yo = y(b.o),
         yc = y(b.c);

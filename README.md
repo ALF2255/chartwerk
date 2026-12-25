@@ -3,6 +3,10 @@
 Kerzencharts für Bitcoin, Ethereum, Solana, Gold und Silber mit Zeichenwerkzeugen,
 Echtzeitkursen und Abgleich zwischen Geräten. Installierbar als App (PWA).
 
+## v240 – Dochte wieder dünn
+
+Die Kerzendochte bekamen keine eigene Strichstärke und übernahmen die zuletzt benutzte. Je nach eingeschalteten Anzeigen wurden sie so breit wie der Körper. Jetzt immer höchstens 1 Pixel.
+
 ## v239 – Fib-Bilanz für Bitcoin ab 2011
 
 Die ★ Fib-Bilanz rechnet bei Bitcoin mit Kursen ab 03.01.2011 (Regel aktiv ab 07/2011) und zeigt daneben weiter den Abschnitt ab 2018 aus dem Chart. Die 345 Wochenkerzen vor dem Chartbeginn (14.08.2017) sind fest eingebaut: ab 2012 Bitstamp mit echten Hochs/Tiefs (ff137/bitstamp-btcusd-minute-data, MIT), 2011 nur aus Tagesschlüssen (Coin Metrics). Regel, Marken und Fibs im Chart unverändert.
